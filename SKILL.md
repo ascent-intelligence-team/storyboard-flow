@@ -99,7 +99,7 @@ GFLOW_CLI_TELEMETRY=0 "$GPY" $H/pegador.py tanda.json        # en segundo plano;
   - sube cada referencia **una sola vez** al arrancar;
   - pega todos los prompts seguidos sin esperar;
   - baja cada imagen apenas llega como `sb/P1A_1.jpg`.
-- Ritmo esperado: ~10-20 s por referencia nueva al arrancar y ~1-9 s por prompt. Las imágenes cuestan 0 créditos.
+- Ritmo medido (20-11): ~8 s por referencia al arrancar; después ~10 s por cada ref que lleva el prompt (0,4 s si no lleva). **Para ir más rápido, juntar creadora + frasco en UNA imagen combinada** (una sola mención por prompt). Las imágenes cuestan 0 créditos.
 - **Repetir solo algunos**: `"$GPY" $H/pegador.py tanda.json P1B P4A`. Va al mismo proyecto (el id queda guardado en el json).
 - Una cuenta = un proceso. **Nunca dos pegadores con el mismo perfil a la vez.** Si Flow responde `UNUSUAL_ACTIVITY`, parar 10 min.
 

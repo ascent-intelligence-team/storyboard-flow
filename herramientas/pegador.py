@@ -123,12 +123,17 @@ async def main(cfg_path, solo):
             try:
                 if mis:
                     try:
-                        irefs = tuple(ImageRef(name=subidas[r][0], display_name=subidas[r][1]) for r in mis)
-                        tokens = await comp.await_existing_references(page, irefs)
-                        await comp.attach_existing_references(page, irefs, tokens)
+                        # se mencionan por su nombre único en el buscador @ (no por la grilla, que se corre
+                        # cuando llegan imágenes nuevas y "pierde" las refs subidas al principio)
+                        await comp.clear_composer(page)
+                        for i, r in enumerate(mis, start=1):
+                            await comp._mention_by_name(page, subidas[r][1], expect_chips=i)
                     except Exception as e:  # noqa: BLE001
                         log("no reusó las refs de %s (%s): se suben" % (p["id"], str(e)[:80]), logf)
-                        await comp.attach_references(page, pid, mis)
+                        await comp.clear_composer(page)
+                        ids = await comp.attach_references(page, pid, mis)
+                        for r, mid in zip(mis, ids):
+                            subidas[r] = (mid, subidas.get(r, ("", r.stem))[1])
                 await comp.send_prompt(page, texto(p), append=bool(mis))
                 submit = await comp._pre_submit_gate(page)
                 for _ in range(60):

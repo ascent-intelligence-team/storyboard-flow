@@ -1,0 +1,65 @@
+# -*- coding: utf-8 -*-
+"""Paso 1 · Analizar la referencia. Corta el video en planos (cambios de escena), saca un cuadro por plano,
+transcribe la voz y asigna cada palabra a su plano. Deja todo en <carpeta>/:
+  ref.json          planos [{n, desde, hasta, cuadro, voz}] + texto completo
+  frames/planoN.jpg un cuadro del medio de cada plano (sirve de guía de encuadre para Flow)
+  _tira.jpg         la referencia a 2 fps, para mirarla entera de un vistazo
+Uso: python analizar_ref.py <video_ref> <carpeta> [umbral=0.25]"""
+import json, re, shutil, subprocess, sys
+from pathlib import Path
+
+
+def dur(v):
+    return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(v)]).decode().strip())
+
+
+def cortes(v, umbral):
+    p = subprocess.run(["ffmpeg", "-v", "info", "-i", str(v), "-vf", "select='gt(scene,%s)',showinfo" % umbral, "-f", "null", "-"],
+                       capture_output=True, text=True, errors="replace")
+    return [float(x) for x in re.findall(r"pts_time:([0-9.]+)", p.stderr)]
+
+
+def transcribir(v):
+    try:
+        import truststore; truststore.inject_into_ssl()
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        from faster_whisper import WhisperModel
+    except ImportError:
+        print("! falta faster-whisper (correr instalar.ps1): sigo sin transcripción")
+        return []
+    m = WhisperModel("small", device="cpu", compute_type="int8")
+    segs, _ = m.transcribe(str(v), language="es", word_timestamps=True, vad_filter=True)
+    return [{"t": w.word.strip(), "ini": round(w.start, 2), "fin": round(w.end, 2)} for s in segs for w in (s.words or [])]
+
+
+def main(v, out, umbral=0.25):
+    v, out = Path(v).resolve(), Path(out).resolve()
+    (out / "frames").mkdir(parents=True, exist_ok=True)
+    if v.parent != out:
+        shutil.copy(v, out / "ref.mp4"); v = out / "ref.mp4"
+    D = dur(v)
+    cs = [c for c in cortes(v, umbral) if 0.4 < c < D - 0.4]
+    bordes = [0.0] + cs + [D]
+    palabras = transcribir(v)
+    planos = []
+    for i in range(len(bordes) - 1):
+        a, b = bordes[i], bordes[i + 1]
+        cuadro = "frames/plano%d.jpg" % (i + 1)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % ((a + b) / 2), "-i", str(v), "-frames:v", "1",
+                        "-vf", "scale=540:-2", "-q:v", "3", str(out / cuadro)], check=True)
+        voz = " ".join(w["t"] for w in palabras if a <= (w["ini"] + w["fin"]) / 2 < b)
+        planos.append({"n": i + 1, "desde": round(a, 2), "hasta": round(b, 2), "cuadro": cuadro, "voz": voz})
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(v), "-vf", "fps=2,scale=180:-1,tile=8x6", "-frames:v", "1",
+                    str(out / "_tira.jpg")], check=True)
+    json.dump({"duracion": round(D, 2), "planos": planos, "texto": " ".join(w["t"] for w in palabras), "palabras": palabras},
+              open(out / "ref.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("%.1f s · %d planos" % (D, len(planos)))
+    for p in planos:
+        print("  %d  %5.2f-%5.2f  %s" % (p["n"], p["desde"], p["hasta"], p["voz"]))
+    print("mirar: %s y los cuadros de frames/" % (out / "_tira.jpg"))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2], float(sys.argv[3]) if len(sys.argv) > 3 else 0.25)

@@ -36,6 +36,8 @@ momento ningún chat lo repite. Se lee entero antes de escribir un solo prompt.
 | Se copió la persona o la ropa de la referencia | Si se usa un cuadro de la ref como guía: «copiá SOLO el encuadre y la pose; NO copies la persona, la ropa ni el fondo». |
 | La celulitis o el problema no se ve | Se nombra concreto y visible: «hoyuelos de piel de naranja marcados que se notan a simple vista, sin deformar». |
 | Storyboard repetido (la misma foto de ella 6 veces) | Cada plano cambia algo: lugar, distancia (macro, medio, cuerpo entero), forma de grabarse o acción. |
+| Producto para la cara (anti-age) y la creadora con arrugas marcadas | Si el producto promete piel o cara, la creadora tiene el cutis cuidado: sin líneas marcadas, sin ojeras, luminosa, con textura real (no filtro ni plástico). Si una creadora gusta pero tiene arrugas: se edita LA MISMA foto («lo único que cambia es la piel»), no se genera otra. |
+| Una ref de la referencia mete su producto en la escena | Si el cuadro guía tiene el frasco de la competencia, puede colarse: descartar esa imagen o recortar el cuadro guía. |
 | Texto o logos que aparecen solos | «Sin texto, sin logos» en todos los prompts. |
 
 ## Clips (Flow video)

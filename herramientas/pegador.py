@@ -50,8 +50,11 @@ async def main(cfg_path, solo):
     defecto = [str(r) for r in cfg.get("refs", [])]
     refs_de = {p["id"]: tuple((base / r).resolve() for r in p.get("refs", defecto)) for p in prompts}
     firma = {}
-    for p in prompts:  # un pedazo único del texto de cada prompt para reconocer su respuesta
-        t = plano(texto(p)); firma[p["id"]] = t[len(t) // 3: len(t) // 3 + 60]
+    planos_ = {p["id"]: plano(texto(p)) for p in prompts}
+    for i, t in planos_.items():  # un pedazo del texto que SOLO tiene este prompt, para reconocer su respuesta
+        otros = [o for j, o in planos_.items() if j != i]
+        firma[i] = next((t[k:k + 50] for k in range(0, max(1, len(t) - 50), 10)
+                         if not any(t[k:k + 50] in o for o in otros)), t[:50])
     profile = _resolve_profile(cfg.get("profile", "trabajo"))
     log("PEGADOR: %d prompts x %d" % (len(prompts), count), logf)
 

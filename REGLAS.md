@@ -38,6 +38,10 @@ momento ningún chat lo repite. Se lee entero antes de escribir un solo prompt.
 | Storyboard repetido (la misma foto de ella 6 veces) | Cada plano cambia algo: lugar, distancia (macro, medio, cuerpo entero), forma de grabarse o acción. |
 | Producto para la cara (anti-age) y la creadora con arrugas marcadas | Si el producto promete piel o cara, la creadora tiene el cutis cuidado: sin líneas marcadas, sin ojeras, luminosa, con textura real (no filtro ni plástico). Si una creadora gusta pero tiene arrugas: se edita LA MISMA foto («lo único que cambia es la piel»), no se genera otra. |
 | Una ref de la referencia mete su producto en la escena | Si el cuadro guía tiene el frasco de la competencia, puede colarse: descartar esa imagen o recortar el cuadro guía. |
+| El frasco sale gigante en la mano (POV) | Decir el tamaño real: «pote de 60 cápsulas de ~9 cm, entra en la palma y los dedos lo rodean». Comparar con una mano antes de animar. |
+| Una mano que no es de la creadora (hombre, otro color de piel) | En TODO clip con manos, describir la mano: «mujer de 50, piel clara, uñas cortas nude, manga de cárdigan beige», aunque la creadora no salga en cuadro. |
+| El trucho igual al original | La copia tiene que notarse a simple vista: plástico translúcido barato, tapa de otro color, impresión pixelada, letra cambiada. Sin stickers despegados (se ve armado). |
+| Unboxing «armado» (diario, caja de catálogo) | Como llega de verdad en Argentina: sobre negro de envío con etiqueta y código de barras y bolsita de burbujas. |
 | Texto o logos que aparecen solos | «Sin texto, sin logos» en todos los prompts. |
 
 ## Clips (Flow video)

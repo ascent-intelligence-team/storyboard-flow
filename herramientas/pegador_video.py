@@ -54,7 +54,7 @@ async def main(cfg_path):
         log("ya están bajados (no se mandan): %s" % ", ".join(ya), logf)
         clips = [c for c in clips if c["id"] not in ya]
     # cada clip puede traer su "model" y "duration"; costos medidos con el saldo (21-11): Omni ~20, Lite ~5
-    costos = {"omni_flash": 20, "omni_1_2_flash": 20, "veo_3_1_lite": 5, "veo_3_1_lite_lower_priority": 0}
+    costos = {"omni_flash": 20, "omni_1_2_flash": 20, "veo_3_1_lite": 11, "veo_3_1_lite_lower_priority": 0}
     costos.update(cfg.get("creditos", {}))
     def costo(c):
         return costos.get(c.get("model", cfg.get("model", "veo_3_1_lite")), int(cfg.get("creditos_por_clip", 12)))

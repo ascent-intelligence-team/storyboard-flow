@@ -143,7 +143,7 @@ Formato de `clips.json`:
 ```
 
 - Cada clip lleva su `model` y su `duration`. Usar `omni_flash` (8 o 10 s) cuando la creadora habla y `veo_3_1_lite` (6 s) para macro y b-roll.
-- **Costos medidos con el saldo (21-11): Omni ≈ 20 créditos, Lite ≈ 5.** El pegador lee el saldo al arrancar y al terminar, y deja en el log cuánto gastó la tanda.
+- **Costos medidos con el saldo (21-11): Lite ≈ 11 créditos por clip de 6 s (tanda limpia de 4 = 44). Omni: más caro, ver el «gastado en esta tanda» del log.** Los cobros pueden llegar con demora: medir siempre con el saldo antes y después. El pegador lee el saldo al arrancar y al terminar, y deja en el log cuánto gastó la tanda.
 - **Primero una prueba de 1 clip hablado**, después la tanda entera. Mostrar el gasto real a la persona.
 
 **Cómo NO pagar dos veces** (lo que pasó el 20-11, ~250 créditos perdidos):

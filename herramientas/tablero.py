@@ -8,7 +8,7 @@ from functools import partial
 
 D = os.path.abspath(sys.argv[1])
 PUERTO = int(sys.argv[2]) if len(sys.argv) > 2 else 8794
-CARPETAS = ("creadora", "sb", "clips")
+CARPETAS = ("creadora", "sb", "aprobadas", "popups", "clips")
 
 CSS = """
 body{background:#0e0e10;color:#eee;font:14px system-ui;margin:16px}

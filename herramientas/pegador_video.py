@@ -37,13 +37,21 @@ async def main(cfg_path):
     base = Path(cfg_path).resolve().parent
     out = (base / cfg.get("out", "clips")).resolve(); out.mkdir(parents=True, exist_ok=True)
     logf = base / cfg.get("log", "log.txt")
-    clips = cfg["clips"]
-    tope = int(cfg.get("max_creditos", 100)) // int(cfg.get("creditos_por_clip", 5))
-    if len(clips) > tope:
-        log("TOPE de créditos: se mandan %d de %d clips" % (tope, len(clips)), logf); clips = clips[:tope]
-    model = VideoModel(cfg.get("model", "veo_3_1_lite"))
+    solo = set(sys.argv[2:])
+    clips = [c for c in cfg["clips"] if not solo or c["id"] in solo]
+    # cada clip puede traer su "model" y "duration"; el costo por modelo sale de "creditos" (o creditos_por_clip)
+    costos = {"omni_flash": 12, "omni_1_2_flash": 12, "veo_3_1_lite": 5, "veo_3_1_lite_lower_priority": 0}
+    costos.update(cfg.get("creditos", {}))
+    def costo(c):
+        return costos.get(c.get("model", cfg.get("model", "veo_3_1_lite")), int(cfg.get("creditos_por_clip", 12)))
+    tope, gasto, dentro = int(cfg.get("max_creditos", 100)), 0, []
+    for c in clips:
+        if gasto + costo(c) > tope:
+            log("TOPE de créditos (%d): queda afuera %s" % (tope, c["id"]), logf); continue
+        gasto += costo(c); dentro.append(c)
+    clips = dentro
     profile = _resolve_profile(cfg.get("profile", "trabajo"))
-    log("PEGADOR VIDEO: %d clips · %s · %ss" % (len(clips), model.value, cfg.get("duration", 6)), logf)
+    log("PEGADOR VIDEO: %d clips · ~%d créditos" % (len(clips), gasto), logf)
 
     ids = {}       # media_id -> clip id
     flujo = {}     # media_id -> workflow id
@@ -105,34 +113,61 @@ async def main(cfg_path):
             if not await ov.count():
                 break
             await page.keyboard.press("Escape"); await page.wait_for_timeout(800)
-        primera = True
+        ajuste = None
         enviados = 0
+
+        def clave(c):
+            return (c.get("model", cfg.get("model", "veo_3_1_lite")), int(c.get("duration", cfg.get("duration", 6))))
+        clips.sort(key=clave)  # agrupados por modelo y duración: los ajustes de Flow se tocan lo menos posible
+
+        async def pegar(c):
+            nonlocal ajuste
+            modelo = VideoModel(clave(c)[0]); dur = clave(c)[1]
+            req = GenerateVideoRequest(prompt=texto(c), mode=Mode.I2V, model=modelo, duration=dur,
+                                       start_image=(base / c["frame"]).resolve())
+            if ajuste != (modelo, dur):  # el modelo y la duración se cambian solo cuando cambian
+                await comp.apply_video_settings(page, req); ajuste = (modelo, dur)
+                log("ajustes: %s · %ss" % (modelo.value, dur), logf)
+            await comp.attach_start_frame(page, pid, req.start_image)
+            await comp.send_prompt(page, req.prompt)
+            submit = await comp._pre_submit_gate(page)
+            for _ in range(60):
+                if await submit.is_enabled():
+                    break
+                await asyncio.sleep(0.25)
+            actual["id"] = c["id"]
+            await submit.click()
+            for _ in range(180):  # espera que Flow confirme ESTE clip (máx 45 s): recargar antes puede cortar un envío lento
+                if c["id"] in ids.values():
+                    return
+                await asyncio.sleep(0.25)
+            log("Flow no confirmó %s en 45 s: recargo el editor por las dudas" % c["id"], logf)
+            await recargar()
+
+        async def recargar():
+            nonlocal ajuste
+            try:
+                await page.keyboard.press("Escape")
+                await comp.ensure_editor_for(page, pid, needs_classic=True)
+            except Exception as e:  # noqa: BLE001
+                log("no pude recargar el editor: %s" % str(e)[:120], logf)
+            ajuste = None
+
         for c in clips:
             t = time.time()
-            req = GenerateVideoRequest(prompt=texto(c), mode=Mode.I2V, model=model, duration=cfg.get("duration", 6),
-                                       start_image=(base / c["frame"]).resolve())
-            try:
-                if primera:
-                    await comp.apply_video_settings(page, req); primera = False
-                await comp.attach_start_frame(page, pid, req.start_image)
-                await comp.send_prompt(page, req.prompt)
-                submit = await comp._pre_submit_gate(page)
-                for _ in range(60):
-                    if await submit.is_enabled():
-                        break
-                    await asyncio.sleep(0.25)
-                actual["id"] = c["id"]
-                await submit.click()
-                for _ in range(60):  # espera que Flow confirme ESTE clip antes de pasar al siguiente (máx 15 s)
-                    if c["id"] in ids.values():
-                        break
-                    await asyncio.sleep(0.25)
-                else:
-                    log("Flow no confirmó %s en 15 s (revisar el proyecto antes de repetir)" % c["id"], logf)
-                enviados += 1
-                log("pegado %s (%.1fs)" % (c["id"], time.time() - t), logf)
-            except Exception as e:  # noqa: BLE001
-                log("FALLO al pegar %s: %s" % (c["id"], str(e)[:200]), logf)
+            for intento in (1, 2):  # si Flow se traba (aviso tapando, ajustes que no aparecen), recarga y reintenta una vez
+                try:
+                    await pegar(c)
+                    enviados += 1
+                    log("pegado %s (%.1fs)" % (c["id"], time.time() - t), logf)
+                    break
+                except Exception as e:  # noqa: BLE001
+                    log("FALLO al pegar %s (intento %d): %s" % (c["id"], intento, str(e)[:160]), logf)
+                    try:
+                        await page.screenshot(path=str(base / ("_fallo_%s.png" % c["id"])))
+                    except Exception:  # noqa: BLE001
+                        pass
+                    await recargar()
 
         fin = time.time() + 600
         while time.time() < fin and len(listos) < enviados:  # espera TODOS los pegados, no solo los que ya confirmó

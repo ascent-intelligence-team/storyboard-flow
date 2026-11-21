@@ -51,7 +51,7 @@ def main(v, out, umbral=0.25):
                         "-vf", "scale=540:-2", "-q:v", "3", str(out / cuadro)], check=True)
         voz = " ".join(w["t"] for w in palabras if a <= (w["ini"] + w["fin"]) / 2 < b)
         planos.append({"n": i + 1, "desde": round(a, 2), "hasta": round(b, 2), "cuadro": cuadro, "voz": voz})
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(v), "-vf", "fps=2,scale=180:-1,tile=8x6", "-frames:v", "1",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(v), "-vf", "fps=2,scale=180:-1,tile=8x12", "-frames:v", "1",
                     str(out / "_tira.jpg")], check=True)
     json.dump({"duracion": round(D, 2), "planos": planos, "texto": " ".join(w["t"] for w in palabras), "palabras": palabras},
               open(out / "ref.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

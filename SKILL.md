@@ -137,14 +137,20 @@ GFLOW_CLI_TELEMETRY=0 "$GPY" $H/pegador_video.py clips.json
 Formato de `clips.json`:
 
 ```json
-{"profile": "trabajo", "model": "omni_flash", "duration": 6, "out": "clips",
- "max_creditos": 100, "creditos_por_clip": 12,
- "clips": [{"id": "C1", "frame": "sb/P1A_2.jpg", "json": {"accion": "…", "dialogo": "…", "voz": "…"}}]}
+{"profile": "jeisystem", "out": "clips", "max_creditos": 200,
+ "clips": [{"id": "C1", "frame": "sb/P1A_2.jpg", "model": "omni_flash", "duration": 8,
+            "json": {"accion": "…", "dialogo": "…", "voz": "…"}}]}
 ```
 
-- `omni_flash` cuando la creadora habla; `veo_3_1_lite` (5 créditos) para macro y b-roll.
-- Los clips se bajan solos a `clips/` y aparecen en el tablero.
-- Si alguno no bajó, `rescatar_clips.py <proyecto> clips nombre=mediaid` lo baja sin gastar créditos.
+- Cada clip lleva su `model` y su `duration`. Usar `omni_flash` (8 o 10 s) cuando la creadora habla y `veo_3_1_lite` (6 s) para macro y b-roll.
+- **Costos medidos con el saldo (21-11): Omni ≈ 20 créditos, Lite ≈ 5.** El pegador lee el saldo al arrancar y al terminar, y deja en el log cuánto gastó la tanda.
+- **Primero una prueba de 1 clip hablado**, después la tanda entera. Mostrar el gasto real a la persona.
+
+**Cómo NO pagar dos veces** (lo que pasó el 20-11, ~250 créditos perdidos):
+- A veces Chrome pierde la respuesta del envío: Flow genera y cobra el clip, pero el pegador no recibe su id (el log dice «no confirmó»). **Ese clip NO se vuelve a mandar.** El pegador lo busca al final en el proyecto por su prompt (`read_project_listing`) y lo baja.
+- El proyecto queda guardado en el json. Si se relanza, va al mismo proyecto. Antes de pagar, el pegador mira el proyecto, y lo que ya está generado lo baja sin volver a mandarlo. Lo que ya está en `clips/` tampoco se manda.
+- Para auditar un proyecto (cuántas veces se generó cada clip) y bajar lo que falte, gratis: `"$GPY" $H/auditar_proyecto.py clips.json <proyecto> --bajar`.
+- Si algún clip igual no bajó: `rescatar_clips.py <proyecto> clips nombre=mediaid` (sin gastar).
 - Los clips van después al motor de montaje (skill ascent-videos-v2) o a CapCut.
 
 ## Pedidos sueltos (sin referencia)

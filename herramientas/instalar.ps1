@@ -19,6 +19,10 @@ if ($Disco) {
 }
 [Environment]::SetEnvironmentVariable("GFLOW_CLI_TELEMETRY", "0", "User"); $env:GFLOW_CLI_TELEMETRY = "0"
 
+Paso "0/5 git (para recibir las actualizaciones de la skill)"
+if (-not (Hay git)) { winget install --id Git.Git -e --silent --accept-source-agreements --accept-package-agreements; Recargar }
+if (Hay git) { git --version } else { $faltan += "git" }
+
 Paso "1/5 Python"
 if (-not (Hay python) -or ((python --version 2>&1) -notmatch "Python 3\.(1[0-9])")) {
   winget install --id Python.Python.3.12 -e --silent --accept-source-agreements --accept-package-agreements; Recargar

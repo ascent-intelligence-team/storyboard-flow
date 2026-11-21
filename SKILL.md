@@ -10,6 +10,14 @@ Antes de escribir un prompt, leer [REGLAS.md](REGLAS.md) entero. Es lo que Jeis 
 
 ## Paso 0 · Instalar o actualizar (una vez por máquina, y cada lunes)
 
+La skill vive en el repositorio privado `github.com/intelligenceascent/storyboard-flow`. Cada editor necesita
+acceso: Jeis lo invita desde GitHub (Settings → Collaborators), y el editor inicia sesión una vez con `gh auth login`.
+Primera instalación (si la carpeta de la skill no existe):
+
+```powershell
+git clone https://github.com/intelligenceascent/storyboard-flow.git "$HOME\.claude\skills\storyboard-flow"
+```
+
 Si es la primera vez en esta máquina, o si falla un `import gflow_cli`:
 
 ```powershell

@@ -6,7 +6,7 @@ terminados (respuestas de estado). Correr con el python de gflow:
 clips.json = {"profile": "trabajo", "model": "veo_3_1_lite", "duration": 6, "out": "clips",
               "max_creditos": 100, "creditos_por_clip": 5,
               "clips": [{"id": "c01", "frame": "pegador4/03.jpg", "text": "..." | "json": {...}}]}"""
-import asyncio, json, sys, time
+import asyncio, json, re, sys, time
 from pathlib import Path
 
 from gflow_cli._cli_helpers import _make_provider_dir, _resolve_profile
@@ -80,9 +80,11 @@ async def main(cfg_path):
                 if rid not in SUBMIT_RPCS and rid not in STATUS_RPCS:
                     return
                 txt = await response.text()
-                if "UNUSUAL_ACTIVITY" in txt or "PUBLIC_ERROR" in txt or response.status != 200:
+                if "UNUSUAL_ACTIVITY" in txt or response.status != 200:
                     log("Flow RECHAZÓ: HTTP %s %s" % (response.status, " ".join(txt[:200].split())), logf)
                     return
+                if "PUBLIC_ERROR" in txt:  # puede ser de OTRA tarea de la lista: se avisa pero se sigue leyendo
+                    log("aviso de Flow (PUBLIC_ERROR en una respuesta de %s): sigo leyendo" % rid, logf)
                 for rpc, payload in parse_frames(txt):
                     if rpc in SUBMIT_RPCS and actual["id"]:
                         rec = generation_record(rpc, payload)
@@ -100,7 +102,11 @@ async def main(cfg_path):
                                 pendientes.append(mid)
                                 asyncio.ensure_future(bajar(mid, rec))
                             elif rec.status not in (None,) and not rec.is_done and rec.status >= 4:
-                                log("FALLÓ en Flow %s (estado %s)" % (ids[mid], rec.status), logf)
+                                crudo = json.dumps(payload, ensure_ascii=False)
+                                k = crudo.find(flujo[mid])
+                                motivo = re.findall(r"[A-Z][A-Z_]{8,}", crudo[k:k + 3000]) if k >= 0 else []
+                                log("FALLÓ en Flow %s (estado %s) motivo: %s · %s" % (ids[mid], rec.status, sorted(set(motivo)),
+                                    " ".join(crudo[k:k + 600].split())), logf)
                                 listos[mid] = None
             except Exception as e:  # noqa: BLE001
                 log("respuesta ilegible: %s" % str(e)[:120], logf)

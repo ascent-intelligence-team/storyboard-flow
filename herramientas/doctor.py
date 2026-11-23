@@ -99,6 +99,10 @@ def basico(perfil):
         pdir = auth.profile_dir(perfil)
         if pdir.exists():
             ok("perfil de Flow «%s»" % perfil)
+            for otro in comun.config().get("perfiles") or []:
+                if otro != perfil:
+                    ok("perfil de repuesto «%s»" % otro) if auth.profile_dir(otro).exists() else aviso(
+                        "el perfil de repuesto «%s» todavía no entró a Flow (auth login --profile %s)" % (otro, otro))
         else:
             falta("el perfil «%s» todavía no entró a Flow" % perfil, "la persona corre:  %s auth login --profile %s   (ver INSTALAR.md, paso 3)" % (gflow_exe(), perfil))
     except Exception as e:  # noqa: BLE001
@@ -167,7 +171,7 @@ def prueba(perfil):
                                            (", con EXACTAMENTE el logo de la imagen impreso en negro en el frente." if refs else "."), "foto": foto}}]}
     comun.guardar_json(carpeta / "tanda.json", tanda)
     print("\nPrueba: 2 imágenes (una con referencia). Tarda alrededor de un minuto…", flush=True)
-    r = subprocess.run([sys.executable, str(H / "pegador.py"), str(carpeta / "tanda.json"), "--perfil", perfil])
+    r = subprocess.run([sys.executable, str(H / "pegador.py"), str(carpeta / "tanda.json")] + (["--perfil", perfil] if perfil else []))
     if r.returncode == 0:
         ok("la prueba generó las 2 imágenes: mirarlas en http://localhost:%d/?t=%s" % (comun.config()["puerto"], comun.clave(carpeta)))
     else:
@@ -178,14 +182,13 @@ def prueba(perfil):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    perfil = comun.config()["perfil"]
-    if "--perfil" in args:
-        perfil = args[args.index("--perfil") + 1]
+    forzado = args[args.index("--perfil") + 1] if "--perfil" in args else None
+    perfil = forzado or comun.config()["perfil"]
     basico(perfil)
     if ("--sesion" in args or "--prueba" in args) and not faltan:
         asyncio.run(sesion(perfil))
     if "--prueba" in args and not faltan:
-        prueba(perfil)
+        prueba(forzado)
     print()
     if faltan:
         print("FALTA:\n  - " + "\n  - ".join(faltan))

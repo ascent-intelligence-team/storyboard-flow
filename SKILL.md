@@ -64,7 +64,7 @@ Si hay recetas propias en `local/recetas/`, mirarlas primero.
 - `id`: corto y sin espacios. Las imágenes salen como `<id>_1.jpg`, `<id>_2.jpg`… y **nunca pisan una anterior**: si se repite un prompt, sigue la numeración.
   En un storyboard los ids son `P<plano><letra>` (`P3A`, `P3B`) y llevan `"plano": 3`: así el tablero los pone al lado de su plano de la referencia. Para todo lo demás, otra letra (`C1` creadoras, `U1` UGC, `PR1` producto, `A01`/`D01` antes y después).
 - Los prompts van en JSON con campos claros (uno por cosa: quién, qué hace cada mano, producto, lugar, luz, cámara). Flow los entiende mejor que un párrafo.
-- Hasta **16 prompts por tanda**. Si hay más, dividir en tandas: Flow marca la cuenta cuando recibe demasiado de golpe.
+- Hasta **16 prompts por tanda**. Si hay más, dividir en tandas: Flow marca la cuenta cuando recibe demasiado de golpe (ver «Para que Flow no marque la cuenta»).
 
 ## 4 · Lanzar, mirar y repetir
 
@@ -86,7 +86,7 @@ Cómo termina (última línea y código de salida):
 | 0 `LISTO` | Llegó todo | Revisar con la hoja y avisar |
 | 1 `FALTAN` | Algún prompt no llegó (ya lo reintentó una vez) | Si el motivo dice `UNSAFE`, Flow lo rechazó por contenido: reescribir ese prompt. Si no, repetir con los ids que indica |
 | 2 `SIN SESIÓN` | El perfil no está dentro de Flow | La persona entra: ver INSTALAR.md, paso 3. **Claude nunca escribe una clave** |
-| 3 `CUENTA MARCADA` | Flow frenó la cuenta por «actividad inusual». El pegador cortó al instante | **No insistir.** Usar otro perfil (`--perfil trabajo2`) si hay; si no, esperar 30 a 60 minutos y probar con un solo prompt. Lo que ya llegó no se pierde |
+| 3 `CUENTA MARCADA` | Flow frenó el perfil por «actividad inusual» y no había perfil de repuesto libre. El pegador cortó al instante | **No insistir** (cada intento empeora la marca). Esperar 20 a 30 minutos y relanzar los ids que faltan, o sumar un perfil de repuesto (INSTALAR.md). Lo que ya llegó no se pierde |
 | 4 `PERFIL EN USO` | Ya hay otro pegador con ese perfil | Esperar a que termine. Nunca dos pegadores con el mismo perfil |
 | 5 `TANDA MAL ESCRITA` | Falta una referencia, un id repetido… | Corregir lo que lista y relanzar |
 | 6 `FALTA INSTALAR` | El entorno no está | INSTALAR.md |
@@ -119,7 +119,18 @@ Si el tablero no abre: `"$PY" "$H/tablero.py" "<trabajo>"` (dejarlo en segundo p
 - Dos variantes por prompt (`count: 2`) alcanzan. Más variantes = más espera y más riesgo de que Flow marque la cuenta.
 - Las imágenes **no gastan créditos**. Los clips sí: ver CLIPS.md.
 
-## 7 · Si algo falla
+## 7 · Para que Flow no marque la cuenta
+
+Flow frena un perfil un rato cuando recibe mucho en poco tiempo. Pasó las dos veces igual (23-11): una tanda de 16 a 20
+imágenes y **otra tanda a los 3 minutos**. La marca dura entre 15 minutos y una hora, y no cobra nada.
+
+- **Una tanda grande con todo, y después dejar descansar**: mientras la persona mira y elige, la cuenta se enfría. Lo que la dispara es encadenar tandas seguidas.
+- Después de una tanda de más de 10 imágenes, esperar unos 10 minutos antes de la siguiente. Las repeticiones chicas (2 o 3 prompts) juntarlas en una sola.
+- **Un perfil de repuesto ayuda**: si en `local/config.json` hay `"perfiles": ["trabajo", "trabajo2"]`, el pegador reparte las tandas entre los perfiles y, si Flow marca uno, sigue solo con el otro y deja descansar al marcado 20 minutos (probado el 23-11: terminó la tanda sin que nadie hiciera nada). Cómo dejarlo listo: INSTALAR.md, «Un perfil de repuesto».
+- **Pero el repuesto no reemplaza el descanso.** Flow también mira el uso total de la máquina: el mismo 23-11, con más de 100 imágenes en el día, al repuesto lo marcó a su tercer pedido. En un día de mucho uso, bajar el ritmo.
+- Si termina en `CUENTA MARCADA`: no relanzar enseguida (el pegador igual se niega mientras los perfiles descansan y dice a qué hora se puede seguir). Avisarle a la persona esa hora.
+
+## 8 · Si algo falla
 
 | Síntoma | Qué hacer |
 |---|---|
@@ -130,9 +141,9 @@ Si el tablero no abre: `"$PY" "$H/tablero.py" "<trabajo>"` (dejarlo en segundo p
 | El tablero dice «Tanda cortada» | Se cerró el proceso. Relanzar la misma tanda: lo que ya llegó no se pierde |
 | Cambió algo de Flow y nada anda | `"$PY" "$H/doctor.py" --prueba`. Si falla, avisarle a Jeis con el mensaje exacto |
 
-## 8 · Adaptar la skill a cada uno
+## 9 · Adaptar la skill a cada uno
 
-- **Lo propio va en `local/`** y una actualización nunca lo toca: `local/REGLAS.md` (reglas y gustos de esta máquina), `local/recetas/*.md` (recetas propias), `local/config.json` (perfil de Flow, puerto).
+- **Lo propio va en `local/`** y una actualización nunca lo toca: `local/REGLAS.md` (reglas y gustos de esta máquina), `local/recetas/*.md` (recetas propias), `local/config.json` (`perfil` de Flow, `perfiles` de repuesto, `puerto` del tablero).
 - Si la persona marca un error («salió con tres brazos», «se ve pobre»): sumarlo como fila en `local/REGLAS.md` en ese momento, para no repetirlo.
 - Si esa regla le sirve a todo el equipo: decirle a la persona que se la pase a Jeis. Las reglas de la casa (REGLAS.md) las publica solo Jeis.
 - **No editar los archivos de la skill ni hacer commit en esta carpeta.** Si alguien los edita igual, el actualizador guarda una copia en `local/respaldo/` antes de traer la versión nueva.

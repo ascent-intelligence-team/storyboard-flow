@@ -336,7 +336,7 @@ function pintarHero() {
     const tot = t.prompts.length, listos = t.prompts.filter(q => q.llegaron > 0).length;
     const fallos = t.prompts.filter(q => q.estado === 'falló');
     const cls = t.vivo || t.fase === 'listo' ? '' : (t.fase === 'error' || t.fase === 'sin_sesion') ? ' mal' : ' ojo';
-    prog = `<div class="prog${cls}"><div class="n"><b>${listos}/${tot}</b><span class="mono">prompts listos · ${esc(t.tanda || '')}</span></div>
+    prog = `<div class="prog${cls}"><div class="n"><b>${listos}/${tot}</b><span class="mono">prompts listos · ${esc(t.tanda || '')}${t.perfil ? ' · perfil ' + esc(t.perfil) : ''}</span></div>
       <div class="bar"><i style="width:${tot ? 100 * listos / tot : 0}%"></i></div><p>${esc(t.mensaje || '')}</p>
       ${fallos.length && !t.vivo ? '<ul>' + fallos.slice(0, 8).map(q => `<li><b>${esc(q.id)}</b>${esc(MOTIVO(q.motivo))}</li>`).join('') + '</ul>' : ''}</div>`;
   }

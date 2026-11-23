@@ -74,9 +74,15 @@ y, si se puede, abrírselo.
 
 ## Opcional · Un perfil de repuesto
 
-Flow a veces frena un perfil por «actividad inusual» durante un rato. Para no quedarse parado, dejar listo un segundo
-perfil con la misma cuenta: repetir el paso 3 con `--profile trabajo2`. Cuando el pegador avise `CUENTA MARCADA`,
-se sigue con `--perfil trabajo2`.
+Flow a veces frena un perfil por «actividad inusual» durante un rato. Para no quedarse parado conviene dejar listo
+un segundo perfil. Lo probado (23-11) es con **otra cuenta de Google**; según gflow también sirve la misma cuenta en
+un perfil aparte, pero eso acá todavía no se probó.
+
+1. Repetir el paso 3 con `--profile trabajo2`.
+2. Anotarlo en `local/config.json`: `{"perfil": "trabajo", "perfiles": ["trabajo", "trabajo2"], "puerto": 8794}`.
+
+Desde ahí el pegador reparte las tandas entre los dos y, si Flow marca uno, sigue solo con el otro.
+No es magia: en un día de mucho uso Flow puede marcar los dos (ver SKILL.md, «Para que Flow no marque la cuenta»).
 
 ## Si algo no anda
 

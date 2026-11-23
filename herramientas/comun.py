@@ -66,6 +66,25 @@ def entorno():
 entorno()
 
 
+def ritmo():
+    """Cuánto se le pidió a cada perfil en la última hora y cuándo lo marcó Flow."""
+    return leer_json(LOCAL / "ritmo.json")
+
+
+def ritmo_anotar(perfil, imagenes=0, marcada=False):
+    r, ahora = ritmo(), time.time()
+    p = r.setdefault(perfil, {})
+    p["envios"] = [e for e in p.get("envios", []) if ahora - e[0] < 3600]
+    if imagenes:
+        p["envios"].append([ahora, imagenes])
+    if marcada:
+        p["marcada"] = ahora
+    try:
+        guardar_json(LOCAL / "ritmo.json", r)
+    except OSError:
+        pass
+
+
 def clave(carpeta):
     """Identificador corto y estable de una carpeta de trabajo (para las direcciones del tablero)."""
     return hashlib.sha1(str(Path(carpeta).resolve()).lower().encode("utf-8")).hexdigest()[:10]

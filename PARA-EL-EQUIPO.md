@@ -51,5 +51,5 @@ para repetir y te avisa.
 - Las imágenes **no gastan créditos**. Los clips de video sí: solo con el ok de Jeis.
 - La skill **se actualiza sola** cuando Jeis publica una mejora. Claude te cuenta qué cambió.
 - Si Claude se equivoca en algo («salió con tres brazos», «se ve pobre»), decíselo: lo anota en tus reglas y no lo repite. Si la regla sirve para todos, pasásela a Jeis.
-- Si Flow frena la cuenta por «actividad inusual», Claude te avisa: se espera un rato o se usa el perfil de repuesto.
+- **Una tanda grande con todo, y después dejar descansar.** Si le pedís muchas tandas seguidas, Flow frena la cuenta un rato por «actividad inusual». Claude te avisa a qué hora se puede seguir.
 - No se hacen caras de personas reales ni testimonios inventados.

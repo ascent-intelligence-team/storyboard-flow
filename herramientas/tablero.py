@@ -113,7 +113,7 @@ def id_de(nombre):
 
 
 def secciones_de(base, plano_de):
-    """Carpetas con imágenes o clips (hasta dos niveles), la más nueva primero."""
+    """Carpetas con imágenes (hasta dos niveles), la más nueva primero. Los videos no se muestran: esto es solo de imágenes."""
     dirs = []
     try:
         for d in base.iterdir():
@@ -131,16 +131,14 @@ def secciones_de(base, plano_de):
         try:
             for e in os.scandir(d):
                 ext = os.path.splitext(e.name)[1].lower()
-                if not e.is_file() or e.name.startswith(("_", ".")) or ext not in comun.IMAGEN + comun.VIDEO:
+                if not e.is_file() or e.name.startswith(("_", ".")) or ext not in comun.IMAGEN:
                     continue
                 st = e.stat()
                 rel = Path(e.path).relative_to(base).as_posix()
-                a = {"n": e.name, "ruta": rel, "m": int(st.st_mtime), "id": id_de(e.name),
-                     "tipo": "video" if ext in comun.VIDEO else "img"}
-                if a["tipo"] == "img":
-                    wh = medidas(e.path, a["m"])
-                    if wh:
-                        a["w"], a["h"] = wh
+                a = {"n": e.name, "ruta": rel, "m": int(st.st_mtime), "id": id_de(e.name), "tipo": "img"}
+                wh = medidas(e.path, a["m"])
+                if wh:
+                    a["w"], a["h"] = wh
                 pl = plano_de(a["id"])
                 if pl is not None:
                     a["plano"] = pl
@@ -154,6 +152,56 @@ def secciones_de(base, plano_de):
             out.append({"carpeta": "" if d == base else d.relative_to(base).as_posix(), "archivos": arch, "m": arch[0]["m"]})
     out.sort(key=lambda s: (s["carpeta"] == "", -s["m"]))  # la raíz (referencias) siempre al final
     return out
+
+
+def prompts_copiar(base, resumen=False):
+    """prompts.json del trabajo: los prompts que la persona va a pegar A MANO (por ejemplo los de video), agrupados,
+    cada uno con su imagen y con lo que ya copió o ya hizo. None si el trabajo no tiene."""
+    ruta = base / "prompts.json"
+    if not ruta.is_file():
+        return None
+    d = comun.leer_json(ruta)
+    if not isinstance(d, dict):
+        return None
+    est = comun.leer_json(base / "prompts_estado.json")
+    grupos = d.get("grupos") or [{"nombre": "", "prompts": d.get("prompts", [])}]
+    out = {"titulo": d.get("titulo", ""), "nota": d.get("nota", ""), "grupos": [], "total": 0, "hechos": 0,
+           "m": int(ruta.stat().st_mtime)}
+    for g in grupos:
+        lista = []
+        for p in g.get("prompts", []) if isinstance(g, dict) else []:
+            i = str(p.get("id") or out["total"] + 1)
+            e = est.get(i, {})
+            out["total"] += 1
+            out["hechos"] += 1 if e.get("hecho") else 0
+            if resumen:
+                continue
+            cuerpo = p.get("json", {})
+            item = {"id": i, "titulo": p.get("titulo", ""), "nota": p.get("nota", ""), "modelo": p.get("modelo", ""),
+                    "duracion": p.get("duracion"), "copiado": bool(e.get("copiado")), "hecho": bool(e.get("hecho")),
+                    "texto": p["text"] if "text" in p else json.dumps(cuerpo, ensure_ascii=False),
+                    "bonito": p["text"] if "text" in p else json.dumps(cuerpo, ensure_ascii=False, indent=2),
+                    "dialogo": cuerpo.get("dialogo", "") if isinstance(cuerpo, dict) else ""}
+            img = p.get("imagen")
+            if img and (base / img).is_file():
+                item["imagen"], item["im"] = Path(img).as_posix(), int((base / img).stat().st_mtime)
+            lista.append(item)
+        if not resumen:
+            out["grupos"].append({"nombre": g.get("nombre", ""), "nota": g.get("nota", ""), "prompts": lista})
+    return out
+
+
+def marcar_prompt(base, i, copiado=None, hecho=None):
+    ruta = base / "prompts_estado.json"
+    with _marcas:
+        est = comun.leer_json(ruta)
+        e = est.setdefault(str(i), {})
+        if copiado:
+            e["copiado"] = time.strftime("%Y-%m-%d %H:%M")
+        if hecho is not None:
+            e["hecho"] = bool(hecho)
+        comun.guardar_json(ruta, est)
+    return e
 
 
 def nombre_de(reg, tanda, base):
@@ -179,11 +227,11 @@ def resumen_de(t):
         return c[1]
     secs = secciones_de(base, lambda i: None)
     arch = [a for s in secs for a in s["archivos"]]
-    imgs = [a for a in arch if a["tipo"] == "img"]
-    portada = sorted([a for s in secs if s["carpeta"] for a in s["archivos"] if a["tipo"] == "img"] or imgs, key=lambda a: -a["m"])[:4]
+    portada = sorted([a for s in secs if s["carpeta"] for a in s["archivos"]] or arch, key=lambda a: -a["m"])[:4]
+    copiar = prompts_copiar(base, resumen=True)
     tanda = tanda_de(base)
     sel = comun.leer_json(base / "seleccion.json")
-    r = {"clave": k, "titulo": nombre_de(t, tanda, base), "carpeta": str(base), "imagenes": len(imgs), "clips": len(arch) - len(imgs),
+    r = {"clave": k, "titulo": nombre_de(t, tanda, base), "carpeta": str(base), "imagenes": len(arch), "prompts": copiar["total"] if copiar else 0, "prompts_hechos": copiar["hechos"] if copiar else 0,
          "portada": [{"ruta": a["ruta"], "m": a["m"]} for a in portada], "vivo": bool(tanda.get("vivo")),
          "listos": sum(1 for p in tanda.get("prompts", []) if p.get("llegaron")), "total": len(tanda.get("prompts", [])),
          "elegidas": len(sel.get("elegidas", [])), "cambios": len(sel.get("repetir", [])),
@@ -207,7 +255,8 @@ def estado_de(base):
     d = {"clave": k, "titulo": nombre_de(reg, tanda, base), "carpeta": str(base), "version": comun.version(),
          "secciones": secciones_de(base, plano_de), "seleccion": comun.leer_json(base / "seleccion.json"),
          "prompts": sorted(ps), "cola": sorted({i for ids in COLA.get(k, {}).get("tandas", {}).values() for i in ids}),
-         "descanso": descanso(), "por_rehacer": len(comun.leer_json(base / "repetir.json", []))}
+         "descanso": descanso(), "por_rehacer": len(comun.leer_json(base / "repetir.json", [])),
+         "copiar": prompts_copiar(base, resumen=True)}
     if tanda:
         d["tanda"] = tanda
     ref = comun.leer_json(base / "ref.json")
@@ -422,6 +471,11 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                     return None
                 d = estado_de(base)
                 return self._json({"igual": True, "firma": d["firma"]} if q.get("v", [""])[0] == d["firma"] else d)
+            if u.path == "/api/prompts":
+                base = self._trabajo(q)
+                if base is None:
+                    return None
+                return self._json(prompts_copiar(base) or {"grupos": [], "total": 0, "hechos": 0})
             if u.path == "/api/prompt":
                 base = self._trabajo(q)
                 if base is None:
@@ -506,6 +560,8 @@ class Tablero(http.server.BaseHTTPRequestHandler):
             if u.path == "/api/ocultar":  # saca el trabajo de la lista; la carpeta y sus archivos no se tocan
                 guardar_trabajos([t for t in trabajos() if comun.clave(t["carpeta"]) != k])
                 return self._json({"ok": True})
+            if u.path == "/api/prompt_marca":
+                return self._json(dict(marcar_prompt(base, cuerpo.get("id", ""), cuerpo.get("copiado"), cuerpo.get("hecho")), ok=True))
             if u.path == "/api/mostrar":
                 rel = str(cuerpo.get("archivo", ""))
                 destino = (self._dentro(base, rel) or self._dentro(base, rel, carpeta=True)) if rel else base

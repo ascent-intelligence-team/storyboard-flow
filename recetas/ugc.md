@@ -42,4 +42,4 @@ Sirven como b-roll, como primer cuadro de un clip o como imagen de anuncio.
 
 Dos brazos, manos bien, etiqueta idéntica y no espejada, tamaño del frasco creíble, la mano es de ella,
 lugar caro, y que las escenas sean de verdad distintas entre sí.
-Si después se van a animar: elegir las que tienen una acción clara para continuar (CLIPS.md, con el ok de Jeis).
+Si después se van a animar: elegir las que tienen una acción clara para continuar y dejarle a la persona los prompts para copiar (`prompts-video.md`).

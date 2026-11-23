@@ -2,6 +2,13 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 2.2.0 · 23-11-2026
+
+- **La skill queda solo de imágenes.** Los videos se siguen generando a mano: la generación automática de video ya no viene en la skill.
+- **Pestaña nueva «Prompts para copiar»**: pedile a Claude «dame los prompts de los clips» y te los deja agrupados en la Previsualización, cada uno con su imagen y los botones Copiar prompt, Copiar imagen y Marcar hecho. Se acabaron los veinte prompts pegados en el chat.
+- La Previsualización muestra solo imágenes (los clips ya no aparecen mezclados).
+- En la imagen en grande, «Ver el prompt» ahora tiene «Copiar este prompt».
+
 ## 2.1.0 · 23-11-2026
 
 - **El tablero ahora es la Previsualización**: abre en un inicio con todos tus trabajos (cada uno con su portada) y se le puede cambiar el nombre a cada trabajo o sacarlo de la lista.

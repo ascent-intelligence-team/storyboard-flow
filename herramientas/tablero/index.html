@@ -160,7 +160,40 @@ main{padding:26px 22px 140px;max-width:1900px;margin:0 auto}
 @keyframes brillo{from{background-position:100% 0}to{background-position:-100% 0}}
 .card.fallo .ph{padding:16px;text-align:center;color:var(--bad);font-size:12.5px}
 .card.pend .id,.card.fallo .id{color:var(--mute)}
-.vid{position:absolute;right:8px;bottom:8px;padding:5px 7px;border-radius:6px;background:rgba(0,0,0,.6);font:600 9.5px/1 var(--mono);letter-spacing:.1em}
+
+/* ---------- prompts para copiar */
+.pcab{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:0 0 18px;padding:14px 18px;background:var(--panel);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.pcab b{font:900 34px/.9 var(--disp);font-stretch:80%}
+.pcab .tx{flex:1 1 300px;min-width:0;color:var(--ink2);font-size:13px}
+.pcab .tx strong{display:block;color:var(--ink);font-weight:600;font-size:14px;margin-bottom:2px}
+.pcab .barra{flex:1 1 180px;height:4px;border-radius:9px;background:var(--line);overflow:hidden}
+.pcab .barra i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .4s}
+.grupo{margin:0 0 16px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.grupo>summary{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;list-style:none;background:var(--bg2)}
+.grupo>summary::-webkit-details-marker{display:none}
+.grupo>summary .fl{color:var(--mute);transition:transform .15s}
+.grupo[open]>summary .fl{transform:rotate(90deg)}
+.grupo>summary strong{font:900 19px/1 var(--disp);font-stretch:80%;text-transform:uppercase;letter-spacing:.005em}
+.grupo>summary em{font-style:normal;color:var(--ink2);font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:16px;align-items:start;padding:16px 18px;border-top:1px solid var(--line)}
+.pr .pimg{width:86px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:var(--bg2);cursor:zoom-in;display:block}
+.pr .pimg img{width:100%;height:100%;object-fit:cover;display:block}
+.pr .pimg.sin{cursor:default;display:grid;place-items:center;color:var(--mute);font:500 9.5px/1.3 var(--mono);letter-spacing:.08em;text-align:center;text-transform:uppercase}
+.pr h3{margin:0 0 6px;font-size:15px;font-weight:600;display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+.pr h3 code{font:600 11.5px/1 var(--mono);color:var(--ink2);background:var(--panel2);padding:4px 7px;border-radius:6px}
+.pr .dial{margin:0 0 8px;color:var(--ink);font-size:14px}
+.pr .chips2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.pr .chips2 span{padding:4px 8px;border-radius:99px;border:1px solid var(--line);font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.pr .chips2 .ya{border-color:rgba(157,184,255,.4);color:var(--info)}
+.pr .chips2 .ok{border-color:rgba(95,211,154,.4);color:var(--ok)}
+.pr pre{margin:0;padding:10px 12px;background:var(--bg2);border-radius:10px;font:12px/1.5 var(--mono);color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:66px;overflow:hidden;cursor:pointer;position:relative}
+.pr pre.todo{max-height:none}
+.pr pre:not(.todo)::after{content:"ver todo";position:absolute;right:8px;bottom:6px;font:600 9.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:var(--panel2);padding:4px 6px;border-radius:5px}
+.pr .pa{display:grid;gap:8px;min-width:168px}
+.pr .pa .btn,.pr .pa .btn2{text-align:center;border-radius:11px}
+.pr .pa .btn2{border:1px solid var(--line)}
+.pr[data-hecho]{opacity:.5}
+.pr[data-hecho] .pa [data-p=hecho]{color:var(--ok);border-color:rgba(95,211,154,.4)}
 
 /* ---------- storyboard (plano por plano) */
 .fila{display:grid;grid-template-columns:230px 1fr;gap:18px;padding:18px 0;border-top:1px solid var(--line)}
@@ -246,6 +279,9 @@ footer i{flex:1;height:1px;background:var(--line)}
   .fref{position:static;display:grid;grid-template-columns:110px 1fr;gap:12px}
   .fref h3{margin-top:0}
   .jobs{grid-template-columns:1fr}
+  .pr{grid-template-columns:64px minmax(0,1fr)}
+  .pr .pimg{width:64px}
+  .pr .pa{grid-column:1/-1;grid-template-columns:1fr 1fr 1fr;min-width:0}
   .tray{border-radius:18px;flex-wrap:wrap;justify-content:center}
   :root{--w:150px}
 }
@@ -296,7 +332,7 @@ footer i{flex:1;height:1px;background:var(--line)}
     <textarea id="lbNota" placeholder="¿Qué hay que cambiar? Ej.: la mano sale rara, el frasco muy grande… (lo hace Claude cuando le decís «listo»)"></textarea>
     <button class="lnk" id="lbMostrar">Mostrar en la carpeta</button>
     <div class="minref" id="lbRef" hidden></div>
-    <details id="lbPr"><summary>Ver el prompt</summary><pre id="lbPre"></pre></details>
+    <details id="lbPr"><summary>Ver el prompt</summary><pre id="lbPre"></pre><button class="lnk" id="lbCopiar" style="margin-top:8px">Copiar este prompt</button></details>
     <div class="mono teclas">← → pasar · E elegir · R cambio · T otra toma · X descartar · C comparar · Esc cerrar</div>
   </aside>
 </div>
@@ -313,7 +349,8 @@ const ICO = {
   elegida: svg('<path d="M20 6 9 17l-5-5"/>'),
   repetir: svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
   toma: svg('<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>'),
-  descartada: svg('<path d="M6 6l12 12M18 6 6 18"/>')
+  descartada: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+  copiar: svg('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>')
 };
 const ROTULO = {elegida: 'ELEGIDA', repetir: 'CAMBIO', descartada: 'DESCARTADA'};
 const TITULO = {elegida: 'Elegir (E)', repetir: 'Pedir un cambio (R)', toma: 'Otra toma igual (T)', descartada: 'Descartar (X)'};
@@ -387,11 +424,12 @@ function pintarInicio(d) {
     const h = t.portada.length ? t.portada.map(x => `<img loading="lazy" alt="" src="/m/${t.clave}/${ruta(x.ruta)}?w=360&m=${x.m}">`).join('') : '<div class="sin">Sin imágenes todavía</div>';
     if (mos.dataset.h !== h) { mos.innerHTML = h; mos.dataset.h = h; }
     a.querySelector('strong').textContent = t.titulo;
-    a.querySelector('.mono').textContent = [plural(t.imagenes, 'imagen', 'imágenes'), t.clips ? plural(t.clips, 'clip', 'clips') : '', hace(t.actividad)].filter(Boolean).join(' · ');
+    a.querySelector('.mono').textContent = [plural(t.imagenes, 'imagen', 'imágenes'), hace(t.actividad)].join(' · ');
     a.title = t.carpeta;
     a.querySelector('.tags').innerHTML = (t.vivo ? `<span class="tag2 v"><i></i>Generando ${t.listos}/${t.total}</span>` : '') +
       (t.elegidas ? `<span class="tag2">${ICO.elegida}${plural(t.elegidas, 'elegida', 'elegidas')}</span>` : '') +
-      (t.cambios ? `<span class="tag2">${ICO.repetir}${plural(t.cambios, 'cambio', 'cambios')}</span>` : '');
+      (t.cambios ? `<span class="tag2">${ICO.repetir}${plural(t.cambios, 'cambio', 'cambios')}</span>` : '') +
+      (t.prompts ? `<span class="tag2">${ICO.copiar}${t.prompts_hechos} de ${plural(t.prompts, 'prompt', 'prompts')}</span>` : '');
   });
 }
 const sumarHtml = () => `<form class="sumar" id="sumar"><input id="sumarRuta" autocomplete="off" spellcheck="false" placeholder="Para ver otra carpeta de imágenes, pegá acá su ruta completa"><button class="btn sec2">Sumar carpeta</button></form>`;
@@ -406,7 +444,7 @@ function estadoDe(a) {
 }
 const notaDe = a => ((S.d.seleccion || {}).repetir || []).find(x => x.archivo === a)?.nota || '';
 const todos = () => S.d.secciones.flatMap(s => s.archivos);
-const conPrompt = a => a && a.tipo === 'img' && S.d.prompts.includes(a.id);
+const conPrompt = a => a && S.d.prompts.includes(a.id);
 const enCola = a => a && S.d.cola.includes(a.id);
 const fresca = t => t && (t.vivo || Date.now() / 1000 - (t.fin || t.actualizado || 0) < 900);
 
@@ -422,7 +460,7 @@ function ciclo() { (S.t ? cargar() : cargarInicio()).finally(() => setTimeout(ci
 
 function pintarPildora() {
   const d = S.d, t = d.tanda, p = $('#pill'), x = $('#pillT');
-  const n = todos().filter(a => a.tipo === 'img').length;
+  const n = todos().length;
   if (t && t.vivo) {
     const listos = t.prompts.filter(q => q.llegaron > 0).length;
     p.className = 'pill vivo'; x.textContent = 'Generando ' + listos + '/' + t.prompts.length + ' · ' + reloj(Date.now() / 1000 - t.inicio);
@@ -436,7 +474,7 @@ function pintarPildora() {
 
 function pintarHero() {
   const d = S.d, t = d.tanda, arch = todos();
-  const ni = arch.filter(a => a.tipo === 'img').length, nv = arch.length - ni;
+  const ni = arch.length;
   let prog = '';
   if (fresca(t)) {
     const tot = t.prompts.length, listos = t.prompts.filter(q => q.llegaron > 0).length;
@@ -450,7 +488,7 @@ function pintarHero() {
       ${fallos.length && !t.vivo ? '<ul>' + fallos.slice(0, 8).map(q => `<li><b>${esc(q.id)}</b>${esc(MOTIVO(q.motivo))}</li>`).join('') + '</ul>' : ''}</div>`;
   }
   $('#hero').innerHTML = `<div class="tit"><div class="mono">Trabajo</div><div class="h1w"><h1>${esc(d.titulo)}</h1><button class="lapiz" id="bNombre" title="Cambiarle el nombre" aria-label="Cambiar el nombre del trabajo">${ICO.repetir}</button></div>
-    <div class="mono">${plural(ni, 'imagen', 'imágenes')}${nv ? ' · ' + plural(nv, 'clip', 'clips') : ''} · ${plural(d.secciones.length, 'carpeta', 'carpetas')}</div></div>${prog}`;
+    <div class="mono">${plural(ni, 'imagen', 'imágenes')} · ${plural(d.secciones.length, 'carpeta', 'carpetas')}${d.copiar ? ' · ' + plural(d.copiar.total, 'prompt', 'prompts') + ' para copiar' : ''}</div></div>${prog}`;
   let av = avisoDescanso(d.descanso);
   if (d.cola.length) av += `<div class="aviso cola"><div><b>Otra toma en cola:</b> ${esc(d.cola.join(', '))}. ${d.descanso ? 'Arranca sola cuando Flow libere la cuenta.' : (t && t.vivo ? 'Arranca cuando termine la tanda en curso.' : 'Arranca en unos segundos.')}</div><button id="bQuitar">Cancelar</button></div>`;
   if (d.por_rehacer) av += `<div class="aviso cola"><div><b>${plural(d.por_rehacer, 'cambio anotado', 'cambios anotados')} para Claude.</b> Decile «listo» en el chat y los rehace.</div></div>`;
@@ -463,8 +501,11 @@ function pintarHero() {
 function pintarBarra() {
   const d = S.d, s = d.seleccion || {}, cuenta = {elegida: (s.elegidas || []).length, repetir: (s.repetir || []).length, descartada: (s.descartadas || []).length};
   if (S.vista === 'storyboard' && !d.ref) S.vista = 'galeria';
+  if (S.vista === 'prompts' && !d.copiar) S.vista = 'galeria';
   if (S.filtro.startsWith('c:') && !d.secciones.some(x => 'c:' + x.carpeta === S.filtro)) S.filtro = 'todo';
-  let h = d.ref ? `<div class="seg"><button data-v="galeria" class="${S.vista === 'galeria' ? 'on' : ''}">Galería</button><button data-v="storyboard" class="${S.vista === 'storyboard' ? 'on' : ''}">Storyboard</button></div>` : '';
+  const seg = (v, txt) => `<button data-v="${v}" class="${S.vista === v ? 'on' : ''}">${txt}</button>`;
+  let h = d.ref || d.copiar ? `<div class="seg">${seg('galeria', 'Imágenes')}${d.ref ? seg('storyboard', 'Storyboard') : ''}${d.copiar ? seg('prompts', 'Prompts para copiar · ' + d.copiar.total) : ''}</div>` : '';
+  if (S.vista === 'prompts') { $('#bar2').innerHTML = h; return; }
   const chip = (f, txt, n) => `<button class="chip${S.filtro === f ? ' on' : ''}" data-f="${esc(f)}">${txt}${n != null ? '<em>' + n + '</em>' : ''}</button>`;
   h += chip('todo', 'Todo', todos().length);
   h += chip('elegida', 'Elegidas', cuenta.elegida) + chip('repetir', 'Cambios', cuenta.repetir) + chip('descartada', 'Descartadas', cuenta.descartada);
@@ -485,9 +526,7 @@ function crearTarjeta(it) {
   } else {
     const a = it.a, ancho = S.w > 320 ? 900 : 520;
     f.className = 'card' + (S.vistos && !S.vistos.has(a.ruta) ? ' nueva' : '');
-    const medio = a.tipo === 'video'
-      ? `<video src="/f/${S.t}/${ruta(a.ruta)}?m=${a.m}#t=0.1" muted loop playsinline preload="metadata"></video><span class="vid">CLIP</span>`
-      : `<img loading="lazy" decoding="async" alt="${esc(a.n)}" src="/m/${S.t}/${ruta(a.ruta)}?w=${ancho}&m=${a.m}">`;
+    const medio = `<img loading="lazy" decoding="async" alt="${esc(a.n)}" src="/m/${S.t}/${ruta(a.ruta)}?w=${ancho}&m=${a.m}">`;
     const cuales = ['elegida', 'repetir'].concat(conPrompt(a) ? ['toma'] : [], ['descartada']);
     f.innerHTML = `<button class="ph" style="aspect-ratio:${a.w && a.h ? a.w + '/' + a.h : '9/16'}" aria-label="Ver ${esc(a.n)} en grande">${medio}</button>
       <span class="tag"></span><span class="enc">OTRA TOMA EN COLA</span>
@@ -520,10 +559,72 @@ function pendientes() {
 }
 const planoDe = it => it.plano ?? (/^P(\d+)/.exec(it.id || '') || [])[1];
 
+/* ---------- prompts para copiar (los videos se generan a mano: acá se copia cada prompt con un clic) */
+async function cargarPrompts() {
+  const firma = S.d.copiar ? S.d.copiar.m + ':' + S.d.copiar.hechos : '';
+  if (S.pc && S.pcFirma === firma) return;
+  S.pc = await api('/api/prompts?t=' + S.t); S.pcFirma = firma;
+  if (S.vista === 'prompts') pintarPrompts();
+}
+function pintarPrompts() {
+  const v = $('#vista'), pc = S.pc;
+  if (!pc) { v.innerHTML = '<div class="nada"><p>Cargando los prompts…</p></div>'; return; }
+  const abiertos = new Set([...v.querySelectorAll('.grupo')].filter(g => !g.open).map(g => g.dataset.g));
+  const enteros = new Set([...v.querySelectorAll('.pr pre.todo')].map(x => x.closest('.pr').dataset.id));
+  const fila = p => `<article class="pr" data-id="${esc(p.id)}"${p.hecho ? ' data-hecho="1"' : ''}>
+      ${p.imagen ? `<button class="pimg" data-img="${esc(p.imagen)}" title="Ver la imagen en grande"><img loading="lazy" alt="" src="/m/${S.t}/${ruta(p.imagen)}?w=240&m=${p.im}"></button>` : '<div class="pimg sin">sin imagen</div>'}
+      <div><h3><code>${esc(p.id)}</code><span>${esc(p.titulo)}</span></h3>
+        ${p.dialogo ? `<p class="dial">«${esc(p.dialogo)}»</p>` : ''}
+        <div class="chips2">${p.modelo ? `<span>${esc(p.modelo)}</span>` : ''}${p.duracion ? `<span>${esc(p.duracion)} s</span>` : ''}${p.nota ? `<span>${esc(p.nota)}</span>` : ''}${p.hecho ? '<span class="ok">Hecho</span>' : p.copiado ? '<span class="ya">Ya copiado</span>' : ''}</div>
+        <pre class="${enteros.has(p.id) ? 'todo' : ''}" title="Clic para ver el prompt entero">${esc(p.bonito)}</pre></div>
+      <div class="pa"><button class="btn" data-p="copiar">Copiar prompt</button>
+        ${p.imagen ? '<button class="btn sec2" data-p="imagen">Copiar imagen</button>' : ''}
+        <button class="btn2" data-p="hecho">${p.hecho ? 'Hecho ✓' : 'Marcar hecho'}</button></div></article>`;
+  v.innerHTML = `<div class="pcab"><b>${pc.hechos}/${pc.total}</b><div class="tx"><strong>${esc(pc.titulo || 'Prompts para copiar')}</strong>${esc(pc.nota || 'Copiá cada prompt y pegalo donde generás. Marcá «hecho» cuando ya lo tengas.')}</div><div class="barra"><i style="width:${pc.total ? 100 * pc.hechos / pc.total : 0}%"></i></div></div>` +
+    pc.grupos.map((g, i) => `<details class="grupo" data-g="${i}"${abiertos.has(String(i)) ? '' : ' open'}><summary><svg class="fl" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><strong>${esc(g.nombre || 'Prompts')}</strong><em>${esc(g.nota || '')}</em><span class="mono">${g.prompts.filter(p => p.hecho).length} de ${g.prompts.length} hechos</span></summary>${g.prompts.map(fila).join('')}</details>`).join('');
+  S.lista = [];
+}
+const promptDe = id => S.pc.grupos.flatMap(g => g.prompts).find(p => p.id === id);
+async function copiarTexto(t) {
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) {}
+    ta.remove(); return ok;
+  }
+}
+async function copiarImagen(rutaImg) {
+  const im = new Image(); im.src = `/f/${S.t}/${ruta(rutaImg)}`;
+  await im.decode();
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+  c.getContext('2d').drawImage(im, 0, 0);
+  const png = await new Promise(r => c.toBlob(r, 'image/png'));
+  await navigator.clipboard.write([new ClipboardItem({'image/png': png})]);
+}
+async function accionPrompt(id, cual, boton) {
+  const p = promptDe(id); if (!p) return;
+  if (cual === 'copiar') {
+    if (!await copiarTexto(p.texto)) return aviso('No se pudo copiar: seleccioná el texto y copialo a mano.');
+    boton.textContent = 'Copiado ✓'; setTimeout(() => { boton.textContent = 'Copiar prompt'; }, 1800);
+    aviso('Prompt ' + id + ' copiado. Pegalo donde generás.');
+    if (!p.copiado) { p.copiado = true; api('/api/prompt_marca?t=' + S.t, {id, copiado: true}); const ch = boton.closest('.pr').querySelector('.chips2'); if (!p.hecho && !ch.querySelector('.ya')) ch.insertAdjacentHTML('beforeend', '<span class="ya">Ya copiado</span>'); }
+  } else if (cual === 'imagen') {
+    try { await copiarImagen(p.imagen); aviso('Imagen de ' + id + ' copiada: pegala con Ctrl+V donde generás.'); }
+    catch (e) { await api('/api/mostrar?t=' + S.t, {archivo: p.imagen}); aviso('No se pudo copiar la imagen: te la abrí en la carpeta para arrastrarla.'); }
+  } else if (cual === 'hecho') {
+    p.hecho = !p.hecho;
+    await api('/api/prompt_marca?t=' + S.t, {id, hecho: p.hecho});
+    S.pc.hechos += p.hecho ? 1 : -1; S.firma = '';
+    pintarPrompts();
+  }
+}
+
 function pintarVista() {
   const d = S.d, v = $('#vista'), pend = S.filtro === 'todo' || S.filtro.startsWith('c:') ? pendientes() : [];
   const lista = [];
   if (v.dataset.modo !== S.vista) { v.innerHTML = ''; v.dataset.modo = S.vista; }
+  if (S.vista === 'prompts') { if (S.pc) pintarPrompts(); cargarPrompts(); return; }
   if (S.vista === 'storyboard' && d.ref) {
     const porPlano = new Map(d.ref.map(p => [String(p.n), []]));
     const sueltas = [];
@@ -582,7 +683,7 @@ function pintarVista() {
 
 function pintarBandeja() {
   const s = S.d.seleccion || {}, e = (s.elegidas || []).length, r = (s.repetir || []).length, x = (s.descartadas || []).length;
-  $('#tray').classList.toggle('on', e + r + x > 0 && !S.lb);
+  $('#tray').classList.toggle('on', e + r + x > 0 && !S.lb && S.vista !== 'prompts');
   $('#bGuardar').hidden = !(e + x);
   $('#bCopiar').hidden = !r;
   $('#trayC').innerHTML = `<span style="color:var(--ok)" title="Elegidas">${ICO.elegida}${e}</span><span style="color:var(--warn)" title="Cambios pedidos">${ICO.repetir}${r}</span><span style="color:var(--bad)" title="Descartadas">${ICO.descartada}${x}</span>`;
@@ -649,11 +750,10 @@ function pintarLb(soloEstado) {
   const st = $('#stage'), viejo = st.querySelector('.medio');
   if (!viejo || viejo.dataset.r !== a.ruta) {
     viejo?.remove();
-    const m = document.createElement(a.tipo === 'video' ? 'video' : 'img');
+    const m = document.createElement('img');
     m.className = 'medio'; m.dataset.r = a.ruta; m.src = `/f/${S.t}/${ruta(a.ruta)}?m=${a.m}`;
-    if (a.tipo === 'video') { m.controls = true; m.autoplay = true; m.loop = true; }
     st.insertBefore(m, $('#lbB'));
-    $('#lbPr').open = false; $('#lbPre').textContent = '';
+    $('#lbPr').open = false; $('#lbPre').textContent = ''; $('#lbPre').dataset.t = '';
   }
   $('#lbN').textContent = a.n.replace(/\.[a-z0-9]+$/i, '');
   $('#lbM').textContent = [a.ruta.includes('/') ? a.ruta.slice(0, a.ruta.lastIndexOf('/')) : 'carpeta del trabajo', a.w ? a.w + '×' + a.h : '', i >= 0 ? (i + 1) + ' de ' + S.lista.length : ''].filter(Boolean).join(' · ');
@@ -678,6 +778,14 @@ $('#vista').addEventListener('click', async ev => {
     }
     return;
   }
+  const pr = ev.target.closest('.pr');
+  if (pr) {
+    if (b && b.dataset.p) return accionPrompt(pr.dataset.id, b.dataset.p, b);
+    const pi = ev.target.closest('.pimg');
+    if (pi && pi.dataset.img) return todos().some(a => a.ruta === pi.dataset.img) ? abrir(pi.dataset.img) : window.open(`/f/${S.t}/${ruta(pi.dataset.img)}`, '_blank');
+    if (ev.target.tagName === 'PRE') ev.target.classList.toggle('todo');
+    return;
+  }
   const card = ev.target.closest('.card');
   if (ev.target.dataset.ref) return window.open(`/f/${S.t}/${ruta(ev.target.dataset.ref)}`, '_blank');
   if (b && b.dataset.carpeta !== undefined) return api('/api/mostrar?t=' + S.t, {archivo: b.dataset.carpeta});
@@ -693,13 +801,12 @@ $('#vista').addEventListener('submit', async ev => {
   if (r.error) return aviso(r.error);
   location.href = '/?t=' + r.clave;
 });
-$('#vista').addEventListener('mouseover', ev => { const c = ev.target.closest('.card'); S.sobre = c && !c.classList.contains('pend') && !c.classList.contains('fallo') ? c.dataset.k : null; const v = c?.querySelector('video'); if (v) v.play().catch(() => {}); });
-$('#vista').addEventListener('mouseout', ev => { const v = ev.target.closest('.card')?.querySelector('video'); if (v && !ev.relatedTarget?.closest?.('.card')) v.pause(); });
+$('#vista').addEventListener('mouseover', ev => { const c = ev.target.closest('.card'); S.sobre = c && !c.classList.contains('pend') && !c.classList.contains('fallo') ? c.dataset.k : null; });
 $('#bar2').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.dataset.v) { S.vista = localStorage.sfVista = b.dataset.v; S.filtro = S.filtro.startsWith('c:') ? 'todo' : S.filtro; }
   if (b.dataset.f) S.filtro = b.dataset.f;
-  pintarBarra(); pintarVista();
+  pintarBarra(); pintarVista(); pintarBandeja();
 });
 $('#hero').addEventListener('click', async ev => {
   if (!ev.target.closest('#bNombre')) return;
@@ -715,10 +822,12 @@ $('#lbA').onclick = () => mover(-1); $('#lbB').onclick = () => mover(1); $('#lbX
 $('#lbMostrar').onclick = () => api('/api/mostrar?t=' + S.t, {archivo: S.lb});
 $('#stage').addEventListener('click', ev => { if (ev.target === ev.currentTarget) cerrar(); });
 $('#lbRef').addEventListener('click', ev => { if (ev.target.tagName === 'IMG') $('#lb').classList.toggle('cmp'); });
+$('#lbCopiar').onclick = async () => { const t = $('#lbPre').dataset.t; if (t && await copiarTexto(t)) aviso('Prompt copiado.'); };
 $('#lbPr').addEventListener('toggle', async ev => {
   if (!ev.target.open || $('#lbPre').textContent) return;
   const a = todos().find(x => x.ruta === S.lb); if (!a) return;
   const p = await api('/api/prompt?t=' + S.t + '&id=' + encodeURIComponent(a.id));
+  $('#lbPre').dataset.t = p.texto || '';
   $('#lbPre').textContent = p.texto ? (p.refs && p.refs.length ? 'Referencias: ' + p.refs.join(', ') + '\n\n' : '') + p.texto : 'No encontré el prompt de esta imagen.';
 });
 document.addEventListener('keydown', ev => {

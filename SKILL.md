@@ -1,11 +1,14 @@
 ---
 name: storyboard-flow
-description: Todas las imágenes de Ascent con Google Flow, rápido y sin gastar créditos - polaroids de creadoras, el storyboard completo de un video a partir de una referencia, escenas UGC de la creadora con el producto, tomas de producto, antes y después, y ediciones de una imagen ya aprobada. Escribe los prompts en JSON, los pega todos seguidos en una sola cuenta de Flow (16 imágenes en un minuto y medio), los muestra en vivo en la Previsualización de Ascent (una página en la computadora de la persona) donde elige con un clic, y repite solo lo que haga falta. Se instala sola en Windows y Mac, se actualiza sola y cada editor la puede adaptar. Usar cuando se pidan imágenes, storyboard, polaroid, creadora, escenas UGC, escenas o tomas de producto, antes y después, adaptar o analizar una referencia, la previsualización, el pegador, Flow, o instalar y actualizar estas herramientas.
+description: Todas las imágenes de Ascent con Google Flow, rápido y sin gastar créditos - polaroids de creadoras, el storyboard completo de un video a partir de una referencia, escenas UGC de la creadora con el producto, tomas de producto, antes y después, y ediciones de una imagen ya aprobada. Escribe los prompts en JSON, los pega todos seguidos en una sola cuenta de Flow (16 imágenes en un minuto y medio), los muestra en vivo en la Previsualización de Ascent (una página en la computadora de la persona) donde elige con un clic, y repite solo lo que haga falta. No genera videos - para los clips deja los prompts en JSON listos para copiar (con un botón, agrupados y con su imagen) y la persona los genera a mano. Se instala sola en Windows y Mac, se actualiza sola y cada editor la puede adaptar. Usar cuando se pidan imágenes, storyboard, polaroid, creadora, escenas UGC, escenas o tomas de producto, antes y después, adaptar o analizar una referencia, prompts de video o de clips para copiar, la previsualización, el pegador, Flow, o instalar y actualizar estas herramientas.
 ---
 
 # storyboard-flow · todas las imágenes de Ascent, en minutos
 
 Responder en español, corto y simple. **Velocidad ante todo**: lo que puede ir solo va solo, y en segundo plano.
+
+**Esta skill es solo de imágenes.** Los videos los genera cada persona a mano; para eso la skill le deja los
+prompts listos para copiar (receta `prompts-video.md`). Nunca generar video desde acá.
 
 ## 0 · Al empezar (cada sesión)
 
@@ -29,7 +32,7 @@ SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/
 | «Tomas del producto», «unboxing», «original contra trucho» | [recetas/producto.md](recetas/producto.md) |
 | «Antes y después» | [recetas/antes-despues.md](recetas/antes-despues.md) |
 | «Cambiale solo esto», «hacé esta captura igual con lo nuestro» | [recetas/edicion.md](recetas/edicion.md) |
-| Animar las imágenes (clips de video) | [CLIPS.md](CLIPS.md) · **gasta créditos: solo con el ok de Jeis** |
+| «Dame los prompts de los clips», «prompts de video» | [recetas/prompts-video.md](recetas/prompts-video.md) · **no se genera el video**: se dejan los prompts para copiar |
 
 Si el pedido no entra en ninguna, usar el circuito de abajo con la receta más parecida.
 Si hay recetas propias en `local/recetas/`, mirarlas primero.
@@ -118,6 +121,11 @@ Cuando la persona dice «listo» (no hace falta que copie nada):
 ```
 
 Por cada cambio de `repetir.json`: corregir ese prompt en la tanda según la nota, relanzar solo ese id y, cuando llegó, borrar `repetir.json`.
+
+**Pestaña «Prompts para copiar».** Si el trabajo tiene un `prompts.json` (ver `recetas/prompts-video.md`), aparece esa
+pestaña: los prompts agrupados, cada uno con su imagen, el botón **Copiar prompt**, **Copiar imagen** y **Marcar hecho**.
+Es la forma de pasarle prompts a la persona para que genere a mano (los de video, o cualquier otro): **nunca se pegan
+veinte prompts en el chat**. El link directo es el del trabajo con `&vista=prompts` al final.
 Para sumar a la previsualización una carpeta que no pasó por el pegador (o si no abre): `"$PY" "$H/tablero.py" "<carpeta>"`.
 
 ## 6 · Para que sea rápido
@@ -126,7 +134,7 @@ Para sumar a la previsualización una carpeta que no pasó por el pegador (o si 
 - Las referencias se suben una vez por trabajo y quedan anotadas: repetir prompts no las vuelve a subir.
 - Mientras el pegador corre, adelantar lo que sigue (la próxima tanda, la hoja, el mensaje para la persona).
 - Dos variantes por prompt (`count: 2`) alcanzan. Más variantes = más espera y más riesgo de que Flow marque la cuenta.
-- Las imágenes **no gastan créditos**. Los clips sí: ver CLIPS.md.
+- Las imágenes **no gastan créditos**. Los videos sí, y por eso no se generan desde esta skill.
 
 ## 7 · Para que Flow no marque la cuenta
 

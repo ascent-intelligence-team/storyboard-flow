@@ -63,13 +63,15 @@ Las reglas propias de cada máquina van en `local/REGLAS.md` (suman a estas; si 
 - **No se promete curar una enfermedad** (lipedema, várices): se habla de cómo se ve o cómo se siente la piel.
 - **Las marcas de la competencia no se muestran.** El producto es siempre el real, con su foto como referencia.
 
-## Clips (video de Flow) · ver CLIPS.md
+## Videos: se generan a mano, con prompts para copiar · ver recetas/prompts-video.md
 
-- Los clips **gastan créditos**: solo con el ok de Jeis para ese trabajo, y primero una prueba de un clip.
-- Se anima **la imagen aprobada**: si la foto está bien, el clip falla mucho menos.
-- **La creadora habla en la generación.** Se le pasa el diálogo exacto y un bloque de voz **idéntico en todos los clips** (edad, acento porteño, tono). Nunca se reemplaza su voz por otra.
-- Omni para lo que habla a cámara; Veo 3.1 Lite (unos 11 créditos por clip de 6 s) para macro y b-roll.
-- **Tope de créditos**: ninguna tanda pasa los 100 sin el ok de Jeis (`max_creditos` en el json).
+- **Esta skill no genera videos.** Cada persona genera sus clips a mano; Claude le deja los prompts en la pestaña «Prompts para copiar» de la previsualización. Nunca veinte prompts pegados en el chat.
+- Se anima **la imagen aprobada** (va como primer cuadro): si la foto está bien, el clip falla mucho menos.
+- **La creadora habla en la generación.** El prompt lleva el diálogo exacto y un bloque de voz **idéntico en todos los clips** (edad, acento porteño, tono). Nunca se reemplaza su voz por otra.
+- **Una frase por clip**: 15 a 20 palabras para 8 segundos. Lo que se pasa, se parte en dos clips.
+- Lo hablado con Omni; lo sin voz (macro, b-roll) con el modelo más barato. Cada prompt dice el modelo y los segundos.
+- Nunca se nombra en positivo el trípode, el celular o el soporte (Flow los dibuja): solo «NO se ve».
+- Los videos gastan créditos de la cuenta de quien los genera: por eso primero se prueba **un** clip, y recién después el resto.
 
 ## Cómo se agrega una regla
 

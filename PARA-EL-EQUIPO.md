@@ -53,9 +53,18 @@ En la Previsualización las imágenes aparecen solas. Sobre una imagen (o con la
 - Si pediste cambios (R), decile a Claude **«listo»**: los rehace y te avisa.
 - Arriba a la izquierda, **«Trabajos»** te lleva a la lista de todo lo que generaste.
 
+## Los videos (se siguen generando a mano)
+
+Esta skill es solo de imágenes. Para los clips, pedile a Claude **«dame los prompts de los clips»**: te los deja en la
+pestaña **«Prompts para copiar»** de la Previsualización, agrupados (hooks, cuerpo, producto), cada uno con su imagen.
+
+- **Copiar imagen** y pegala (o subila) como primer cuadro donde generás.
+- **Copiar prompt** y pegalo. Arriba de cada uno dice el modelo y los segundos.
+- Cuando el clip ya salió bien, **Marcar hecho**: así ves cuáles te faltan.
+
 ## Bueno saber
 
-- Las imágenes **no gastan créditos**. Los clips de video sí: solo con el ok de Jeis.
+- Las imágenes **no gastan créditos**. Los videos sí: por eso primero se prueba un clip y después el resto.
 - La skill **se actualiza sola** cuando Jeis publica una mejora. Claude te cuenta qué cambió.
 - Si Claude se equivoca en algo («salió con tres brazos», «se ve pobre»), decíselo: lo anota en tus reglas y no lo repite. Si la regla sirve para todos, pasásela a Jeis.
 - **Una tanda grande con todo, y después dejar descansar.** Si se piden muchas tandas seguidas, Flow frena la cuenta un rato por «actividad inusual». La Previsualización te dice a qué hora se puede seguir.

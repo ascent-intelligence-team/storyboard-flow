@@ -6,6 +6,8 @@
 Perfil: variable GFLOW_PERFIL (por defecto «trabajo»)."""
 import asyncio, os, re, sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import comun  # noqa: E402,F401 - prepara las variables de gflow
 from gflow_cli._cli_helpers import _make_provider_dir, _resolve_profile
 from gflow_cli.api.client import FlowApiClient
 from gflow_cli.api.transports.migrated_composer import MigratedComposer

@@ -1,172 +1,139 @@
 ---
 name: storyboard-flow
-description: Storyboard rápido en Google Flow para los videos de Ascent. A partir de una referencia (video), un guion, la creadora y el producto, analiza la referencia plano por plano, adapta el guion al producto, escribe los prompts en JSON, genera todas las imágenes de una en una sola cuenta de Flow (16 imágenes en ~2-4 min, se ven en vivo), las revisa y después anima los clips aprobados. También hace pedidos sueltos ("hacé esta captura igual", "tomas macro UGC del frasco"). Se instala sola y busca actualizaciones. Usar cuando se pida storyboard, imágenes de Flow en cantidad, adaptar una referencia, analizar una referencia, clips de Flow, pegador, o instalar/actualizar estas herramientas.
+description: Todas las imágenes de Ascent con Google Flow, rápido y sin gastar créditos - polaroids de creadoras, el storyboard completo de un video a partir de una referencia, escenas UGC de la creadora con el producto, tomas de producto, antes y después, y ediciones de una imagen ya aprobada. Escribe los prompts en JSON, los pega todos seguidos en una sola cuenta de Flow (16 prompts en unos 2 minutos), los muestra en vivo en el tablero de Ascent (localhost) donde la persona elige con un clic, y repite solo lo que haga falta. Se instala sola, se actualiza sola y cada editor la puede adaptar. Usar cuando se pidan imágenes, storyboard, polaroid, creadora, escenas UGC, escenas o tomas de producto, antes y después, adaptar o analizar una referencia, el tablero, el pegador, Flow, o instalar y actualizar estas herramientas.
 ---
 
-# storyboard-flow · de la referencia al storyboard en minutos
+# storyboard-flow · todas las imágenes de Ascent, en minutos
 
-Responder en español, corto. **Velocidad ante todo**: nada de esperar entre pasos que pueden ir solos.
-Antes de escribir un prompt, leer [REGLAS.md](REGLAS.md) entero. Es lo que Jeis ya corrigió.
+Responder en español, corto y simple. **Velocidad ante todo**: lo que puede ir solo va solo, y en segundo plano.
 
-## Paso 0 · Instalar o actualizar (una vez por máquina, y cada lunes)
-
-La skill vive en el repositorio privado `github.com/intelligenceascent/storyboard-flow`. Cada editor necesita
-acceso: Jeis lo invita desde GitHub (Settings → Collaborators), y el editor inicia sesión una vez con `gh auth login`.
-Primera instalación (si la carpeta de la skill no existe):
-
-```powershell
-git clone https://github.com/intelligenceascent/storyboard-flow.git "$HOME\.claude\skills\storyboard-flow"
-```
-
-Si es la primera vez en esta máquina, o si falla un `import gflow_cli`:
-
-```powershell
-powershell -ExecutionPolicy Bypass -File "$HOME\.claude\skills\storyboard-flow\herramientas\instalar.ps1"
-```
-
-- Si C: está casi lleno, agregar `-Disco D`.
-- El instalador instala Python, ffmpeg, uv, gflow y faster-whisper, y al final dice qué falta.
-- Si no hay sesión de Flow, la persona corre `gflow auth login --profile trabajo` y entra con la cuenta.
-  **Claude nunca escribe la clave.**
-
-Para buscar actualizaciones (al arrancar la semana, o si algo de Flow deja de andar):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File "$HOME\.claude\skills\storyboard-flow\herramientas\actualizar.ps1"
-```
-
-En los comandos de abajo, `GPY` es el python de gflow. En Bash:
+## 0 · Al empezar (cada sesión)
 
 ```bash
-GPY="$(uv tool dir | tr '\\' '/')/gflow-cli/Scripts/python.exe"; H=~/.claude/skills/storyboard-flow/herramientas
+SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/local/python.txt" 2>/dev/null)"
+"$PY" "$H/actualizar.py" --rapido
 ```
 
-## Las áreas (una tras otra, cada una con su tarea)
+- Si `local/python.txt` no existe o el comando falla: la skill no está instalada en esta máquina. Seguir [INSTALAR.md](INSTALAR.md).
+- Si dice `ACTUALIZADA`: volver a leer este archivo y REGLAS.md, y contarle a la persona en una línea qué cambió.
+- Si dice `REINSTALAR`: correr el instalador que indica y seguir.
+- Antes de escribir un solo prompt, leer entero [REGLAS.md](REGLAS.md) (lo que Jeis aprobó y rechazó) y `local/REGLAS.md` (lo de esta máquina).
 
-### 1 · Analista de la referencia
+## 1 · Qué pide la persona y qué receta se lee
 
-```bash
-python $H/analizar_ref.py "<ref.mp4>" "<carpeta del trabajo>"
-```
+| Pedido | Receta |
+|---|---|
+| «Necesito una creadora», «armame las polaroids» | [recetas/polaroid.md](recetas/polaroid.md) |
+| «Hacé el storyboard de este video», «adaptá esta referencia» | [recetas/storyboard.md](recetas/storyboard.md) |
+| «Escenas UGC de la creadora con el producto» | [recetas/ugc.md](recetas/ugc.md) |
+| «Tomas del producto», «unboxing», «original contra trucho» | [recetas/producto.md](recetas/producto.md) |
+| «Antes y después» | [recetas/antes-despues.md](recetas/antes-despues.md) |
+| «Cambiale solo esto», «hacé esta captura igual con lo nuestro» | [recetas/edicion.md](recetas/edicion.md) |
+| Animar las imágenes (clips de video) | [CLIPS.md](CLIPS.md) · **gasta créditos: solo con el ok de Jeis** |
 
-Deja `ref.json` (los planos, con tiempos y voz), `frames/planoN.jpg` y `_tira.jpg`. **Mirar la tira y cada cuadro**.
+Si el pedido no entra en ninguna, usar el circuito de abajo con la receta más parecida.
+Si hay recetas propias en `local/recetas/`, mirarlas primero.
 
-Por cada plano, anotar:
-- qué se ve;
-- cómo está grabado (POV, selfie, apoyado, espejo, macro);
-- qué dice la voz;
-- qué texto en pantalla hay;
-- por qué funciona (gancho, prueba, producto, oferta).
+## 2 · El circuito (igual para todo)
 
-Si la referencia es una sola toma a cámara, los "planos" son las frases.
+1. **Pedir lo que falta, todo junto y una sola vez.** Cada receta dice qué hace falta. Primero buscar en la carpeta del cliente (foto del producto, creadora ya aprobada); preguntar solo lo que no aparece.
+2. **Carpeta del trabajo.** La que diga la persona. Si no dice: una carpeta nueva `<cliente> <tema> <dd-mm>` donde esté trabajando. Ahí van las referencias (`creadora.jpg`, `frasco.png`), las tandas y las carpetas de salida.
+3. **Escribir la tanda** (`tanda.json`, formato abajo) siguiendo la receta y REGLAS.md.
+4. **Lanzar el pegador en segundo plano** y pasarle a la persona el link del tablero que imprime. No esperar mirando: seguir con lo próximo.
+5. **Revisar lo que llegó** con la hoja (abajo) y repetir las fallas obvias (tres brazos, etiqueta cambiada, lugar pobre) antes de que la persona pierda tiempo en ellas.
+6. **La persona elige en el tablero.** Cuando dice «listo» o «ya elegí», leer lo marcado con `seleccion.py` y actuar.
+7. **Entregar.** Las elegidas quedan en `aprobadas/`. Abrirle la carpeta si la pide.
 
-### 2 · Guionista: adaptar al producto
-
-Con el guion que mandó la persona (o, si no hay, el de la referencia reescrito para el producto), decidir **plano por plano**:
-- **COPIAR**: la escena sirve tal cual con nuestro producto.
-- **ADAPTAR**: sirve la idea, pero cambia algo (el problema, el lugar, el producto, compliance). Decir qué.
-- **REEMPLAZAR**: no sirve para este producto; proponer otra escena que cumpla la misma función.
-
-Se escribe en `plan.json`:
+## 3 · La tanda
 
 ```json
-{"planos": [{"n": 1, "decision": "ADAPTAR: celulitis en vez de lipedema, dormitorio caro", "guion": "Si tenés celulitis…"}]}
+{"titulo": "Nyxelia G3 · storyboard", "out": "sb", "count": 2, "aspecto": "9:16",
+ "refs": ["creadora.jpg", "frasco.png"],
+ "prompts": [
+  {"id": "P1A", "plano": 1, "refs": ["creadora.jpg", "frames/plano1.jpg"],
+   "json": {"encuadre": "…", "creadora": "…", "escena": "…", "lugar": "…", "luz": "…", "camara": "…"}},
+  {"id": "PR1", "refs": ["frasco.png"], "json": {"producto": "…", "escena": "…", "camara": "…"}},
+  {"id": "X1", "refs": [], "text": "prompt en texto libre, si no hace falta JSON"}
+ ]}
 ```
 
-El tablero lo muestra al lado de cada cuadro de la referencia. Avisar compliance (antes/después, enfermedades, promesas).
+- `titulo`: cómo se llama el trabajo en el tablero. `out`: carpeta donde caen las imágenes. `count`: imágenes por prompt (1 a 4; 2 es lo normal).
+- `aspecto`: `9:16` (por defecto), `16:9`, `1:1`, `4:3` o `3:4`.
+- `refs` de arriba = las referencias por defecto. Las `refs` de un prompt las **reemplazan**: `[]` es «sin referencias».
+  **Cada prompt lleva solo las referencias que van**: la creadora no va en una macro del frasco; el frasco no va donde no hay frasco.
+- `id`: corto y sin espacios. Las imágenes salen como `<id>_1.jpg`, `<id>_2.jpg`… y **nunca pisan una anterior**: si se repite un prompt, sigue la numeración.
+  En un storyboard los ids son `P<plano><letra>` (`P3A`, `P3B`) y llevan `"plano": 3`: así el tablero los pone al lado de su plano de la referencia. Para todo lo demás, otra letra (`C1` creadoras, `U1` UGC, `PR1` producto, `A01`/`D01` antes y después).
+- Los prompts van en JSON con campos claros (uno por cosa: quién, qué hace cada mano, producto, lugar, luz, cámara). Flow los entiende mejor que un párrafo.
+- Hasta **16 prompts por tanda**. Si hay más, dividir en tandas: Flow marca la cuenta cuando recibe demasiado de golpe.
 
-### 3 · Storyboard: los prompts en JSON
-
-Un prompt por plano, más variantes si hay dudas. Se escriben en `tanda.json` con campos claros:
-- `encuadre` (solo si se usa el cuadro de la ref);
-- `creadora`, `producto`, `escena`, `lugar`, `luz`, `camara`;
-- `piel` (si el problema tiene que verse).
-
-Reglas de oro, todas de REGLAS.md:
-- Dos variantes por plano cuando sirve: **A** con el cuadro de la referencia como guía de encuadre (`"refs": ["creadora.jpg", "frames/plano3.jpg"]` y el campo `encuadre` que dice «copiá SOLO el encuadre y la pose; NO la persona, la ropa ni el fondo»), y **B** libre. La A copia muy bien poses y antes/después.
-- Las refs de cada prompt son **solo las que van**. La creadora no va en las macro; el frasco no va donde no hay frasco (`"refs": []`).
-- Cada mano con su tarea; cinco dedos; sin texto; clase media alta; UGC autograbado; luz de ventana.
-
-Formato de `tanda.json`:
-
-```json
-{"profile": "trabajo", "titulo": "<cliente> <guion>", "out": "sb", "count": 2,
- "refs": ["creadora.jpg", "frasco.jpg"],
- "prompts": [{"id": "P1A", "refs": ["creadora.jpg", "frames/plano1.jpg"], "json": {"encuadre": "…", "escena": "…"}}]}
-```
-
-### 4 · Generar en Flow (pegador) con el tablero en vivo
+## 4 · Lanzar, mirar y repetir
 
 ```bash
-cd "<carpeta>"; (python $H/tablero.py . 8794 > /dev/null 2>&1 &)
-GFLOW_CLI_TELEMETRY=0 "$GPY" $H/pegador.py tanda.json        # en segundo plano; avisa cada "pegado"
+"$PY" "$H/pegador.py" "<trabajo>/tanda.json" --validar     # opcional: revisa la tanda sin abrir Flow
+"$PY" "$H/pegador.py" "<trabajo>/tanda.json"               # SIEMPRE en segundo plano (run_in_background)
+"$PY" "$H/pegador.py" "<trabajo>/tanda.json" P3A P7B       # repetir solo esos prompts
+"$PY" "$H/hoja.py" --ultima "<trabajo>"                    # hoja con lo que trajo la última tanda → mirarla
 ```
 
-- Darle a la persona el link **http://localhost:8794/index.html**: ahí ve la referencia arriba y las imágenes llegando.
-- El pegador:
-  - sube cada referencia **una sola vez** al arrancar;
-  - pega todos los prompts seguidos sin esperar;
-  - baja cada imagen apenas llega como `sb/P1A_1.jpg`.
-- Ritmo medido (20-11): ~8 s por referencia al arrancar; después ~10 s por cada ref que lleva el prompt (0,4 s si no lleva). **Para ir más rápido, juntar creadora + frasco en UNA imagen combinada** (una sola mención por prompt). Las imágenes cuestan 0 créditos.
-- **Repetir solo algunos**: `"$GPY" $H/pegador.py tanda.json P1B P4A`. Va al mismo proyecto (el id queda guardado en el json).
-- Una cuenta = un proceso. **Nunca dos pegadores con el mismo perfil a la vez.** Si Flow responde `UNUSUAL_ACTIVITY`, parar 10 min.
+El pegador abre Flow fuera de pantalla, sube cada referencia una sola vez, pega todos los prompts seguidos y baja cada imagen apenas llega. Abre solo el tablero y dice su dirección (`tablero: http://localhost:8794/?t=…`): **ese link se le pasa a la persona enseguida**.
 
-### 5 · Revisor (con otros ojos)
+Tiempos medidos (23-11): abrir Flow ~15 s · cada referencia nueva ~9 s (una vez por trabajo) · cada prompt 1 a 3 s · las imágenes llegan 20 a 40 s después. **8 prompts con referencias, 16 imágenes: 91 s.** Repetir dos prompts: 54 s.
 
-Armar la hoja: `python $H/hoja.py sb _sb.jpg`. Cada imagen va con su id.
+Cómo termina (última línea y código de salida):
 
-Mandar a un **subagente revisor** la hoja y REGLAS.md, **sin** contarle qué se buscaba (para que no lo confirme a ciegas). Que marque por imagen:
-- brazos y manos;
-- etiqueta (forma, texto, espejada);
-- lugar (¿clase media alta?);
-- luz;
-- texto colado;
-- si se ve UGC real;
-- si coincide con el plano de la referencia.
+| Código | Qué pasó | Qué se hace |
+|---|---|---|
+| 0 `LISTO` | Llegó todo | Revisar con la hoja y avisar |
+| 1 `FALTAN` | Algún prompt no llegó (ya lo reintentó una vez) | Si el motivo dice `UNSAFE`, Flow lo rechazó por contenido: reescribir ese prompt. Si no, repetir con los ids que indica |
+| 2 `SIN SESIÓN` | El perfil no está dentro de Flow | La persona entra: ver INSTALAR.md, paso 3. **Claude nunca escribe una clave** |
+| 3 `CUENTA MARCADA` | Flow frenó la cuenta por «actividad inusual». El pegador cortó al instante | **No insistir.** Usar otro perfil (`--perfil trabajo2`) si hay; si no, esperar 30 a 60 minutos y probar con un solo prompt. Lo que ya llegó no se pierde |
+| 4 `PERFIL EN USO` | Ya hay otro pegador con ese perfil | Esperar a que termine. Nunca dos pegadores con el mismo perfil |
+| 5 `TANDA MAL ESCRITA` | Falta una referencia, un id repetido… | Corregir lo que lista y relanzar |
+| 6 `FALTA INSTALAR` | El entorno no está | INSTALAR.md |
 
-Lo que falla se repite (paso 4 con los ids) **antes** de mostrárselo a la persona. Esto tiene que llevar segundos, no minutos.
+**Revisar antes de mostrar.** Mirar la hoja con REGLAS.md en la mano: brazos y manos, etiqueta del producto (forma, texto, no espejada), lugar de clase media alta, luz, texto colado, que parezca grabado con un celular, que coincida con el plano. Lo que falla se repite ya, sin preguntar, con el prompt corregido. En un storyboard grande conviene además un subagente revisor al que se le da la hoja y REGLAS.md **sin** contarle qué se buscaba.
 
-Mostrarle a la persona la hoja con `SendUserFile` y el link del tablero. Elige la mejor de cada plano.
+## 5 · El tablero (lo que usa la persona)
 
-### 6 · Clips (después del ok del storyboard)
+Siempre la misma dirección: **http://localhost:8794**. Muestra todos los trabajos (se cambia arriba a la izquierda), las imágenes llegando en vivo y, si hay referencia, la vista **Storyboard** con cada plano al lado de sus candidatas.
+
+La persona marca con un clic o con el teclado, sobre una imagen o con la imagen abierta:
+**E** elegir · **R** repetir (y escribe qué cambiar) · **X** descartar · flechas para pasar · **C** comparar con la referencia.
+
+Cuando termina dice «listo» (no hace falta que copie nada):
 
 ```bash
-GFLOW_CLI_TELEMETRY=0 "$GPY" $H/pegador_video.py clips.json
+"$PY" "$H/seleccion.py" "<trabajo>"             # qué marcó: elegidas, repetir (con su nota) y descartadas
+"$PY" "$H/seleccion.py" "<trabajo>" --aplicar   # copia las elegidas a aprobadas/, saca de la vista las descartadas y
+                                                # las que hay que repetir (van a _descarte/, no se borra nada)
 ```
 
-Formato de `clips.json`:
+Después, por cada «repetir»: corregir ese prompt según la nota y relanzar solo ese id.
+Si el tablero no abre: `"$PY" "$H/tablero.py" "<trabajo>"` (dejarlo en segundo plano).
 
-```json
-{"profile": "jeisystem", "out": "clips", "max_creditos": 200,
- "clips": [{"id": "C1", "frame": "sb/P1A_2.jpg", "model": "omni_flash", "duration": 8,
-            "json": {"accion": "…", "dialogo": "…", "voz": "…"}}]}
-```
+## 6 · Para que sea rápido
 
-- Cada clip lleva su `model` y su `duration`. Usar `omni_flash` (8 o 10 s) cuando la creadora habla y `veo_3_1_lite` (6 s) para macro y b-roll.
-- **Costos medidos con el saldo (21-11): Lite ≈ 11 créditos por clip de 6 s (tanda limpia de 4 = 44). Omni: más caro, ver el «gastado en esta tanda» del log.** Los cobros pueden llegar con demora: medir siempre con el saldo antes y después. El pegador lee el saldo al arrancar y al terminar, y deja en el log cuánto gastó la tanda.
-- **Primero una prueba de 1 clip hablado**, después la tanda entera. Mostrar el gasto real a la persona.
+- Todo lo que se pueda en **una sola tanda**: abrir Flow cuesta 15 s cada vez.
+- Las referencias se suben una vez por trabajo y quedan anotadas: repetir prompts no las vuelve a subir.
+- Mientras el pegador corre, adelantar lo que sigue (la próxima tanda, la hoja, el mensaje para la persona).
+- Dos variantes por prompt (`count: 2`) alcanzan. Más variantes = más espera y más riesgo de que Flow marque la cuenta.
+- Las imágenes **no gastan créditos**. Los clips sí: ver CLIPS.md.
 
-**Cómo NO pagar dos veces** (lo que pasó el 20-11, ~250 créditos perdidos):
-- A veces Chrome pierde la respuesta del envío: Flow genera y cobra el clip, pero el pegador no recibe su id (el log dice «no confirmó»). **Ese clip NO se vuelve a mandar.** El pegador lo busca al final en el proyecto por su prompt (`read_project_listing`) y lo baja.
-- El proyecto queda guardado en el json. Si se relanza, va al mismo proyecto. Antes de pagar, el pegador mira el proyecto, y lo que ya está generado lo baja sin volver a mandarlo. Lo que ya está en `clips/` tampoco se manda.
-- Para auditar un proyecto (cuántas veces se generó cada clip) y bajar lo que falte, gratis: `"$GPY" $H/auditar_proyecto.py clips.json <proyecto> --bajar`.
-- Si algún clip igual no bajó: `rescatar_clips.py <proyecto> clips nombre=mediaid` (sin gastar).
-- Los clips van después al motor de montaje (skill ascent-videos-v2) o a CapCut.
-
-## Pedidos sueltos (sin referencia)
-
-- **«Hacé esta captura igual con nuestro producto»**: la captura va como ref con el campo `encuadre`, más el frasco o la creadora. Se hacen 2-4 variantes.
-- **«Tomas macro UGC del frasco»**: 8-16 prompts, cada uno con otra forma de grabarse (POV, apoyado en la mesa de luz, la mano que lo agarra, la textura en la piel, el espejo del baño). Ref: solo el frasco.
-- Mismo pegador, mismo tablero.
-
-## Si algo falla
+## 7 · Si algo falla
 
 | Síntoma | Qué hacer |
 |---|---|
-| `0 imágenes`, `CARTEL de Flow` en el log | Un aviso de Flow tapó el editor. El pegador lo cierra; si se repite, mirar `_cartel.png` y abrir Flow a mano una vez. |
-| `Flow RECHAZÓ … UNUSUAL_ACTIVITY` | Demasiados navegadores o proyectos seguidos. Parar 10 min y seguir con un solo pegador. |
-| `no reusó las refs … se suben` | Normal de vez en cuando: las sube de nuevo y sigue. |
-| Un clip «no confirmó en 15 s» | Mirar el proyecto antes de repetir, para no pagar dos veces. |
-| `import gflow_cli` falla o gflow cambió | `actualizar.ps1` y luego una tanda de 2 prompts de prueba. |
+| El log dice `CARTEL de Flow` y no llega nada | Un aviso de Flow tapó el editor. El pegador lo cierra solo; si se repite, que la persona abra Flow una vez en ese perfil y acepte el aviso |
+| `mención rápida … falló: camino lento` | Normal de vez en cuando: usa el camino lento y sigue |
+| Una imagen sale con el producto de otro o con la persona de la referencia | La referencia de encuadre metió de más: aclarar «copiá SOLO el encuadre y la pose» o recortar el cuadro guía |
+| Sale con franjas arriba y abajo | Una referencia no es 9:16: recortarla a 9:16 antes |
+| El tablero dice «Tanda cortada» | Se cerró el proceso. Relanzar la misma tanda: lo que ya llegó no se pierde |
+| Cambió algo de Flow y nada anda | `"$PY" "$H/doctor.py" --prueba`. Si falla, avisarle a Jeis con el mensaje exacto |
 
-Cada corrección nueva de Jeis va a REGLAS.md y sube `VERSION`.
+## 8 · Adaptar la skill a cada uno
+
+- **Lo propio va en `local/`** y una actualización nunca lo toca: `local/REGLAS.md` (reglas y gustos de esta máquina), `local/recetas/*.md` (recetas propias), `local/config.json` (perfil de Flow, puerto).
+- Si la persona marca un error («salió con tres brazos», «se ve pobre»): sumarlo como fila en `local/REGLAS.md` en ese momento, para no repetirlo.
+- Si esa regla le sirve a todo el equipo: decirle a la persona que se la pase a Jeis. Las reglas de la casa (REGLAS.md) las publica solo Jeis.
+- **No editar los archivos de la skill ni hacer commit en esta carpeta.** Si alguien los edita igual, el actualizador guarda una copia en `local/respaldo/` antes de traer la versión nueva.
+- Para Jeis (publicar una versión, invitar a un editor): [MANTENER.md](MANTENER.md).

@@ -1,32 +1,38 @@
 # -*- coding: utf-8 -*-
-"""Pegador de IMÁGENES de Flow: un navegador (fuera de pantalla), un proyecto, una cuenta; los prompts se pegan
-SEGUIDOS sin esperar el resultado de cada uno, como una persona copiando y pegando. Cada imagen se baja apenas llega
-y se nombra con el id de su prompt (P1A_1.jpg, P1A_2.jpg...).
-Correr con el python de gflow (ver SKILL.md):  <gflow-python> pegador.py tanda.json [P1A P3B ...]
-  (los ids al final = repetir solo esos prompts)
-tanda.json = {"profile": "trabajo", "project": "<id opcional>", "out": "sb", "count": 2,
-              "refs": ["creadora.jpg", "frasco.jpg"],          refs por defecto de cada prompt
-              "prompts": [{"id": "P1A", "refs": [...] (opcional, REEMPLAZA las de arriba; [] = sin refs),
-                           "json": {...} | "text": "..."}]}"""
-import asyncio, json, re, sys, time, urllib.parse, urllib.request
+"""Pegador de IMÁGENES de Flow: un navegador (fuera de pantalla), un proyecto, una cuenta. Los prompts se pegan
+SEGUIDOS, sin esperar el resultado de cada uno, como una persona copiando y pegando. Cada imagen se baja apenas
+llega con el id de su prompt (P1A_1.jpg, P1A_2.jpg...) y nunca pisa una que ya estaba.
+
+  <python de la skill> pegador.py tanda.json [P1A P3B ...] [--perfil X] [--validar] [--sin-tablero]
+      ids al final = generar solo esos prompts     --validar = revisar la tanda sin abrir Flow
+
+tanda.json = {"titulo": "Nyxelia G3", "out": "sb", "count": 2, "aspecto": "9:16",
+              "refs": ["creadora.jpg", "frasco.jpg"],                refs por defecto de cada prompt
+              "prompts": [{"id": "P1A", "plano": 1, "refs": [...],   (opcional: REEMPLAZA las de arriba; [] = sin refs)
+                           "json": {...}  |  "text": "..."}]}
+  "profile" (perfil de Flow) es opcional: por defecto el de local/config.json.
+
+Qué deja: las imágenes en <out>/, log.txt y estado.json (lo lee el tablero en vivo).
+Cómo termina (código de salida):
+  0 todo llegó · 1 faltaron algunas (dice cuáles) · 2 sin sesión de Flow · 3 Flow marcó la cuenta (cortó al instante)
+  4 el perfil está en uso por otro pegador · 5 la tanda está mal escrita · 6 falta instalar"""
+import asyncio, json, os, re, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
-from gflow_cli._cli_helpers import _make_provider_dir, _resolve_profile
-from gflow_cli.api.client import FlowApiClient
-from gflow_cli.api.image import GenerateImageRequest, ImageRef
-from gflow_cli.api.transports.migrated_composer import MigratedComposer
-from gflow_cli.api.transports._mc_common import IMAGE_SUBMIT_RPC, url_rpcid
-from gflow_cli.api.transports.batchexecute import image_records, parse_frames
-from gflow_cli.config import get_settings
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import comun  # noqa: E402
 
 T0 = time.time()
+ASPECTOS = {"9:16": "PORTRAIT", "16:9": "LANDSCAPE", "1:1": "SQUARE", "4:3": "LANDSCAPE_FOUR_THREE", "3:4": "PORTRAIT_THREE_FOUR"}
+ESPERA_SIN_NOVEDAD = 120  # segundos sin que llegue nada: se deja de esperar
+LOGF = None
 
 
-def log(msg, archivo=None):
+def log(msg):
     s = "%s +%5.1fs %s" % (time.strftime("%H:%M:%S"), time.time() - T0, msg)
     print(s, flush=True)
-    if archivo:
-        with open(archivo, "a", encoding="utf-8") as f:
+    if LOGF:
+        with open(LOGF, "a", encoding="utf-8") as f:
             f.write(s + "\n")
 
 
@@ -40,103 +46,356 @@ def plano(s):
     return re.sub(r"[^0-9a-záéíóúñü]", "", s.lower())
 
 
-async def main(cfg_path, solo):
-    cfg = json.load(open(cfg_path, encoding="utf-8"))
-    base = Path(cfg_path).resolve().parent
-    out = (base / cfg.get("out", "sb")).resolve(); out.mkdir(parents=True, exist_ok=True)
-    logf = base / cfg.get("log", "log.txt")
-    count = int(cfg.get("count", 1))
+def firmas(prompts):
+    """Por cada prompt, un pedazo de su texto que SOLO tiene él. Si dos prompts son iguales se les agrega una marca."""
+    for _ in range(2):
+        planos = {p["id"]: plano(texto(p)) for p in prompts}
+        firma, repetidos = {}, []
+        for i, t in planos.items():
+            otros = [o for j, o in planos.items() if j != i]
+            firma[i] = next((t[k:k + 50] for k in range(0, max(1, len(t) - 50), 10)
+                             if not any(t[k:k + 50] in o for o in otros)), None)
+            if firma[i] is None:
+                repetidos.append(i)
+        if not repetidos:
+            return firma
+        for p in prompts:  # prompts idénticos: una marca para poder nombrar cada imagen con su id
+            if p["id"] in repetidos:
+                if "json" in p and isinstance(p["json"], dict):
+                    p["json"] = dict(p["json"], toma="toma %s" % p["id"])
+                else:
+                    p["text"] = "%s\n(toma %s)" % (texto(p), p["id"])
+    return {i: (f or planos[i][:50]) for i, f in firma.items()}
+
+
+def validar(cfg, base, solo):
+    """Problemas de la tanda que se pueden ver sin abrir Flow."""
+    mal = []
+    if not isinstance(cfg.get("prompts"), list) or not cfg["prompts"]:
+        return ["la tanda no tiene «prompts»"], []
+    ids = [str(p.get("id", "")) for p in cfg["prompts"]]
+    for i in sorted({i for i in ids if ids.count(i) > 1}):
+        mal.append("id repetido: %s" % i)
+    for p in cfg["prompts"]:
+        i = str(p.get("id", ""))
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._\-]*", i):
+            mal.append("id inválido «%s»: solo letras, números, punto y guiones (sin espacios)" % i)
+        if "text" not in p and "json" not in p:
+            mal.append("%s: no tiene «json» ni «text»" % i)
+    if cfg.get("aspecto", "9:16") not in ASPECTOS:
+        mal.append("aspecto «%s» no existe: usar %s" % (cfg.get("aspecto"), ", ".join(ASPECTOS)))
+    if not 1 <= int(cfg.get("count", 1)) <= 4:
+        mal.append("count va de 1 a 4")
+    for i in solo:
+        if i not in ids:
+            mal.append("no hay ningún prompt con id %s" % i)
     prompts = [p for p in cfg["prompts"] if not solo or p["id"] in solo]
+    defecto = cfg.get("refs", [])
+    for p in prompts:
+        for r in p.get("refs", defecto):
+            if not (base / r).is_file():
+                mal.append("%s: no existe la referencia %s" % (p.get("id"), r))
+    return sorted(set(mal)), prompts
+
+
+class Estado:
+    """estado.json: lo que el tablero muestra en vivo (qué se pegó, qué llegó, qué falta)."""
+
+    def __init__(self, base, tanda, cfg, prompts, out_rel, count, perfil):
+        self.ruta = base / "estado.json"
+        self.d = {"tanda": tanda, "titulo": cfg.get("titulo", ""), "perfil": perfil, "proyecto": cfg.get("project"),
+                  "carpeta": out_rel, "count": count, "inicio": time.time(), "fin": None, "fase": "abriendo",
+                  "mensaje": "Abriendo Flow…", "version": comun.version(),
+                  "prompts": [{"id": p["id"], "plano": p.get("plano"), "estado": "cola", "pedidas": count,
+                               "llegaron": 0, "archivos": [], "motivo": ""} for p in prompts]}
+        self.por_id = {x["id"]: x for x in self.d["prompts"]}
+        self.guardar()
+
+    def guardar(self):
+        self.d["actualizado"] = time.time()
+        try:
+            comun.guardar_json(self.ruta, self.d)
+        except OSError:
+            pass
+
+    def fase(self, fase, mensaje=""):
+        self.d.update(fase=fase, mensaje=mensaje)
+        self.guardar()
+
+    def prompt(self, i, **kw):
+        self.por_id[i].update(kw)
+        self.guardar()
+
+
+def _bajar(url, dst):
+    tmp = dst.with_name(dst.name + ".part")
+    with urllib.request.urlopen(url, timeout=60) as r, open(tmp, "wb") as f:
+        while True:
+            b = r.read(1 << 16)
+            if not b:
+                break
+            f.write(b)
+    if tmp.stat().st_size < 2000:
+        raise OSError("archivo vacío")
+    os.replace(tmp, dst)  # el tablero nunca ve una imagen a medio bajar
+
+
+async def correr(cfg_path, solo, perfil_cli, con_tablero):
+    global LOGF
+    cfg_path = Path(cfg_path).resolve()
+    base = cfg_path.parent
+    try:
+        cfg = json.load(open(cfg_path, encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        print("TANDA MAL ESCRITA: %s" % e)
+        return 5
+    mal, prompts = validar(cfg, base, solo)
+    if mal:
+        print("TANDA MAL ESCRITA:\n  - " + "\n  - ".join(mal))
+        return 5
+    out_rel = cfg.get("out", "sb")
+    out = (base / out_rel).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    LOGF = base / cfg.get("log", "log.txt")
+    count = int(cfg.get("count", 1))
+    perfil = perfil_cli or cfg.get("profile") or comun.config()["perfil"]
     defecto = [str(r) for r in cfg.get("refs", [])]
     refs_de = {p["id"]: tuple((base / r).resolve() for r in p.get("refs", defecto)) for p in prompts}
-    firma = {}
-    planos_ = {p["id"]: plano(texto(p)) for p in prompts}
-    for i, t in planos_.items():  # un pedazo del texto que SOLO tiene este prompt, para reconocer su respuesta
-        otros = [o for j, o in planos_.items() if j != i]
-        firma[i] = next((t[k:k + 50] for k in range(0, max(1, len(t) - 50), 10)
-                         if not any(t[k:k + 50] in o for o in otros)), t[:50])
-    profile = _resolve_profile(cfg.get("profile", "trabajo"))
-    log("PEGADOR: %d prompts x %d" % (len(prompts), count), logf)
+    firma = firmas(prompts)
+    est = Estado(base, cfg_path.name, cfg, prompts, out_rel, count, perfil)
+    if con_tablero:
+        try:
+            log("tablero: %s" % comun.asegurar_tablero(base, cfg.get("titulo", "")))
+        except Exception as e:  # noqa: BLE001
+            log("el tablero no abrió (%s): se sigue igual" % str(e)[:80])
+    log("PEGADOR %s: %d prompts x %d · perfil %s" % (comun.version(), len(prompts), count, perfil))
 
-    llegadas = []
-    vistos = {}
-    async with FlowApiClient(profile_dir=_make_provider_dir(profile), headless=get_settings().headless,
-                             transport=None, out_dir=out) as client:
-        pid = cfg.get("project")
-        if not pid:
-            pid = (await client.create_project(title=cfg.get("titulo", "storyboard %s" % time.strftime("%d-%m %H:%M")))).project_id
-            cfg["project"] = pid  # se guarda: las repeticiones caen en el mismo proyecto y reusan las subidas
-            json.dump(cfg, open(cfg_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        log("proyecto %s" % pid, logf)
-        page = client.transport._page
+    def terminar(codigo, fase, mensaje):
+        est.d["fin"] = time.time()
+        est.fase(fase, mensaje)
+        log(mensaje)
+        return codigo
 
-        async def on_response(response):
+    try:
+        from gflow_cli._cli_helpers import _make_provider_dir, _resolve_profile
+        from gflow_cli.api.client import FlowApiClient
+        from gflow_cli.api.image import Aspect, GenerateImageRequest
+        from gflow_cli.api.transports._mc_common import (_OPTION_TITLES_JS, IMAGE_SUBMIT_RPC, PICKER_OPTION, url_rpcid)
+        from gflow_cli.api.transports.batchexecute import image_records, parse_frames
+        from gflow_cli.api.transports.migrated_composer import MigratedComposer
+        from gflow_cli.config import get_settings
+        from gflow_cli import errors as E
+    except ImportError as e:
+        return terminar(6, "error", "FALTA INSTALAR (%s): correr el instalador de la skill" % e)
+
+    try:
+        pdir = _make_provider_dir(_resolve_profile(perfil))
+    except SystemExit:
+        return terminar(2, "sin_sesion", "SIN SESIÓN: el perfil «%s» nunca entró a Flow. La persona corre:  gflow auth login --profile %s" % (perfil, perfil))
+
+    siguiente = {}
+
+    def numero(i):
+        """El próximo número libre para ese id: una imagen nueva nunca pisa una anterior."""
+        if i not in siguiente:
+            usados = [int(m.group(1)) for f in out.glob("%s_*.jpg" % i) if (m := re.fullmatch(r"%s_(\d+)" % re.escape(i), f.stem))]
+            siguiente[i] = max(usados, default=0)
+        siguiente[i] += 1
+        return siguiente[i]
+
+    anunciadas = {}   # id -> imágenes que Flow ya respondió (se están bajando)
+    primera = {}      # id -> cuándo llegó su primera respuesta
+    marcada = []      # Flow marcó la cuenta: se corta todo
+    rechazados = {}   # id -> motivo (contenido rechazado: no se reintenta)
+    perdidos = set()  # ids cuya respuesta no se pudo leer
+    novedad = [time.time()]
+    bajadas = []
+
+    async def bajar(i, url):
+        n = numero(i)
+        dst = out / ("%s_%d.jpg" % (i, n))
+        loop = asyncio.get_running_loop()
+        for intento in range(4):
             try:
-                if url_rpcid(str(response.url)) != IMAGE_SUBMIT_RPC:
-                    return
-                txt = await response.text()
-                if response.status != 200 or "UNUSUAL_ACTIVITY" in txt or "PUBLIC_ERROR" in txt:
-                    log("Flow RECHAZÓ un pedido: HTTP %s %s" % (response.status, " ".join(txt[:200].split())), logf)
-                    return
-                cuerpo = plano(urllib.parse.unquote_plus(response.request.post_data or ""))
-                quien = next((i for i, f in firma.items() if f and f in cuerpo), None) or "img"
-                for rpcid, payload in parse_frames(txt):
-                    if rpcid != IMAGE_SUBMIT_RPC:
-                        continue
-                    for r in image_records(rpcid, payload):
-                        if getattr(r, "image_url", None):
-                            vistos[quien] = vistos.get(quien, 0) + 1
-                            dst = out / ("%s_%d.jpg" % (quien, vistos[quien]))
-                            asyncio.get_running_loop().run_in_executor(None, urllib.request.urlretrieve, r.image_url, str(dst))
-                        llegadas.append(r)
-                    log("llegó %s · total %d" % (quien, len(llegadas)), logf)
+                await loop.run_in_executor(None, _bajar, url, dst)
+                p = est.por_id.get(i)
+                if p is not None:
+                    p["llegaron"] += 1
+                    p["archivos"].append("%s/%s" % (out_rel, dst.name))
+                    p["estado"] = "listo" if p["llegaron"] >= p["pedidas"] else "llegando"
+                    est.guardar()
+                return
             except Exception as e:  # noqa: BLE001
-                log("respuesta ilegible: %s" % e, logf)
+                if intento == 3:
+                    log("NO BAJÓ %s: %s" % (dst.name, str(e)[:120]))
+                await asyncio.sleep(1.5 * (intento + 1))
 
-        page.on("response", on_response)
-        comp = MigratedComposer()
-        await comp.ensure_editor_for(page, pid, needs_classic=True)
-        for _ in range(3):  # cartel de Flow tapando el editor: se anota y se cierra
-            ov = page.locator("div.cdk-overlay-pane")
-            if not await ov.count():
-                break
-            try:
-                txt = " ".join((await ov.first.inner_text(timeout=2000)).split())[:300]
-            except Exception:  # noqa: BLE001
-                txt = "?"
-            log("CARTEL de Flow: %s" % txt, logf)
-            await page.keyboard.press("Escape"); await page.wait_for_timeout(800)
-        await comp.apply_image_settings(page, GenerateImageRequest(prompt=texto(prompts[0]), count=count, ref_paths=()))
+    try:
+        async with FlowApiClient(profile_dir=pdir, headless=get_settings().headless, transport=None, out_dir=out) as client:
+            pid = cfg.get("project")
+            if not pid:
+                pid = (await client.create_project(title=cfg.get("titulo") or "storyboard %s" % time.strftime("%d-%m %H:%M"))).project_id
+                cfg["project"] = pid  # se guarda: las repeticiones caen en el mismo proyecto y reusan las subidas
+                json.dump(cfg, open(cfg_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            est.d["proyecto"] = pid
+            log("proyecto %s" % pid)
+            page = client.transport._page
 
-        # todas las referencias se suben UNA vez al arrancar; después cada prompt solo las menciona
-        subidas = {}
-        for r in sorted({r for rs in refs_de.values() for r in rs}):
-            t = time.time()
-            try:
-                subidas[r] = await comp.upload(page, pid, r)
-                log("subida %s (%.1fs)" % (r.name, time.time() - t), logf)
-            except Exception as e:  # noqa: BLE001
-                log("no subió %s: %s" % (r.name, str(e)[:120]), logf)
-        log("editor listo", logf)
-
-        enviados = 0
-        for p in prompts:
-            t = time.time()
-            mis = refs_de[p["id"]]
-            try:
-                if mis:
+            async def on_response(response):
+                try:
+                    if url_rpcid(str(response.url)) != IMAGE_SUBMIT_RPC:
+                        return
+                    cuerpo = plano(urllib.parse.unquote_plus(response.request.post_data or ""))
+                    quien = next((i for i, f in firma.items() if f and f in cuerpo), None)
                     try:
-                        # se mencionan por su nombre único en el buscador @ (no por la grilla, que se corre
-                        # cuando llegan imágenes nuevas y "pierde" las refs subidas al principio)
-                        await comp.clear_composer(page)
-                        for i, r in enumerate(mis, start=1):
-                            await comp._mention_by_name(page, subidas[r][1], expect_chips=i)
-                    except Exception as e:  # noqa: BLE001
-                        log("no reusó las refs de %s (%s): se suben" % (p["id"], str(e)[:80]), logf)
-                        await comp.clear_composer(page)
-                        ids = await comp.attach_references(page, pid, mis)
-                        for r, mid in zip(mis, ids):
-                            subidas[r] = (mid, subidas.get(r, ("", r.stem))[1])
+                        txt = await response.text()
+                    except Exception:  # noqa: BLE001 - Chrome a veces pierde el cuerpo: la imagen se pide de nuevo
+                        if quien:
+                            perdidos.add(quien)
+                        log("respuesta perdida de %s: se repite al final" % (quien or "?"))
+                        return
+                    motivos = re.findall(r"PUBLIC_ERROR_[A-Z_]+", txt)
+                    if response.status != 200 or motivos:
+                        motivo = motivos[0] if motivos else "HTTP %s" % response.status
+                        if "UNUSUAL_ACTIVITY" in motivo:
+                            marcada.append(motivo)
+                            log("Flow MARCÓ la cuenta (%s) en %s: se corta la tanda" % (motivo, quien or "?"))
+                        else:
+                            log("Flow RECHAZÓ %s: %s" % (quien or "?", motivo))
+                        if quien:
+                            rechazados[quien] = motivo
+                            est.prompt(quien, estado="falló", motivo=motivo)
+                        return
+                    n = 0
+                    for rpcid, payload in parse_frames(txt):
+                        if rpcid != IMAGE_SUBMIT_RPC:
+                            continue
+                        for r in image_records(rpcid, payload):
+                            if getattr(r, "image_url", None):
+                                n += 1
+                                bajadas.append(asyncio.ensure_future(bajar(quien or "img", r.image_url)))
+                    novedad[0] = time.time()
+                    if quien and n:
+                        perdidos.discard(quien)
+                        anunciadas[quien] = anunciadas.get(quien, 0) + n
+                        primera.setdefault(quien, time.time())
+                    log("llegó %s (%d)" % (quien or "img", n))
+                except Exception as e:  # noqa: BLE001
+                    log("respuesta ilegible: %s" % str(e)[:160])
+
+            page.on("response", on_response)
+            comp = MigratedComposer()
+            pedido = GenerateImageRequest(prompt=texto(prompts[0]), count=count, ref_paths=(),
+                                          aspect=getattr(Aspect, ASPECTOS[cfg.get("aspecto", "9:16")]))
+
+            async def abrir_editor():
+                await comp.ensure_editor_for(page, pid, needs_classic=True)
+                for _ in range(3):  # cartel de Flow tapando el editor: se anota y se cierra
+                    ov = page.locator("div.cdk-overlay-pane")
+                    if not await ov.count():
+                        break
+                    try:
+                        cartel = " ".join((await ov.first.inner_text(timeout=2000)).split())[:300]
+                    except Exception:  # noqa: BLE001
+                        cartel = "?"
+                    log("CARTEL de Flow: %s" % cartel)
+                    await page.keyboard.press("Escape")
+                    await page.wait_for_timeout(800)
+                await comp.apply_image_settings(page, pedido)
+
+            await abrir_editor()
+
+            # --- referencias: cada archivo se sube UNA vez por proyecto (queda anotado para las repeticiones)
+            cache_ruta = base / ".flow_subidas.json"
+            cache = comun.leer_json(cache_ruta)
+            subidas = {}
+
+            def huella(r):
+                s = r.stat()
+                return "%s|%s|%d|%d" % (pid, r, s.st_size, int(s.st_mtime))
+
+            async def subir(r):
+                t = time.time()
+                subidas[r] = tuple(await comp.upload(page, pid, r))
+                cache[huella(r)] = list(subidas[r])
+                comun.guardar_json(cache_ruta, cache)
+                log("subida %s (%.1fs)" % (r.name, time.time() - t))
+
+            todas = sorted({r for rs in refs_de.values() for r in rs})
+            if todas:
+                est.fase("subiendo", "Subiendo %d referencias…" % len(todas))
+            reusadas = 0
+            for r in todas:
+                if huella(r) in cache:
+                    subidas[r] = tuple(cache[huella(r)])
+                    reusadas += 1
+                    continue
+                try:
+                    await subir(r)
+                except Exception as e:  # noqa: BLE001
+                    log("no subió %s: %s" % (r.name, str(e)[:160]))
+            log("editor listo · %d referencias (%d ya estaban subidas)" % (len(todas), reusadas))
+
+            async def mencionar(nombre, esperados):
+                """Menciona una referencia ya subida por su nombre único. No aprieta Enter hasta ver que la
+                primera opción del buscador es EXACTAMENTE esa (nunca cuelga otra imagen por apuro)."""
+                antes = await comp._caret_to_end(page)
+                await page.keyboard.type("@", delay=40)
+                for _ in range(20):  # el buscador tarda en abrir
+                    if await page.locator(PICKER_OPTION).count():
+                        break
+                    await page.wait_for_timeout(120)
+                await page.keyboard.type(nombre, delay=18)
+                firme, titulos = 0, []
+                fin = time.monotonic() + 7
+                while time.monotonic() < fin:
+                    titulos = [str(x).strip() for x in await page.evaluate(_OPTION_TITLES_JS, PICKER_OPTION)]
+                    firme = firme + 1 if titulos and titulos[0] == nombre else 0
+                    if firme >= 2:
+                        break
+                    await page.wait_for_timeout(130)
+                if firme < 2:
+                    await page.keyboard.press("Escape")
+                    await page.wait_for_timeout(400)
+                    raise RuntimeError("el buscador no ofreció %s (ofreció %s)" % (nombre, titulos[:3] or "nada"))
+                await page.keyboard.press("Enter")
+                chips = []
+                for _ in range(25):
+                    chips = await comp.read_chips(page)
+                    if len(chips) == esperados:
+                        break
+                    await page.wait_for_timeout(120)
+                if len(chips) != esperados or len(chips) != len(antes) + 1:
+                    raise RuntimeError("la referencia %s no quedó puesta (%d de %d)" % (nombre, len(chips), esperados))
+                await page.keyboard.type(" ", delay=30)
+
+            async def poner_refs(p, mis):
+                await comp.clear_composer(page)
+                if not mis:
+                    return
+                try:
+                    for n, r in enumerate(mis, start=1):
+                        if r not in subidas:
+                            raise RuntimeError("%s no está subida" % r.name)
+                        await mencionar(subidas[r][1], n)
+                    return
+                except Exception as e:  # noqa: BLE001
+                    log("mención rápida de %s falló (%s): camino lento" % (p["id"], str(e)[:110]))
+                try:  # camino lento de gflow (esperas fijas)
+                    await comp.clear_composer(page)
+                    for n, r in enumerate(mis, start=1):
+                        await comp._mention_by_name(page, subidas[r][1], expect_chips=n)
+                    return
+                except Exception as e:  # noqa: BLE001
+                    log("no reusó las refs de %s (%s): se suben de nuevo" % (p["id"], str(e)[:90]))
+                await comp.clear_composer(page)
+                ids = await comp.attach_references(page, pid, mis)  # sube y menciona
+                log("refs de %s subidas de nuevo (%d)" % (p["id"], len(ids)))
+
+            async def pegar(p):
+                t = time.time()
+                mis = refs_de[p["id"]]
+                await poner_refs(p, mis)
                 await comp.send_prompt(page, texto(p), append=bool(mis))
                 submit = await comp._pre_submit_gate(page)
                 for _ in range(60):
@@ -144,19 +403,96 @@ async def main(cfg_path, solo):
                         break
                     await asyncio.sleep(0.25)
                 await submit.click()
-                enviados += 1
-                log("pegado %s (%.1fs)" % (p["id"], time.time() - t), logf)
-            except Exception as e:  # noqa: BLE001
-                log("FALLO al pegar %s: %s" % (p["id"], str(e)[:200]), logf)
+                novedad[0] = time.time()
+                est.prompt(p["id"], estado="pegado", motivo="")
+                log("pegado %s (%.1fs)" % (p["id"], time.time() - t))
 
-        esperado = enviados * count
-        fin = time.time() + 240
-        while len(llegadas) < esperado and time.time() < fin:
-            await asyncio.sleep(1)
-        log("respuestas: %d de %d" % (len(llegadas), esperado), logf)
-    await asyncio.sleep(3)
-    log("FIN: %d imágenes en %.0fs" % (len(llegadas), time.time() - T0), logf)
+            async def esperar(ids):
+                def faltan():
+                    # falta si Flow todavía no respondió; si respondió con menos de las pedidas, 8 s más de gracia
+                    return [i for i in ids if i not in rechazados and (
+                        anunciadas.get(i, 0) == 0 or (anunciadas[i] < count and time.time() - primera[i] < 8))]
+                tope = time.time() + 300
+                while faltan() and not marcada and time.time() < tope and time.time() - novedad[0] < ESPERA_SIN_NOVEDAD:
+                    await asyncio.sleep(1)
+                    if int(time.time()) % 5 == 0:
+                        est.guardar()  # latido: el tablero sabe que sigue vivo
+                if bajadas:
+                    await asyncio.gather(*bajadas, return_exceptions=True)
+                return faltan()
+
+            pendientes = list(prompts)
+            for vuelta in (1, 2):
+                est.fase("pegando", "Pegando %d prompts…" % len(pendientes))
+                enviados = []
+                for p in pendientes:
+                    if marcada:
+                        break
+                    try:
+                        await pegar(p)
+                        enviados.append(p["id"])
+                    except Exception as e:  # noqa: BLE001
+                        log("FALLO al pegar %s: %s" % (p["id"], str(e)[:200]))
+                        est.prompt(p["id"], estado="falló", motivo="no se pudo pegar")
+                        try:
+                            await page.keyboard.press("Escape")
+                            await abrir_editor()
+                        except Exception as e2:  # noqa: BLE001
+                            log("el editor no se recuperó: %s" % str(e2)[:120])
+                est.fase("esperando", "Esperando las imágenes…")
+                await esperar(enviados)
+                pendientes = [p for p in prompts if est.por_id[p["id"]]["llegaron"] == 0 and p["id"] not in rechazados]
+                if not pendientes or marcada or vuelta == 2:
+                    break
+                log("reintento de %d: %s" % (len(pendientes), " ".join(p["id"] for p in pendientes)))
+                try:
+                    await abrir_editor()
+                except Exception as e:  # noqa: BLE001
+                    log("el editor no se recuperó: %s" % str(e)[:120])
+        await asyncio.sleep(1)
+    except E.ProfileLockedError:
+        return terminar(4, "ocupado", "PERFIL EN USO: ya hay otro pegador (u otro Chrome) con el perfil «%s». Esperar a que termine." % perfil)
+    except (E.AuthExpiredError, E.AuthMissingError, E.FlowAccountChooserError, E.FlowAccessUnavailableError) as e:
+        return terminar(2, "sin_sesion", "SIN SESIÓN de Flow en el perfil «%s» (%s). La persona corre:  gflow auth login --profile %s" % (perfil, type(e).__name__, perfil))
+    except Exception as e:  # noqa: BLE001
+        if not marcada:
+            detalle = getattr(e, "detail", None) or str(e)
+            return terminar(1, "error", "ERROR (%s): %s" % (type(e).__name__, " ".join(str(detalle).split())[:300]))
+
+    total = sum(p["llegaron"] for p in est.d["prompts"])
+    faltan = [p["id"] for p in est.d["prompts"] if p["llegaron"] == 0]
+    for i in faltan:
+        if est.por_id[i]["estado"] != "falló":
+            est.por_id[i].update(estado="falló", motivo=rechazados.get(i, "no llegó"))
+    resumen = "%d imágenes de %d prompts en %.0fs" % (total, len(prompts), time.time() - T0)
+    if marcada:
+        return terminar(3, "marcada", "CUENTA MARCADA por Flow (%s). %s. Faltan: %s. NO insistir con este perfil: usar otro "
+                        "perfil (--perfil) o esperar 30-60 min y probar con UN solo prompt." % (marcada[0], resumen, " ".join(faltan) or "-"))
+    if faltan:
+        motivos = "; ".join("%s: %s" % (i, est.por_id[i]["motivo"]) for i in faltan)
+        return terminar(1, "incompleta", "FALTAN %d (%s). %s. Para repetir solo esos:  pegador.py %s %s"
+                        % (len(faltan), motivos, resumen, cfg_path.name, " ".join(faltan)))
+    return terminar(0, "listo", "LISTO: %s" % resumen)
 
 
 if __name__ == "__main__":
-    asyncio.run(main(sys.argv[1], set(sys.argv[2:])))
+    args = sys.argv[1:]
+    perfil = None
+    if "--perfil" in args:
+        k = args.index("--perfil")
+        perfil = args[k + 1]
+        del args[k:k + 2]
+    banderas = {a for a in args if a.startswith("--")}
+    args = [a for a in args if not a.startswith("--")]
+    if not args:
+        print(__doc__)
+        sys.exit(5)
+    if "--validar" in banderas:
+        _base = Path(args[0]).resolve().parent
+        try:
+            _mal, _ps = validar(json.load(open(args[0], encoding="utf-8")), _base, set(args[1:]))
+        except (OSError, ValueError) as _e:
+            _mal, _ps = [str(_e)], []
+        print("TANDA MAL ESCRITA:\n  - " + "\n  - ".join(_mal) if _mal else "tanda ok: %d prompts" % len(_ps))
+        sys.exit(5 if _mal else 0)
+    sys.exit(asyncio.run(correr(args[0], set(args[1:]), perfil, "--sin-tablero" not in banderas)))

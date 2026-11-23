@@ -9,6 +9,9 @@ clips.json = {"profile": "trabajo", "model": "veo_3_1_lite", "duration": 6, "out
 import asyncio, json, re, sys, time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import comun  # noqa: E402,F401 - prepara las variables de gflow antes de importarlo
+
 from gflow_cli._cli_helpers import _make_provider_dir, _resolve_profile
 from gflow_cli.api.client import FlowApiClient
 from gflow_cli.api.video import GenerateVideoRequest, Mode, VideoModel
@@ -64,7 +67,7 @@ async def main(cfg_path):
             log("TOPE de créditos (%d): queda afuera %s" % (tope, c["id"]), logf); continue
         gasto += costo(c); dentro.append(c)
     clips = dentro
-    profile = _resolve_profile(cfg.get("profile", "trabajo"))
+    profile = _resolve_profile(cfg.get("profile") or comun.config()["perfil"])
     log("PEGADOR VIDEO: %d clips · ~%d créditos" % (len(clips), gasto), logf)
 
     ids = {}       # media_id -> clip id

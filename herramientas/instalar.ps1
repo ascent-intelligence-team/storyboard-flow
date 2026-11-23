@@ -59,33 +59,53 @@ if ($chrome) { Write-Host "Chrome ok" } else { Write-Host "Chrome: si no quedo i
 Paso "4/4 El entorno de la skill (gflow $($req.gflow) + Pillow + ffmpeg + transcripcion). La primera vez baja ~500 MB."
 $env:GFLOW_CLI_TELEMETRY = "0"
 $gpy = Join-Path (& $uv tool dir) "gflow-cli\Scripts\python.exe"
-$paquetes = @("gflow-cli==$($req.gflow)", "pillow", "faster-whisper", "av<19", "truststore", "imageio-ffmpeg")
-$prueba = "import importlib.metadata as m, sys; import PIL, faster_whisper, imageio_ffmpeg, truststore, av, gflow_cli; sys.exit(0 if m.version('gflow-cli') == '$($req.gflow)' and int(m.version('av').split('.')[0]) < 19 else 1)"
-function Completo {
+# Si la skill ya tiene anotado un entorno que existe en otro lado (por ejemplo en otro disco), se usa ESE:
+# nunca se crea un segundo entorno en otra carpeta.
+$anotado = Join-Path $skill "local\python.txt"
+if (Test-Path $anotado) {
+  $viejo = ((Get-Content $anotado -Raw).Trim() -replace "/", "\")
+  if ($viejo -and (Test-Path $viejo) -and ($viejo -ne $gpy)) { Write-Host "ya hay un entorno de la skill en $viejo : se usa ese"; $gpy = $viejo }
+}
+# Lo esencial (generar imagenes y la previsualizacion) y, aparte, la transcripcion de referencias: si la
+# transcripcion no se puede instalar en una maquina, lo esencial igual queda andando.
+$esencial = @("gflow-cli==$($req.gflow)", "pillow", "truststore", "imageio-ffmpeg")
+$voz = @("faster-whisper", "av<19")
+$pruebaEsencial = "import importlib.metadata as m, sys; import PIL, imageio_ffmpeg, truststore, gflow_cli; sys.exit(0 if m.version('gflow-cli') == '$($req.gflow)' else 1)"
+$pruebaVoz = "import importlib.metadata as m, sys; import faster_whisper, av; sys.exit(0 if int(m.version('av').split('.')[0]) < 19 else 1)"
+function Anda($codigo) {
   if (-not (Test-Path $gpy)) { return $false }
-  & $gpy -c $prueba 2>$null | Out-Null
+  & $gpy -c $codigo 2>$null | Out-Null
   return ($LASTEXITCODE -eq 0)
 }
-if (Completo) {
-  Write-Host "el entorno ya esta completo: no se toca"
-} elseif (Test-Path $gpy) {
-  # Ya existe pero le falta algo. Se completa EN EL LUGAR: recrearlo borra archivos que un tablero, un pegador
-  # u otra sesion pueden tener en uso, y deja el entorno roto a medias (paso el 23-11).
+function Liberar {
+  # Antes de tocar un entorno que ya existe: que no haya una tanda corriendo, y cerrar la previsualizacion
+  # (se vuelve a abrir sola). Nunca se RECREA el entorno: eso borra archivos en uso y lo deja roto (paso el 23-11).
   $enUso = Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -eq $gpy -and $_.CommandLine -like "*pegador*" }
   if ($enUso) { Write-Host "Hay una tanda corriendo con este entorno: esperar a que termine y volver a correr." -ForegroundColor Yellow; exit 1 }
   Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -eq $gpy -and $_.CommandLine -like "*tablero.py*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+}
+if (Anda $pruebaEsencial) {
+  Write-Host "lo esencial ya esta instalado: no se toca"
+} elseif (Test-Path $gpy) {
+  Liberar
   Write-Host "el entorno existe: se completa sin recrearlo"
-  & $uv pip install --python $gpy @paquetes
+  & $uv pip install --python $gpy @esencial
 } else {
-  & $uv tool install "gflow-cli==$($req.gflow)" --python $req.python --with pillow --with faster-whisper --with "av<19" --with truststore --with imageio-ffmpeg
+  & $uv tool install "gflow-cli==$($req.gflow)" --python $req.python --with pillow --with truststore --with imageio-ffmpeg
   if ($LASTEXITCODE -ne 0) {
     Write-Host "reintento..." -ForegroundColor Yellow
-    & $uv tool install "gflow-cli==$($req.gflow)" --python $req.python --with pillow --with faster-whisper --with "av<19" --with truststore --with imageio-ffmpeg --force
+    & $uv tool install "gflow-cli==$($req.gflow)" --python $req.python --with pillow --with truststore --with imageio-ffmpeg --force
   }
 }
-if (-not (Completo)) {
-  if (Test-Path $gpy) { Write-Host "ultimo intento: completar en el lugar" -ForegroundColor Yellow; & $uv pip install --python $gpy @paquetes }
-  if (-not (Completo)) { Write-Host "FALTA: el entorno no quedo completo. Copiar el error de arriba." -ForegroundColor Red; exit 1 }
+if (-not (Anda $pruebaEsencial)) {
+  if (Test-Path $gpy) { Write-Host "ultimo intento: completar en el lugar" -ForegroundColor Yellow; & $uv pip install --python $gpy @esencial }
+  if (-not (Anda $pruebaEsencial)) { Write-Host "FALTA: el entorno no quedo completo. Copiar el error de arriba." -ForegroundColor Red; exit 1 }
+}
+if (-not (Anda $pruebaVoz)) {
+  Write-Host "transcripcion de referencias (opcional)..."
+  Liberar
+  & $uv pip install --python $gpy @voz
+  if (-not (Anda $pruebaVoz)) { Write-Host "La transcripcion no se pudo instalar: las referencias se analizan sin texto. Todo lo demas anda." -ForegroundColor Yellow }
 }
 [IO.File]::WriteAllText((Join-Path $skill "local\python.txt"), ($gpy -replace "\\", "/"), (New-Object Text.UTF8Encoding($false)))
 if ($Disco) {

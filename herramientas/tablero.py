@@ -1,22 +1,29 @@
 # -*- coding: utf-8 -*-
-"""Tablero de Ascent: una sola dirección (http://localhost:8794) para ver en vivo TODOS los trabajos de imágenes:
-lo que va llegando de Flow, la referencia plano por plano, y elegir / pedir que se repita / descartar con un clic.
+"""Previsualización de Ascent: una sola dirección (http://localhost:8794) con TODOS los trabajos de imágenes.
+Muestra lo que va llegando de Flow en vivo y la referencia plano por plano, y deja elegir, pedir un cambio,
+pedir otra toma igual, descartar y guardar las elegidas sin salir de la página.
 
-  <python> tablero.py <carpeta> [puerto]   anota la carpeta como trabajo actual y deja el tablero andando
-                                           (si ya hay un tablero abierto, solo la anota y termina)
-  <python> tablero.py --servir [puerto]    solo servir (así lo lanza el pegador)
+  <python> tablero.py <carpeta>            suma la carpeta como trabajo y deja la previsualización andando
+                                           (si ya hay una abierta, solo la suma)
+  <python> tablero.py --servir [puerto]    solo servir (así la lanza el pegador)
+  <python> tablero.py --reiniciar          si está abierta, la reinicia con la versión nueva (lo hace el actualizador)
 
-Lo que la persona marca queda en <carpeta>/seleccion.json: Claude lo lee de ahí."""
-import hashlib, http.server, json, mimetypes, os, re, struct, sys, threading, time, urllib.parse
+Lo que la persona marca queda en <carpeta>/seleccion.json: Claude lo lee de ahí (seleccion.py)."""
+import hashlib, http.server, json, mimetypes, os, re, struct, subprocess, sys, threading, time, urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import comun  # noqa: E402
+import seleccion  # noqa: E402
 
-WEB = Path(__file__).resolve().parent / "tablero"
+AQUI = Path(__file__).resolve().parent
+WEB = AQUI / "tablero"
 SALTAR = {"frames", "web", "__pycache__", "node_modules", ".git", "cache"}
 FINALES = ("listo", "incompleta", "marcada", "sin_sesion", "ocupado", "error")
-_dim, _candado = {}, threading.Lock()
+_dim, _res, _candado = {}, {}, threading.Lock()
+_marcas = threading.Lock()  # la selección se lee, cambia y guarda de a una
+COLA = {}   # clave del trabajo -> {"tandas": {archivo de tanda: [ids]}, "ultimo": cuándo se pidió la última toma}
+SRV = None
 
 
 def medidas(ruta, m):
@@ -55,6 +62,10 @@ def trabajos():
     return [t for t in comun.leer_json(comun.LOCAL / "trabajos.json", []) if os.path.isdir(t.get("carpeta", ""))]
 
 
+def guardar_trabajos(lista):
+    comun.guardar_json(comun.LOCAL / "trabajos.json", lista)
+
+
 def carpeta_de(clave):
     for t in trabajos():
         if comun.clave(t["carpeta"]) == clave:
@@ -62,10 +73,29 @@ def carpeta_de(clave):
     return None
 
 
+def tanda_de(base):
+    """El estado de la última tanda de ese trabajo, con «vivo» calculado."""
+    t = comun.leer_json(base / "estado.json")
+    if t:
+        t["vivo"] = t.get("fase") not in FINALES and time.time() - t.get("actualizado", 0) < 45
+        if t.get("fase") not in FINALES and not t["vivo"]:
+            t["fase"] = "cortada"
+            t["mensaje"] = "La tanda se cortó (se cerró el proceso). Pedile a Claude que la relance: lo que ya llegó no se pierde."
+    return t
+
+
+def alguna_viva():
+    return any(tanda_de(Path(t["carpeta"])).get("vivo") for t in trabajos())
+
+
 def prompts_de(base):
-    """id -> {plano, texto} de todas las tandas (json con «prompts») de la carpeta."""
+    """id -> {plano, texto, tanda, refs} de todas las tandas (json con «prompts») de la carpeta."""
     out = {}
-    for f in sorted(base.glob("*.json"), key=lambda p: p.stat().st_mtime):
+    try:
+        archivos = sorted(base.glob("*.json"), key=lambda p: p.stat().st_mtime)
+    except OSError:
+        return out
+    for f in archivos:
         try:
             if f.stat().st_size > 2_000_000:
                 continue
@@ -126,6 +156,42 @@ def secciones_de(base, plano_de):
     return out
 
 
+def nombre_de(reg, tanda, base):
+    """El nombre que le puso la persona > el título de la última tanda > el anotado > la carpeta."""
+    return reg.get("nombre") or tanda.get("titulo") or reg.get("titulo") or base.name
+
+
+def descanso():
+    """Si TODOS los perfiles están descansando por una marca de Flow: hasta cuándo. Si no, None."""
+    todos = comun.perfiles()
+    marcados = comun.descanso(todos)
+    if todos and len(marcados) == len(todos):
+        return {"hasta": min(t for _, t in marcados), "perfiles": [p for p, _ in marcados]}
+    return None
+
+
+def resumen_de(t):
+    """Lo que muestra la tarjeta de un trabajo en el inicio (con un caché corto: se pide seguido)."""
+    base = Path(t["carpeta"])
+    k = comun.clave(base)
+    c = _res.get(k)
+    if c and time.time() - c[0] < 2.5:
+        return c[1]
+    secs = secciones_de(base, lambda i: None)
+    arch = [a for s in secs for a in s["archivos"]]
+    imgs = [a for a in arch if a["tipo"] == "img"]
+    portada = sorted([a for s in secs if s["carpeta"] for a in s["archivos"] if a["tipo"] == "img"] or imgs, key=lambda a: -a["m"])[:4]
+    tanda = tanda_de(base)
+    sel = comun.leer_json(base / "seleccion.json")
+    r = {"clave": k, "titulo": nombre_de(t, tanda, base), "carpeta": str(base), "imagenes": len(imgs), "clips": len(arch) - len(imgs),
+         "portada": [{"ruta": a["ruta"], "m": a["m"]} for a in portada], "vivo": bool(tanda.get("vivo")),
+         "listos": sum(1 for p in tanda.get("prompts", []) if p.get("llegaron")), "total": len(tanda.get("prompts", [])),
+         "elegidas": len(sel.get("elegidas", [])), "cambios": len(sel.get("repetir", [])),
+         "actividad": max([a["m"] for a in arch] + [int(t.get("visto", 0))])}
+    _res[k] = (time.time(), r)
+    return r
+
+
 def estado_de(base):
     ps = prompts_de(base)
 
@@ -135,18 +201,15 @@ def estado_de(base):
         m = re.match(r"^P(\d+)", i)
         return int(m.group(1)) if m else None
 
-    titulo = next((t.get("titulo") for t in trabajos() if comun.clave(t["carpeta"]) == comun.clave(base) and t.get("titulo")), base.name)
-    d = {"clave": comun.clave(base), "titulo": titulo, "carpeta": str(base), "version": comun.version(),
+    k = comun.clave(base)
+    reg = next((t for t in trabajos() if comun.clave(t["carpeta"]) == k), {})
+    tanda = tanda_de(base)
+    d = {"clave": k, "titulo": nombre_de(reg, tanda, base), "carpeta": str(base), "version": comun.version(),
          "secciones": secciones_de(base, plano_de), "seleccion": comun.leer_json(base / "seleccion.json"),
-         "prompts": sorted(ps)}
-    tanda = comun.leer_json(base / "estado.json")
+         "prompts": sorted(ps), "cola": sorted({i for ids in COLA.get(k, {}).get("tandas", {}).values() for i in ids}),
+         "descanso": descanso(), "por_rehacer": len(comun.leer_json(base / "repetir.json", []))}
     if tanda:
-        tanda["vivo"] = tanda.get("fase") not in FINALES and time.time() - tanda.get("actualizado", 0) < 45
-        if tanda.get("fase") not in FINALES and not tanda["vivo"]:
-            tanda["fase"], tanda["mensaje"] = "cortada", "La tanda se cortó (se cerró el proceso). Pedile a Claude que la relance: lo que ya llegó no se pierde."
         d["tanda"] = tanda
-        if tanda.get("titulo"):
-            d["titulo"] = tanda["titulo"]
     ref = comun.leer_json(base / "ref.json")
     if ref.get("planos"):
         plan = {str(p.get("n")): p for p in comun.leer_json(base / "plan.json").get("planos", [])}
@@ -165,21 +228,22 @@ def estado_de(base):
 
 
 def marcar(base, archivo, estado, nota):
-    """Una imagen tiene un solo estado: elegida, repetir (con nota), descartada o nada."""
+    """Una imagen tiene un solo estado: elegida, repetir (cambio pedido, con nota), descartada o nada."""
     ruta = base / "seleccion.json"
-    s = comun.leer_json(ruta)
-    s.setdefault("elegidas", []), s.setdefault("repetir", []), s.setdefault("descartadas", [])
-    s["elegidas"] = [a for a in s["elegidas"] if a != archivo]
-    s["descartadas"] = [a for a in s["descartadas"] if a != archivo]
-    s["repetir"] = [r for r in s["repetir"] if r.get("archivo") != archivo]
-    if estado == "elegida":
-        s["elegidas"].append(archivo)
-    elif estado == "descartada":
-        s["descartadas"].append(archivo)
-    elif estado == "repetir":
-        s["repetir"].append({"archivo": archivo, "nota": nota or ""})
-    s["actualizado"] = time.strftime("%Y-%m-%d %H:%M:%S")
-    comun.guardar_json(ruta, s)
+    with _marcas:
+        s = comun.leer_json(ruta)
+        s.setdefault("elegidas", []), s.setdefault("repetir", []), s.setdefault("descartadas", [])
+        s["elegidas"] = [a for a in s["elegidas"] if a != archivo]
+        s["descartadas"] = [a for a in s["descartadas"] if a != archivo]
+        s["repetir"] = [r for r in s["repetir"] if r.get("archivo") != archivo]
+        if estado == "elegida":
+            s["elegidas"].append(archivo)
+        elif estado == "descartada":
+            s["descartadas"].append(archivo)
+        elif estado == "repetir":
+            s["repetir"].append({"archivo": archivo, "nota": nota or ""})
+        s["actualizado"] = time.strftime("%Y-%m-%d %H:%M:%S")
+        comun.guardar_json(ruta, s)
     return s
 
 
@@ -191,8 +255,13 @@ def miniatura(base, rel, ancho):
     except ImportError:
         return src
     m = int(src.stat().st_mtime)
-    dst = comun.LOCAL / "cache" / comun.clave(base) / ("%s-%d-%d.jpg" % (hashlib.sha1(rel.encode("utf-8")).hexdigest()[:16], m, ancho))
-    if not dst.exists():
+    dst = comun.cache_dir() / comun.clave(base) / ("%s-%d-%d.jpg" % (hashlib.sha1(rel.encode("utf-8")).hexdigest()[:16], m, ancho))
+    if dst.exists():
+        try:
+            os.utime(dst)  # se sigue usando: no se limpia
+        except OSError:
+            pass
+    else:
         dst.parent.mkdir(parents=True, exist_ok=True)
         try:
             with Image.open(src) as im:
@@ -204,6 +273,59 @@ def miniatura(base, rel, ancho):
         except Exception:  # noqa: BLE001 - imagen a medio escribir o formato raro: va el original
             return src
     return dst
+
+
+def mostrar_en_carpeta(ruta):
+    """Abre el explorador de archivos con ese archivo (o esa carpeta) a la vista."""
+    ruta = Path(ruta)
+    if os.name == "nt":
+        if ruta.is_dir():
+            os.startfile(str(ruta))  # noqa: S606
+        else:
+            subprocess.Popen(["explorer", "/select,", str(ruta)])
+    elif sys.platform == "darwin":
+        subprocess.Popen(["open", str(ruta)] if ruta.is_dir() else ["open", "-R", str(ruta)])
+    else:
+        subprocess.Popen(["xdg-open", str(ruta if ruta.is_dir() else ruta.parent)])
+
+
+def encolar_toma(base, archivo):
+    """Pide otra toma del mismo prompt. Se juntan las que se piden seguidas y salen en una sola tanda."""
+    i = id_de(archivo)
+    p = prompts_de(base).get(i)
+    if not p:
+        return "No encontré el prompt de esa imagen: pedile el cambio a Claude."
+    c = COLA.setdefault(comun.clave(base), {"tandas": {}, "ultimo": 0})
+    ids = c["tandas"].setdefault(p["tanda"], [])
+    if i not in ids:
+        ids.append(i)
+    c["ultimo"] = time.time()
+    return ""
+
+
+def despachar():
+    """Lanza de a una las tandas de «otra toma» que hay en cola (nunca dos pegadores juntos)."""
+    while True:
+        time.sleep(1.5)
+        try:
+            if not COLA or descanso() or alguna_viva():
+                continue
+            for k, c in list(COLA.items()):
+                if time.time() - c["ultimo"] < 6:  # por si la persona sigue marcando
+                    continue
+                base = carpeta_de(k)
+                if base is None or not c["tandas"]:
+                    COLA.pop(k, None)
+                    continue
+                tanda, ids = next(iter(c["tandas"].items()))
+                del c["tandas"][tanda]
+                if not c["tandas"]:
+                    COLA.pop(k, None)
+                comun.suelto([comun.python_skill(), str(AQUI / "pegador.py"), str(base / tanda)] + ids + ["--sin-tablero"])
+                time.sleep(4)  # el pegador escribe su estado enseguida: desde ahí cuenta como «viva»
+                break
+        except Exception:  # noqa: BLE001 - la cola nunca tira abajo la previsualización
+            pass
 
 
 class Tablero(http.server.BaseHTTPRequestHandler):
@@ -270,14 +392,15 @@ class Tablero(http.server.BaseHTTPRequestHandler):
             self._json({"error": "trabajo desconocido"}, 404)
         return base
 
-    def _dentro(self, base, rel):
+    @staticmethod
+    def _dentro(base, rel, carpeta=False):
         """La ruta pedida, solo si queda adentro de la carpeta del trabajo."""
         p = (base / urllib.parse.unquote(rel)).resolve()
         try:
             p.relative_to(base.resolve())
         except ValueError:
             return None
-        return p if p.is_file() else None
+        return p if (p.is_dir() if carpeta else p.is_file()) else None
 
     def do_GET(self):
         u = urllib.parse.urlparse(self.path)
@@ -287,12 +410,12 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                 return self._archivo(WEB / "index.html")
             if u.path.startswith("/static/"):
                 p = (WEB / u.path[8:]).resolve()
-                return self._archivo(p, cache=False) if WEB in p.parents else self._json({"error": "no"}, 404)
+                return self._archivo(p) if WEB in p.parents else self._json({"error": "no"}, 404)
             if u.path == "/api/ping":
                 return self._json({"tablero": comun.version()})
             if u.path == "/api/trabajos":
-                return self._json([{"clave": comun.clave(t["carpeta"]), "titulo": t.get("titulo") or Path(t["carpeta"]).name,
-                                    "carpeta": t["carpeta"], "visto": t.get("visto", 0)} for t in trabajos()])
+                lista = sorted((resumen_de(t) for t in trabajos()), key=lambda r: -r["actividad"])
+                return self._json({"trabajos": lista, "version": comun.version(), "descanso": descanso()})
             if u.path == "/api/estado":
                 base = self._trabajo(q)
                 if base is None:
@@ -327,71 +450,124 @@ class Tablero(http.server.BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         try:
-            # solo desde la propia página del tablero (nadie más puede escribir)
-            origen = self.headers.get("Origin", "")
-            if origen and urllib.parse.urlparse(origen).hostname not in ("localhost", "127.0.0.1"):
+            # solo desde la propia página de la previsualización (ninguna otra web puede escribir)
+            origen = urllib.parse.urlparse(self.headers.get("Origin", "")).hostname or ""
+            if self.headers.get("Origin") and not (origen in ("localhost", "127.0.0.1") or origen.endswith(".localhost")):
                 return self._json({"error": "origen no permitido"}, 403)
             largo = int(self.headers.get("Content-Length", "0") or 0)
             cuerpo = json.loads(self.rfile.read(largo).decode("utf-8") or "{}") if 0 < largo < 100_000 else {}
+            if u.path == "/api/salir":  # la versión nueva le pide a la vieja que se cierre
+                self._json({"ok": True})
+                threading.Thread(target=SRV.shutdown, daemon=True).start()
+                return None
+            if u.path == "/api/agregar":
+                carpeta = str(cuerpo.get("carpeta", "")).strip().strip('"')
+                if not carpeta or not os.path.isdir(carpeta):
+                    return self._json({"error": "Esa carpeta no existe en esta computadora."}, 400)
+                comun.registrar_trabajo(carpeta)
+                return self._json({"ok": True, "clave": comun.clave(carpeta)})
             base = self._trabajo(q)
             if base is None:
                 return None
+            k = comun.clave(base)
             if u.path == "/api/seleccion":
                 archivo = str(cuerpo.get("archivo", ""))
                 if self._dentro(base, archivo) is None:
                     return self._json({"error": "no existe"}, 404)
                 return self._json(marcar(base, archivo, cuerpo.get("estado", ""), str(cuerpo.get("nota", ""))[:500]))
             if u.path == "/api/limpiar":
-                comun.guardar_json(base / "seleccion.json", {"elegidas": [], "repetir": [], "descartadas": [],
-                                                             "actualizado": time.strftime("%Y-%m-%d %H:%M:%S")})
+                with _marcas:
+                    comun.guardar_json(base / "seleccion.json", {"elegidas": [], "repetir": [], "descartadas": [],
+                                                                 "actualizado": time.strftime("%Y-%m-%d %H:%M:%S")})
                 return self._json({"ok": True})
-            if u.path == "/api/abrir_carpeta":
-                sub = self._carpeta_dentro(base, str(cuerpo.get("carpeta", "")))
-                if os.name == "nt":
-                    os.startfile(str(sub))  # noqa: S606 - abre el Explorador en la carpeta del trabajo
-                else:
-                    import subprocess
-                    subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(sub)])
+            if u.path == "/api/guardar":  # elegidas a aprobadas/, descartadas fuera de la vista; los cambios quedan para Claude
+                with _marcas:
+                    return self._json(dict(seleccion.aplicar(base, con_cambios=False), ok=True))
+            if u.path == "/api/otra_toma":
+                archivo = str(cuerpo.get("archivo", ""))
+                if self._dentro(base, archivo) is None:
+                    return self._json({"error": "no existe"}, 404)
+                error = encolar_toma(base, archivo)
+                return self._json({"error": error}, 400) if error else self._json({"ok": True, "descanso": descanso()})
+            if u.path == "/api/quitar_toma":
+                COLA.pop(k, None)
+                return self._json({"ok": True})
+            if u.path == "/api/renombrar":
+                nombre = " ".join(str(cuerpo.get("nombre", "")).split())[:80]
+                lista = trabajos()
+                for t in lista:
+                    if comun.clave(t["carpeta"]) == k:
+                        t.pop("nombre", None)
+                        if nombre:
+                            t["nombre"] = nombre
+                guardar_trabajos(lista)
+                _res.pop(k, None)
+                return self._json({"ok": True})
+            if u.path == "/api/ocultar":  # saca el trabajo de la lista; la carpeta y sus archivos no se tocan
+                guardar_trabajos([t for t in trabajos() if comun.clave(t["carpeta"]) != k])
+                return self._json({"ok": True})
+            if u.path == "/api/mostrar":
+                rel = str(cuerpo.get("archivo", ""))
+                destino = (self._dentro(base, rel) or self._dentro(base, rel, carpeta=True)) if rel else base
+                mostrar_en_carpeta(destino or base)
                 return self._json({"ok": True})
             return self._json({"error": "no existe"}, 404)
         except Exception as e:  # noqa: BLE001
             return self._json({"error": str(e)[:200]}, 500)
 
-    @staticmethod
-    def _carpeta_dentro(base, rel):
-        p = (base / rel).resolve()
-        try:
-            p.relative_to(base.resolve())
-        except ValueError:
-            return base
-        return p if p.is_dir() else base
-
 
 def servir(puerto):
+    global SRV
     for p in range(puerto, puerto + 6):
         try:
-            srv = http.server.ThreadingHTTPServer(("127.0.0.1", p), Tablero)
+            SRV = http.server.ThreadingHTTPServer(("127.0.0.1", p), Tablero)
         except OSError:
             if comun.tablero_vivo(p):
-                print("tablero: ya estaba abierto en http://localhost:%d" % p, flush=True)
+                print("previsualización: ya estaba abierta en http://localhost:%d" % p, flush=True)
                 return 0
             continue
-        srv.daemon_threads = True
+        SRV.daemon_threads = True
         if p != puerto:  # el puerto de siempre estaba ocupado por otra cosa: se anota el nuevo
             c = comun.leer_json(comun.LOCAL / "config.json")
             c["puerto"] = p
             comun.guardar_json(comun.LOCAL / "config.json", c)
-        print("tablero: http://localhost:%d" % p, flush=True)
+        threading.Thread(target=despachar, daemon=True).start()
+        threading.Thread(target=comun.limpiar_cache, daemon=True).start()
+        print("previsualización: http://localhost:%d" % p, flush=True)
         try:
-            srv.serve_forever()
+            SRV.serve_forever()
         except KeyboardInterrupt:
             pass
         return 0
-    print("tablero: no hay un puerto libre entre %d y %d" % (puerto, puerto + 5), flush=True)
+    print("previsualización: no hay un puerto libre entre %d y %d" % (puerto, puerto + 5), flush=True)
     return 1
 
 
+def reiniciar(puerto):
+    """Si hay una previsualización abierta, la cierra y abre la de la versión que está en el disco."""
+    import urllib.request
+
+    if not comun.tablero_vivo(puerto):
+        return 0  # no estaba abierta: se abre sola con la próxima tanda
+    try:
+        urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:%d/api/salir" % puerto, data=b"{}", method="POST"), timeout=3).read()
+    except Exception:  # noqa: BLE001
+        pass
+    for _ in range(30):
+        if not comun.tablero_vivo(puerto):
+            break
+        time.sleep(0.1)
+    if comun.tablero_vivo(puerto):
+        print("previsualización: sigue abierta la versión anterior (se cambia sola con la próxima tanda)", flush=True)
+        return 0
+    comun.suelto([comun.python_skill(), str(AQUI / "tablero.py"), "--servir", str(puerto)])
+    print("previsualización: reiniciada con la versión %s" % comun.version(), flush=True)
+    return 0
+
+
 if __name__ == "__main__":
+    if "--reiniciar" in sys.argv[1:]:
+        sys.exit(reiniciar(int(comun.config()["puerto"])))
     args = [a for a in sys.argv[1:] if a != "--servir"]
     solo_servir = "--servir" in sys.argv[1:]
     puerto = int(comun.config()["puerto"])
@@ -402,9 +578,6 @@ if __name__ == "__main__":
             print(__doc__)
             sys.exit(1)
         puerto = int(args[1]) if len(args) > 1 else puerto
-        comun.registrar_trabajo(args[0])
-        print("trabajo: http://localhost:%d/?t=%s" % (puerto, comun.clave(args[0])), flush=True)
-        if comun.tablero_vivo(puerto):
-            print("tablero: ya estaba abierto", flush=True)
-            sys.exit(0)
+        print("trabajo: %s" % comun.asegurar_tablero(args[0]), flush=True)
+        sys.exit(0)
     sys.exit(servir(puerto))

@@ -110,16 +110,14 @@ def validar(cfg, base, solo):
 
 def orden_de_perfiles(cfg, cli):
     """A qué perfiles se les pide y en qué orden. Devuelve (perfiles, los que descansan por marca reciente)."""
-    c = comun.config()
     if cli:
         return [cli], []
     base = []
-    for p in [cfg.get("profile")] + list(c.get("perfiles") or []) + [c.get("perfil")]:
+    for p in [cfg.get("profile")] + comun.perfiles():
         if p and p not in base:
             base.append(p)
     r, ahora = comun.ritmo(), time.time()
-    enfriar = float(c.get("enfriar_min", 20)) * 60
-    descansan = [(p, r[p]["marcada"] + enfriar) for p in base if ahora - r.get(p, {}).get("marcada", 0) < enfriar]
+    descansan = comun.descanso(base)
     libres = [p for p in base if p not in [d[0] for d in descansan]]
     if not cfg.get("profile"):  # sin perfil fijo en la tanda: primero el que menos pidió en el último cuarto de hora
         libres.sort(key=lambda p: sum(n for t, n in r.get(p, {}).get("envios", []) if ahora - t < 900))
@@ -193,9 +191,9 @@ async def correr(cfg_path, solo, perfil_cli, con_tablero):
     est = Estado(base, cfg_path.name, cfg, prompts, out_rel, count, perfiles[0] if perfiles else "")
     if con_tablero:
         try:
-            log("tablero: %s" % comun.asegurar_tablero(base, cfg.get("titulo", "")))
+            log("previsualización: %s" % comun.asegurar_tablero(base, cfg.get("titulo", "")))
         except Exception as e:  # noqa: BLE001
-            log("el tablero no abrió (%s): se sigue igual" % str(e)[:80])
+            log("la previsualización no abrió (%s): se sigue igual" % str(e)[:80])
 
     def terminar(codigo, fase, mensaje):
         est.d["fin"] = time.time()
@@ -215,7 +213,7 @@ async def correr(cfg_path, solo, perfil_cli, con_tablero):
         from gflow_cli._cli_helpers import _make_provider_dir, _resolve_profile
         from gflow_cli.api.client import FlowApiClient
         from gflow_cli.api.image import Aspect, GenerateImageRequest
-        from gflow_cli.api.transports._mc_common import (_OPTION_TITLES_JS, IMAGE_SUBMIT_RPC, PICKER_OPTION, url_rpcid)
+        from gflow_cli.api.transports._mc_common import (_OPTION_TITLES_JS, COMPOSER, IMAGE_SUBMIT_RPC, PICKER_OPTION, url_rpcid)
         from gflow_cli.api.transports.batchexecute import image_records, parse_frames
         from gflow_cli.api.transports.migrated_composer import MigratedComposer
         from gflow_cli.config import get_settings
@@ -237,7 +235,8 @@ async def correr(cfg_path, solo, perfil_cli, con_tablero):
     def numero(i):
         """El próximo número libre para ese id: una imagen nueva nunca pisa una anterior."""
         if i not in siguiente:
-            usados = [int(m.group(1)) for f in out.glob("%s_*.jpg" % i) if (m := re.fullmatch(r"%s_(\d+)" % re.escape(i), f.stem))]
+            usados = [int(m.group(1)) for d in (out, base / "aprobadas", base / "_descarte") if d.is_dir()
+                      for f in d.glob("%s_*.jpg" % i) if (m := re.fullmatch(r"%s_(\d+)(-\d+)?" % re.escape(i), f.stem))]
             siguiente[i] = max(usados, default=0)
         siguiente[i] += 1
         return siguiente[i]
@@ -339,6 +338,15 @@ async def correr(cfg_path, solo, perfil_cli, con_tablero):
 
                 page.on("response", on_response)
                 comp = MigratedComposer()
+
+                async def limpiar(_page=None):
+                    """Vacía el cuadro del prompt. gflow usa «Control+a», que en Mac no selecciona todo."""
+                    await page.locator(COMPOSER).first.click(timeout=5000)
+                    await page.keyboard.press("ControlOrMeta+a")
+                    await page.keyboard.press("Backspace")
+                    await page.wait_for_timeout(500)
+
+                comp.clear_composer = limpiar  # también lo usan por dentro los caminos lentos de gflow
                 pedido = GenerateImageRequest(prompt=texto(prompts[0]), count=count, ref_paths=(),
                                               aspect=getattr(Aspect, ASPECTOS[cfg.get("aspecto", "9:16")]))
 

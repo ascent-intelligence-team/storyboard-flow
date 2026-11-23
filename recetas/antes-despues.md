@@ -33,7 +33,7 @@ Cada caso es otra persona: contextura, edad, pelo, vello, piel; otro lugar de la
  ]}
 ```
 
-La persona elige **un «antes» por caso** en el tablero (E).
+La persona elige **un «antes» por caso** en la previsualización (E).
 
 ## Paso 2 · Los «después» (foto NUEVA, no la misma editada)
 
@@ -69,7 +69,7 @@ La persona elige un «después» por caso. Con las dos elecciones se escribe `pa
 ```
 
 Deja `ENTREGA/lado a lado/antes-despues-01.jpg` (1080x1920, con la leyenda) y `ENTREGA/sueltas/` (cada foto sola).
-Mostrar la carpeta `ENTREGA/lado a lado` en el tablero y abrírsela a la persona.
+Mostrar la carpeta `ENTREGA/lado a lado` en la previsualización y abrírsela a la persona.
 
 ## Revisar
 

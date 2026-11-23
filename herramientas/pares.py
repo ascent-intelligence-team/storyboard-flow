@@ -18,13 +18,19 @@ from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 LEYENDA = "Imagen ilustrativa · Los resultados pueden variar"
 
 
-def fuente(nombres, t):
+def fuente(t, negrita=True):
+    """Una letra legible en Windows y en Mac; si no hay ninguna, la que trae Pillow al tamaño pedido."""
+    nombres = (("arialbd.ttf", "Arial Bold.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "DejaVuSans-Bold.ttf") if negrita else ()) + (
+        "arial.ttf", "Arial.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Helvetica.ttc", "DejaVuSans.ttf")
     for n in nombres:
         try:
             return ImageFont.truetype(n, t)
         except OSError:
             continue
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(t)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def mitad(ruta):
@@ -57,8 +63,8 @@ def main():
     lado, sueltas = base / "ENTREGA" / "lado a lado", base / "ENTREGA" / "sueltas"
     lado.mkdir(parents=True, exist_ok=True)
     sueltas.mkdir(parents=True, exist_ok=True)
-    F = fuente(("arialbd.ttf", "Arial Bold.ttf", "DejaVuSans-Bold.ttf"), 46)
-    f2 = fuente(("arial.ttf", "Arial.ttf", "DejaVuSans.ttf"), 26)
+    F = fuente(46)
+    f2 = fuente(26, negrita=False)
     hechos = 0
     for p in pares:
         n, antes, despues = str(p["n"]), base / p["antes"], base / p["despues"]

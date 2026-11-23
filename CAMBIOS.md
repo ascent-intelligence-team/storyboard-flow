@@ -2,6 +2,14 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 2.1.0 · 23-11-2026
+
+- **El tablero ahora es la Previsualización**: abre en un inicio con todos tus trabajos (cada uno con su portada) y se le puede cambiar el nombre a cada trabajo o sacarlo de la lista.
+- **Más cosas sin pasar por Claude**: «Otra toma igual» (T) vuelve a generar una imagen desde la misma página, y «Guardar elegidas» las copia a la carpeta `aprobadas`. Pedir un cambio (R) sigue siendo para Claude.
+- **Ya no muestra avisos viejos**: si Flow frenó la cuenta, dice a qué hora se puede seguir, y después el aviso desaparece.
+- **Mac**: el instalador y las herramientas quedaron preparados para Mac. Claude detecta solo si es Windows o Mac.
+- Arreglos: las marcas hechas muy rápido ya no se pisan; el instalador nunca crea un segundo entorno ni recrea uno que ya anda; las miniaturas se limpian solas.
+
 ## 2.0.0 · 23-11-2026
 
 - **Ahora es la skill de TODAS las imágenes**: polaroids, storyboard, escenas UGC, producto, antes y después y ediciones. Cada pedido tiene su receta en `recetas/`.

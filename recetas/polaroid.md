@@ -30,7 +30,7 @@ cualquier otra imagen: después va como referencia en todos sus planos.
 
 ## Elegir
 
-1. La persona elige en el tablero (E). Si ninguna convence, preguntar qué cambiar y lanzar otras 4 con ids nuevos (`C7`…).
+1. La persona elige en la previsualización (E). Si ninguna convence, preguntar qué cambiar y lanzar otras 4 con ids nuevos (`C7`…).
 2. La elegida se copia a `creadora/ELEGIDA.jpg` y desde ahí es **la** referencia: `"refs": ["creadora/ELEGIDA.jpg"]`.
 3. **Si gusta pero hay que corregirle algo** (piel, pelo, ropa): no se genera otra persona. Se edita la misma foto, ver `edicion.md`.
 4. Regla de la casa para videos con alguien a cámara: antes del storyboard completo, Jeis ve una prueba hablada de la elegida (es un clip: gasta créditos, pedir el ok).

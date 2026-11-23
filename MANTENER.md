@@ -7,7 +7,7 @@ solo **bajan** versiones (el doctor les traba el envío). Esta máquina tiene `"
 ## Publicar una versión (cuando Jeis dice «publicá la skill» o se suma una regla)
 
 1. Hacer el cambio (una fila en REGLAS.md, una receta, una herramienta).
-2. Probar: `"$PY" "$H/doctor.py" --prueba` tiene que terminar en `TODO LISTO`. Si se tocó el pegador o el tablero, además una tanda real chica.
+2. Probar: `"$PY" "$H/doctor.py" --prueba` tiene que terminar en `TODO LISTO`. Si se tocó el pegador o la previsualización, además una tanda real chica.
 3. Subir `VERSION` (1.2.3: el último número para reglas y textos, el del medio para herramientas, el primero para cambios grandes).
 4. Agregar arriba de todo en `CAMBIOS.md` un bloque `## <versión> · <dd-mm-aaaa>` con dos a cinco líneas en criollo: es lo que cada editor ve cuando se le actualiza.
 5. `git add -A && git commit -m "<versión>: <qué cambió>" && git push`.
@@ -17,10 +17,17 @@ Cada editor recibe la versión sola al arrancar su próxima sesión (como mucho 
 
 ## Sumar un editor
 
-1. El editor crea su usuario en github.com y se lo pasa a Jeis.
-2. Jeis lo invita: repositorio → Settings → Collaborators → Add people. El editor acepta (mail o github.com/notifications).
-3. El editor instala Claude Code y le pega el mensaje de `PARA-EL-EQUIPO.md`.
-4. Jeis le dice con qué cuenta de Google entra a Flow.
+1. El editor crea su cuenta en github.com con su correo y le pasa a Jeis su **nombre de usuario** (o el correo).
+2. Jeis lo invita. Dos formas:
+   - A mano: github.com/intelligenceascent/storyboard-flow → Settings → Collaborators → Add people (acepta usuario o correo).
+   - Pedírselo a Claude en esta máquina: «invitá a <usuario> a la skill» →
+     `gh api -X PUT repos/intelligenceascent/storyboard-flow/collaborators/<usuario>` (necesita el usuario, no el correo).
+     Para ver quién tiene acceso: `gh api repos/intelligenceascent/storyboard-flow/collaborators --jq '.[].login'`;
+     invitaciones sin aceptar: `gh api repos/intelligenceascent/storyboard-flow/invitations --jq '.[].invitee.login'`.
+     Para sacar a alguien: `gh api -X DELETE repos/intelligenceascent/storyboard-flow/collaborators/<usuario>`.
+3. El editor acepta la invitación (le llega por mail; también en github.com/notifications).
+4. El editor instala Claude Code y le pega el mensaje de `PARA-EL-EQUIPO.md` (la guía en PDF es la misma).
+5. Jeis le dice con qué cuenta de Google entra a Flow.
 
 Ojo: en un repositorio personal, un colaborador invitado puede escribir. Por eso el doctor le cambia la dirección de
 envío a cada máquina del equipo (`no-se-publica-desde-esta-maquina`) y SKILL.md prohíbe hacer commit ahí.
@@ -40,4 +47,4 @@ Para subirla sin romperle nada a nadie:
 | Carpeta | Qué es | Quién la cambia |
 |---|---|---|
 | `SKILL.md`, `REGLAS.md`, `recetas/`, `herramientas/` | La skill de la casa | Solo Jeis (esta máquina) |
-| `local/` | Reglas, recetas y configuración de cada máquina; caché del tablero; respaldos | Cada editor. No se publica nunca |
+| `local/` | Reglas, recetas y configuración de cada máquina; caché de la previsualización; respaldos | Cada editor. No se publica nunca |

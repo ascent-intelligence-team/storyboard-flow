@@ -1,12 +1,15 @@
 # -*- coding: utf-8 -*-
-"""Lo que la persona marcó en el tablero (seleccion.json), listo para actuar.
+"""Lo que la persona marcó en la previsualización (seleccion.json), listo para actuar.
 
-  <python de la skill> seleccion.py <trabajo>             muestra lo marcado: elegidas, repetir (con la nota) y descartadas
+  <python de la skill> seleccion.py <trabajo>             muestra lo marcado: elegidas, cambios pedidos (con la nota) y descartadas
   <python de la skill> seleccion.py <trabajo> --aplicar   además ordena la carpeta:
         elegidas     -> se COPIAN a aprobadas/ (la original queda donde está)
-        descartadas  -> se MUEVEN a _descarte/ (el tablero deja de mostrarlas; no se borra nada)
-        repetir      -> se MUEVEN a _descarte/ y quedan anotadas en repetir.json (id + nota) para rehacer el prompt
-     y vacía las marcas ya atendidas (las elegidas siguen marcadas)."""
+        descartadas  -> se MUEVEN a _descarte/ (dejan de verse; no se borra nada)
+        cambios      -> se MUEVEN a _descarte/ y quedan anotados en repetir.json (id + nota) para rehacer el prompt
+     y vacía las marcas ya atendidas (las elegidas siguen marcadas).
+
+El botón «Guardar elegidas» de la previsualización hace lo mismo con elegidas y descartadas; los cambios pedidos
+los deja para Claude."""
 import re, shutil, sys, time
 from pathlib import Path
 
@@ -30,6 +33,29 @@ def mover(base, rel, destino):
     return True
 
 
+def aplicar(base, con_cambios=True):
+    """Ordena la carpeta según lo marcado. Devuelve cuántas copió a aprobadas/, cuántas sacó de la vista y cuántas hay para rehacer."""
+    base = Path(base)
+    s = comun.leer_json(base / "seleccion.json")
+    eleg, rep, desc = s.get("elegidas", []), s.get("repetir", []), s.get("descartadas", [])
+    copiadas = 0
+    for a in eleg:
+        if (base / a).is_file() and Path(a).parent.name != "aprobadas":
+            (base / "aprobadas").mkdir(exist_ok=True)
+            shutil.copy2(base / a, base / "aprobadas" / Path(a).name)
+            copiadas += 1
+    fuera = sum(1 for a in desc if mover(base, a, "_descarte"))
+    if con_cambios and rep:
+        pendientes = comun.leer_json(base / "repetir.json", [])
+        for r in rep:
+            fuera += 1 if mover(base, r["archivo"], "_descarte") else 0
+            pendientes.append({"id": id_de(r["archivo"]), "archivo": r["archivo"], "nota": r.get("nota", ""), "cuando": time.strftime("%Y-%m-%d %H:%M")})
+        comun.guardar_json(base / "repetir.json", pendientes)
+    comun.guardar_json(base / "seleccion.json", {"elegidas": eleg, "repetir": [] if con_cambios else rep, "descartadas": [],
+                                                 "actualizado": time.strftime("%Y-%m-%d %H:%M:%S")})
+    return {"aprobadas": copiadas, "descarte": fuera, "rehacer": len(rep)}
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -37,31 +63,21 @@ def main():
     base = Path(sys.argv[1]).resolve()
     s = comun.leer_json(base / "seleccion.json")
     eleg, rep, desc = s.get("elegidas", []), s.get("repetir", []), s.get("descartadas", [])
-    if not (eleg or rep or desc):
-        print("Nada marcado todavía en el tablero.")
+    ya = comun.leer_json(base / "repetir.json", [])
+    if not (eleg or rep or desc or ya):
+        print("Nada marcado todavía en la previsualización.")
         return 0
     print("ELEGIDAS (%d): %s" % (len(eleg), ", ".join(eleg) or "-"))
-    print("REPETIR (%d):" % len(rep))
+    print("CAMBIOS PEDIDOS (%d):" % len(rep))
     for r in rep:
         print("  %s  [prompt %s]  → %s" % (r["archivo"], id_de(r["archivo"]), r.get("nota") or "(sin nota: preguntar qué cambiar)"))
     print("DESCARTADAS (%d): %s" % (len(desc), ", ".join(desc) or "-"))
+    if ya:
+        print("YA ANOTADOS PARA REHACER en repetir.json (%d): %s" % (len(ya), "; ".join("%s → %s" % (x["id"], x.get("nota") or "sin nota") for x in ya[-12:])))
     if "--aplicar" not in sys.argv:
         return 0
-    for a in eleg:
-        if (base / a).is_file() and Path(a).parent.name != "aprobadas":
-            (base / "aprobadas").mkdir(exist_ok=True)
-            shutil.copy2(base / a, base / "aprobadas" / Path(a).name)
-    for a in desc:
-        mover(base, a, "_descarte")
-    pendientes = comun.leer_json(base / "repetir.json", [])
-    for r in rep:
-        mover(base, r["archivo"], "_descarte")
-        pendientes.append({"id": id_de(r["archivo"]), "archivo": r["archivo"], "nota": r.get("nota", ""), "cuando": time.strftime("%Y-%m-%d %H:%M")})
-    if rep:
-        comun.guardar_json(base / "repetir.json", pendientes)
-    comun.guardar_json(base / "seleccion.json", {"elegidas": eleg, "repetir": [], "descartadas": [],
-                                                 "actualizado": time.strftime("%Y-%m-%d %H:%M:%S")})
-    print("\nHECHO: %d copiadas a aprobadas/ · %d a _descarte/ · %d para rehacer (repetir.json)" % (len(eleg), len(desc) + len(rep), len(rep)))
+    r = aplicar(base)
+    print("\nHECHO: %d copiadas a aprobadas/ · %d a _descarte/ · %d para rehacer (repetir.json)" % (r["aprobadas"], r["descarte"], r["rehacer"]))
     return 0
 
 

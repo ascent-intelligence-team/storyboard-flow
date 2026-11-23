@@ -1,12 +1,18 @@
-# INSTALAR · de cero a las primeras imágenes
+# INSTALAR · de cero a las primeras imágenes (Windows y Mac)
 
 Esto lo sigue Claude, paso a paso, en la máquina de la persona. Hablarle simple y corto; decirle solo lo que tiene
 que hacer ella. **Claude nunca escribe una clave ni un código de verificación: eso lo hace siempre la persona.**
 
-Lo que la persona tiene que tener (preguntar de entrada, todo junto):
+## 0 · Antes de empezar
 
-- **Google Chrome** instalado.
-- **Su usuario de GitHub invitado por Jeis** al repositorio de la skill (si pudo clonar, ya está).
+**¿Windows o Mac?** Mirarlo, no preguntarlo: `uname -s` devuelve `Darwin` en Mac; en Windows devuelve algo con
+`MINGW` o `MSYS` (o el comando no existe). Decirle en una línea qué se detectó («Veo que estás en Mac: instalo la
+versión de Mac»). Solo si no queda claro, preguntarle.
+
+Lo que la persona tiene que tener (preguntar todo junto, una vez):
+
+- **Google Chrome** instalado (en Mac, en la carpeta Aplicaciones).
+- **Su usuario de GitHub invitado por Jeis** al repositorio de la skill. Si no lo tiene, ver «No tengo acceso» abajo.
 - **La cuenta de Google con la que va a entrar a Flow** (la que le indicó Jeis).
 
 ## 1 · Bajar la skill (si la carpeta todavía no existe)
@@ -15,12 +21,19 @@ Lo que la persona tiene que tener (preguntar de entrada, todo junto):
 git clone https://github.com/intelligenceascent/storyboard-flow.git "$HOME/.claude/skills/storyboard-flow"
 ```
 
-Si se abre el navegador pidiendo entrar a GitHub, la persona entra con **su** usuario.
-Si dice «repository not found»: todavía no aceptó la invitación de Jeis (le llega por mail y aparece en github.com/notifications).
+- Si se abre el navegador pidiendo entrar a GitHub, la persona entra con **su** usuario.
+- **Mac:** si aparece un cartel para instalar las «herramientas de línea de comandos» (Command Line Tools), que lo acepte, espere a que termine (unos minutos) y se repite el comando.
+
+**No tengo acceso** (dice `repository not found` o pide permiso): el repositorio es privado. La persona:
+
+1. Crea su cuenta en github.com con su correo (gratis), si no tiene.
+2. Le manda a Jeis su **nombre de usuario de GitHub** (o el correo con el que se registró).
+3. Cuando Jeis la invita, le llega un mail de GitHub («invited you to collaborate»). Lo acepta ahí o en github.com/notifications.
+4. Se repite el comando de arriba.
 
 ## 2 · Instalar (2 a 5 minutos la primera vez; correrlo en segundo plano y avisar)
 
-Windows:
+**Windows:**
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "$HOME\.claude\skills\storyboard-flow\herramientas\instalar.ps1"
@@ -28,15 +41,17 @@ powershell -ExecutionPolicy Bypass -File "$HOME\.claude\skills\storyboard-flow\h
 
 - Si avisa `POCO ESPACIO` o C: está casi lleno: volver a correrlo con `-Disco D` (u otra letra con lugar).
 
-Mac (escrito, todavía sin probar en una Mac real: si un paso falla, hacerlo a mano y avisarle a Jeis):
+**Mac:**
 
 ```bash
-sh ~/.claude/skills/storyboard-flow/herramientas/instalar.sh
+sh "$HOME/.claude/skills/storyboard-flow/herramientas/instalar.sh"
 ```
 
-Instala solo `uv` (y Chrome si falta). Todo lo demás queda en un entorno propio de la skill.
+- El instalador de Mac se probó entero con la consola de Windows pero todavía no en una Mac real. Si un paso falla: leer el mensaje, hacer ese paso a mano y **avisarle a Jeis qué falló**, para que quede arreglado para todos.
+
+Los dos instalan solo `uv` (y en Windows Chrome, si falta). Todo lo demás queda en un entorno propio de la skill.
 Al final corre el doctor y dice `TODO LISTO` o `FALTA: …` con el arreglo. Lo normal la primera vez es que falte
-solo el paso 3.
+solo el paso 3. Si la transcripción no se pudo instalar, no importa: todo lo demás anda.
 
 ## 3 · Entrar a Flow (una sola vez)
 
@@ -62,15 +77,18 @@ SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/
 "$PY" "$H/doctor.py" --prueba
 ```
 
-Genera dos imágenes y las deja en el tablero. Pasarle a la persona el link que imprime (`http://localhost:8794/…`)
-y, si se puede, abrírselo.
+Genera dos imágenes y las deja en la previsualización. Pasarle a la persona el link que imprime, con nombre:
+`[Abrir la previsualización](http://localhost:8794/…)`.
 
-## 5 · Contarle cómo se usa (cuatro líneas)
+**Mac:** mientras genera, puede quedar a la vista una ventana de Chrome que se maneja sola. Que no la cierre ni la use; se cierra al terminar.
+
+## 5 · Contarle cómo se usa (cinco líneas)
 
 - «Pedime lo que necesites: una creadora, el storyboard de un video, escenas con el producto, un antes y después.»
 - «Yo te pido lo que falte (referencia, guion, foto del producto) y lanzo todo junto.»
-- «Las imágenes aparecen solas en el tablero. Con E elegís, con R pedís que repita y escribís qué cambiar, con X descartás.»
-- «Cuando terminás me decís "listo" y yo sigo.»
+- «Las imágenes aparecen solas en la previsualización. Con E elegís, con X descartás, con T pedís otra toma igual.»
+- «Si querés un cambio, apretás R y escribís qué cambiar. Cuando terminás me decís "listo" y lo hago.»
+- «Con "Guardar elegidas" te quedan en la carpeta "aprobadas".»
 
 ## Opcional · Un perfil de repuesto
 
@@ -90,7 +108,8 @@ No es magia: en un día de mucho uso Flow puede marcar los dos (ver SKILL.md, «
 |---|---|
 | `FALTA uv` | Instalar uv desde docs.astral.sh/uv y volver a correr el instalador |
 | El instalador se corta bajando paquetes | Volver a correrlo: sigue donde quedó |
-| `FALTA Google Chrome` | Instalarlo desde google.com/chrome |
+| `FALTA Google Chrome` | Instalarlo desde google.com/chrome (en Mac, arrastrarlo a Aplicaciones) |
 | `SIN SESIÓN` después de entrar | Repetir el paso 3 y no cerrar la ventana hasta ver los proyectos de Flow |
 | La cuenta no tiene acceso a Flow | Lo resuelve Jeis: hace falta una cuenta de Google con Flow habilitado |
+| `Hay una tanda corriendo con este entorno` | Esperar a que termine la generación y volver a correr el instalador |
 | Cualquier otra cosa | Copiarle a Jeis el mensaje exacto |

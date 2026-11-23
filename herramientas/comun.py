@@ -24,11 +24,17 @@ def version():
 
 
 def leer_json(ruta, defecto=None):
-    try:
-        with open(ruta, encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return {} if defecto is None else defecto
+    """El contenido del json, o «defecto» si no existe. Si existe pero justo otro proceso lo está
+    reemplazando (pasa en Windows), se reintenta: nunca se confunde «ocupado» con «vacío»."""
+    for intento in range(12):
+        try:
+            with open(ruta, encoding="utf-8") as f:
+                return json.load(f)
+        except FileNotFoundError:
+            break
+        except (OSError, ValueError):
+            time.sleep(0.02 * (intento + 1))
+    return {} if defecto is None else defecto
 
 
 def guardar_json(ruta, datos):
@@ -79,10 +85,74 @@ def ritmo_anotar(perfil, imagenes=0, marcada=False):
         p["envios"].append([ahora, imagenes])
     if marcada:
         p["marcada"] = ahora
+        p["marcas"] = [t for t in p.get("marcas", []) if ahora - t < 6 * 3600] + [ahora]
     try:
         guardar_json(LOCAL / "ritmo.json", r)
     except OSError:
         pass
+
+
+def perfiles():
+    """Los perfiles de Flow de esta máquina, en el orden de local/config.json (el principal y los de repuesto)."""
+    c, out = config(), []
+    for p in list(c.get("perfiles") or []) + [c.get("perfil")]:
+        if p and p not in out:
+            out.append(p)
+    return out
+
+
+def descanso(lista=None):
+    """Los perfiles que Flow marcó hace poco: [(perfil, hasta cuándo descansa)]."""
+    r, ahora, out = ritmo(), time.time(), []
+    base = float(config().get("enfriar_min", 20)) * 60
+    for p in lista or perfiles():
+        ultima = r.get(p, {}).get("marcada", 0)
+        seguidas = max(1, len([t for t in r.get(p, {}).get("marcas", []) if ultima - t < 3 * 3600]))
+        hasta = ultima + min(base * seguidas, 90 * 60)  # cada marca seguida alarga el descanso: insistir lo empeora
+        if ahora < hasta:
+            out.append((p, hasta))
+    return out
+
+
+def cache_dir():
+    """Dónde van las miniaturas de la previsualización (se puede mudar con "cache" en local/config.json)."""
+    return Path(config().get("cache") or LOCAL / "cache")
+
+
+def limpiar_cache(dias=14):
+    """Borra las miniaturas que nadie mira hace dos semanas: el caché no crece para siempre."""
+    limite = time.time() - dias * 86400
+    try:
+        for f in cache_dir().rglob("*.jpg"):
+            try:
+                if f.stat().st_mtime < limite:
+                    f.unlink()
+            except OSError:
+                pass
+    except OSError:
+        pass
+
+
+def python_skill():
+    """El python del entorno de la skill (el que tiene gflow), aunque esto corra con otro."""
+    try:
+        py = (LOCAL / "python.txt").read_text(encoding="utf-8").strip()
+        if py and os.path.isfile(py):
+            return py
+    except OSError:
+        pass
+    return sys.executable
+
+
+def suelto(args):
+    """Lanza un proceso que sigue vivo aunque se cierre quien lo lanzó (sin ventana)."""
+    import subprocess
+
+    nada = subprocess.DEVNULL
+    if os.name == "nt":
+        return subprocess.Popen(args, stdin=nada, stdout=nada, stderr=nada, close_fds=True,
+                                creationflags=0x00000008 | 0x00000200 | 0x08000000)
+    return subprocess.Popen(args, stdin=nada, stdout=nada, stderr=nada, close_fds=True, start_new_session=True)
 
 
 def clave(carpeta):
@@ -94,9 +164,12 @@ def registrar_trabajo(carpeta, titulo=""):
     """Anota la carpeta como el trabajo actual: el tablero la muestra primera."""
     carpeta = str(Path(carpeta).resolve())
     ruta = LOCAL / "trabajos.json"
-    lista = [t for t in leer_json(ruta, []) if t.get("carpeta") != carpeta and os.path.isdir(t.get("carpeta", ""))]
-    lista.insert(0, {"carpeta": carpeta, "titulo": titulo or Path(carpeta).name, "visto": time.time()})
-    guardar_json(ruta, lista[:40])
+    lista = [t for t in leer_json(ruta, []) if os.path.isdir(t.get("carpeta", ""))]
+    viejo = next((t for t in lista if t.get("carpeta") == carpeta), {})
+    nuevo = {"carpeta": carpeta, "titulo": titulo or viejo.get("titulo") or Path(carpeta).name, "visto": time.time()}
+    if viejo.get("nombre"):  # el nombre que le puso la persona en la previsualización se conserva
+        nuevo["nombre"] = viejo["nombre"]
+    guardar_json(ruta, [nuevo] + [t for t in lista if t.get("carpeta") != carpeta][:59])
 
 
 def tablero_vivo(puerto=None):
@@ -110,20 +183,23 @@ def tablero_vivo(puerto=None):
 
 def asegurar_tablero(carpeta, titulo=""):
     """Registra el trabajo y, si el tablero no está abierto, lo lanza suelto. Devuelve su dirección."""
-    import subprocess
-
     registrar_trabajo(carpeta, titulo)
     puerto = int(config()["puerto"])
-    if not tablero_vivo(puerto):
-        args = [sys.executable, str(Path(__file__).with_name("tablero.py")), "--servir", str(puerto)]
-        nada = subprocess.DEVNULL
-        if os.name == "nt":
-            subprocess.Popen(args, stdin=nada, stdout=nada, stderr=nada, close_fds=True,
-                             creationflags=0x00000008 | 0x00000200 | 0x08000000)  # suelto, sin ventana
-        else:
-            subprocess.Popen(args, stdin=nada, stdout=nada, stderr=nada, close_fds=True, start_new_session=True)
+    vivo = tablero_vivo(puerto)
+    if vivo and vivo != version():  # quedó abierta una versión anterior: se cierra y se abre la nueva
+        try:
+            urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:%d/api/salir" % puerto, data=b"{}", method="POST"), timeout=2).read()
+        except Exception:  # noqa: BLE001
+            pass
+        for _ in range(30):
+            if not tablero_vivo(puerto):
+                break
+            time.sleep(0.1)
+        vivo = tablero_vivo(puerto)
+    if not vivo:
+        suelto([python_skill(), str(Path(__file__).with_name("tablero.py")), "--servir", str(puerto)])
         for _ in range(40):
             if tablero_vivo(puerto):
                 break
             time.sleep(0.15)
-    return "http://localhost:%d/?t=%s" % (puerto, clave(carpeta))
+    return "http://localhost:%d/?t=%s" % (int(config()["puerto"]), clave(carpeta))

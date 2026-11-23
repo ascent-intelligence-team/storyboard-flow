@@ -117,6 +117,10 @@ def main():
     n = novedades(v0)
     if n:
         print(n)
+    try:  # la previsualización abierta pasa a la versión nueva (con el código recién bajado)
+        subprocess.run([sys.executable, str(H / "tablero.py"), "--reiniciar"], timeout=25)
+    except Exception:  # noqa: BLE001
+        pass
     print("\nAntes de seguir, volver a leer SKILL.md y REGLAS.md (cambiaron).")
     return pin()
 

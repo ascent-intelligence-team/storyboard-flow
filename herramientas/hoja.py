@@ -12,13 +12,19 @@ import comun  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 
 
-def fuente(t):
-    for n in ("arialbd.ttf", "Arial Bold.ttf", "DejaVuSans-Bold.ttf", "arial.ttf"):
+def fuente(t, negrita=True):
+    """Una letra legible en Windows y en Mac; si no hay ninguna, la que trae Pillow al tamaño pedido."""
+    nombres = (("arialbd.ttf", "Arial Bold.ttf", "/System/Library/Fonts/Supplemental/Arial Bold.ttf", "DejaVuSans-Bold.ttf") if negrita else ()) + (
+        "arial.ttf", "Arial.ttf", "/System/Library/Fonts/Supplemental/Arial.ttf", "/System/Library/Fonts/Helvetica.ttc", "DejaVuSans.ttf")
+    for n in nombres:
         try:
             return ImageFont.truetype(n, t)
         except OSError:
             continue
-    return ImageFont.load_default()
+    try:
+        return ImageFont.load_default(t)
+    except TypeError:
+        return ImageFont.load_default()
 
 
 def hoja(archivos, salida, cols=0):

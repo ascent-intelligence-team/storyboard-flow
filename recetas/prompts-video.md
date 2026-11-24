@@ -30,7 +30,7 @@ Lo que hace Claude es dejarle **los prompts listos para copiar**, uno por clip, 
 - **Grupos** con nombre claro (Hooks, Cuerpo, Producto y b-roll, Cierre): la persona los abre y cierra.
 - Cada prompt: `id` corto, `titulo` que se entienda de un vistazo, `imagen` (ruta dentro del trabajo), `modelo` y `duracion` sugeridos, y el `json` (o `text`).
 - El botón Copiar copia el JSON en una línea, tal cual hay que pegarlo.
-- Si un prompt cambia, se corrige en `prompts.json` con el mismo `id`: la pestaña se actualiza sola.
+- Los `id` no se repiten. Al sumar el trabajo (ver «Entregar») la herramienta avisa si hay un id repetido, un prompt sin título o una imagen que no existe: se arregla antes de pasar el link.
 
 ## Cómo se escribe cada prompt
 
@@ -70,7 +70,7 @@ Lo que hace Claude es dejarle **los prompts listos para copiar**, uno por clip, 
 ## Entregar
 
 ```bash
-"$PY" "$H/tablero.py" "<trabajo>"     # imprime la dirección del trabajo
+"$PY" "$H/tablero.py" "<trabajo>"     # imprime la dirección del trabajo y la de sus prompts; si dice ARREGLAR, arreglar y repetir
 ```
 
 Pasarle el link con nombre, directo a la pestaña: `[Abrir los prompts para copiar](http://localhost:8794/?t=<clave>&vista=prompts)`
@@ -78,7 +78,23 @@ y explicarle en tres líneas:
 
 - «**Copiar imagen**» y pegala (o subila) como primer cuadro donde generás.
 - «**Copiar prompt**» y pegalo. Arriba de cada uno dice el modelo y los segundos.
-- Cuando ese clip ya salió bien, «**Marcar hecho**». Si uno sale mal, contame qué pasó y te corrijo ese prompt.
+- Cuando ese clip ya salió bien, «**Marcar hecho**». Si uno sale mal o lo querés distinto, decime cuál y qué cambiar, y te lo corrijo ahí mismo.
+
+## Si un clip sale mal o lo quiere distinto
+
+La persona lo dice en el chat con el código del prompt: «el H2 salió mal, se ríe todo el tiempo», «el P1 lo quiero más de cerca».
+
+1. Si no dijo **qué** salió mal, preguntárselo en una línea (o pedirle una captura del clip). No adivinar.
+2. Si el clip falló en algo que el prompt **ya pedía bien** (una mano rara, la cara se deformó): decirle que lo genere una vez más con el mismo prompt, porque Flow varía de una toma a otra. Recién si repite el error, se cambia el prompt.
+3. Corregir **solo ese prompt** en `prompts.json`, con el **mismo `id`**. Los demás no se tocan, y el bloque `voz` queda idéntico.
+4. Poner en su `nota` qué cambió, en pocas palabras: `"nota": "Ahora: seria, sin sonreír"`.
+5. Avisarle en una línea: «Listo, el H2 ya está corregido en la pestaña: copialo de nuevo.»
+
+La pestaña se actualiza sola, sin recargar: el prompt aparece marcado **«Corregido · copialo de nuevo»** y, si estaba
+como hecho, vuelve a quedar pendiente. Cuando la persona lo copia otra vez, copia la versión nueva.
+
+Si el mismo error aparece en varios prompts (todas sonríen de más, en todas se ve el celular), se corrigen todos los
+que lo tengan y se anota la regla en `local/REGLAS.md` para no repetirlo en el próximo trabajo.
 
 ## Revisar antes de entregar
 

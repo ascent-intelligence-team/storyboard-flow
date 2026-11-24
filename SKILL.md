@@ -126,6 +126,8 @@ Por cada cambio de `repetir.json`: corregir ese prompt en la tanda según la not
 pestaña: los prompts agrupados, cada uno con su imagen, el botón **Copiar prompt**, **Copiar imagen** y **Marcar hecho**.
 Es la forma de pasarle prompts a la persona para que genere a mano (los de video, o cualquier otro): **nunca se pegan
 veinte prompts en el chat**. El link directo es el del trabajo con `&vista=prompts` al final.
+Si un clip sale mal o la persona lo quiere distinto, lo dice en el chat («el H2, más seria»): se corrige **solo ese
+prompt** en `prompts.json` con el mismo `id` y la pestaña lo marca sola como «Corregido · copialo de nuevo».
 Para sumar a la previsualización una carpeta que no pasó por el pegador (o si no abre): `"$PY" "$H/tablero.py" "<carpeta>"`.
 
 ## 6 · Para que sea rápido

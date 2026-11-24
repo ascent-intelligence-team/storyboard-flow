@@ -21,8 +21,22 @@ Lo que la persona tiene que tener (preguntar todo junto, una vez):
 git clone https://github.com/intelligenceascent/storyboard-flow.git "$HOME/.claude/skills/storyboard-flow"
 ```
 
-- Si se abre el navegador pidiendo entrar a GitHub, la persona entra con **su** usuario.
+- Si se abre una ventana pidiendo entrar a GitHub (lo normal en Windows), la persona entra con **su** usuario.
 - **Mac:** si aparece un cartel para instalar las «herramientas de línea de comandos» (Command Line Tools), que lo acepte, espere a que termine (unos minutos) y se repite el comando.
+
+**Git no deja entrar y no abre ninguna ventana** (dice `could not read Username`, `terminal prompts disabled` o
+`Authentication failed`; es lo normal en Mac): se entra con GitHub CLI, que usa el navegador.
+
+1. Ver si está: `gh --version`. Si falta:
+   - Windows: `winget install --id GitHub.cli -e` y abrir una consola nueva.
+   - Mac con Homebrew: `brew install gh`.
+   - Mac sin Homebrew: bajar el `.zip` de macOS (arm64 en las Mac con chip Apple, amd64 en las Intel) de la última versión en github.com/cli/cli/releases, descomprimirlo en `~/.local/gh` y usar el `bin/gh` que trae.
+2. Lanzarlo **en segundo plano** (se queda esperando a la persona): `gh auth login --hostname github.com --git-protocol https --web`
+3. Leer lo que imprime: un código de ocho caracteres (también lo deja copiado en el portapapeles) y la dirección `https://github.com/login/device`. Decirle a la persona, tal cual: «Abrí github.com/login/device, entrá con tu usuario de GitHub, pegá este código: XXXX-XXXX y tocá Authorize».
+4. Cuando el comando termina solo: `gh auth setup-git` (para que las actualizaciones también pasen) y repetir el `git clone`.
+
+Nunca pedirle a la persona una clave ni un token por el chat.
+Si más adelante el arranque dice «no pude buscar versión nueva (sin acceso a GitHub)», es esto mismo: repetir los pasos 2 a 4.
 
 **No tengo acceso** (dice `repository not found` o pide permiso): el repositorio es privado. La persona:
 
@@ -89,6 +103,9 @@ Genera dos imágenes y las deja en la previsualización. Pasarle a la persona el
 - «Las imágenes aparecen solas en la previsualización. Con E elegís, con X descartás, con T pedís otra toma igual.»
 - «Si querés un cambio, apretás R y escribís qué cambiar. Cuando terminás me decís "listo" y lo hago.»
 - «Con "Guardar elegidas" te quedan en la carpeta "aprobadas".»
+
+Si en esta misma sesión la skill todavía no figura entre las disponibles, no hace falta reiniciar nada: se trabaja
+leyendo `SKILL.md` de la carpeta. En las sesiones siguientes se carga sola.
 
 ## Opcional · Un perfil de repuesto
 

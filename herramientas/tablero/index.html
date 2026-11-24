@@ -186,6 +186,10 @@ main{padding:26px 22px 140px;max-width:1900px;margin:0 auto}
 .pr .chips2 span{padding:4px 8px;border-radius:99px;border:1px solid var(--line);font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
 .pr .chips2 .ya{border-color:rgba(157,184,255,.4);color:var(--info)}
 .pr .chips2 .ok{border-color:rgba(95,211,154,.4);color:var(--ok)}
+.pr .chips2 .nuevo{border-color:rgba(238,201,126,.55);color:var(--warn)}
+.pr[data-corregido]{box-shadow:inset 3px 0 0 var(--warn)}
+.pcab .tx .ayuda{display:block;margin-top:5px;color:var(--mute);font-size:12.5px}
+.grupo>summary .corr{color:var(--warn);font-weight:inherit}
 .pr pre{margin:0;padding:10px 12px;background:var(--bg2);border-radius:10px;font:12px/1.5 var(--mono);color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:66px;overflow:hidden;cursor:pointer;position:relative}
 .pr pre.todo{max-height:none}
 .pr pre:not(.todo)::after{content:"ver todo";position:absolute;right:8px;bottom:6px;font:600 9.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);background:var(--panel2);padding:4px 6px;border-radius:5px}
@@ -561,7 +565,7 @@ const planoDe = it => it.plano ?? (/^P(\d+)/.exec(it.id || '') || [])[1];
 
 /* ---------- prompts para copiar (los videos se generan a mano: acá se copia cada prompt con un clic) */
 async function cargarPrompts() {
-  const firma = S.d.copiar ? S.d.copiar.m + ':' + S.d.copiar.hechos : '';
+  const firma = S.d.copiar ? S.d.copiar.m + ':' + S.d.copiar.hechos + ':' + (S.d.copiar.corregidos || 0) : '';
   if (S.pc && S.pcFirma === firma) return;
   S.pc = await api('/api/prompts?t=' + S.t); S.pcFirma = firma;
   if (S.vista === 'prompts') pintarPrompts();
@@ -571,17 +575,19 @@ function pintarPrompts() {
   if (!pc) { v.innerHTML = '<div class="nada"><p>Cargando los prompts…</p></div>'; return; }
   const abiertos = new Set([...v.querySelectorAll('.grupo')].filter(g => !g.open).map(g => g.dataset.g));
   const enteros = new Set([...v.querySelectorAll('.pr pre.todo')].map(x => x.closest('.pr').dataset.id));
-  const fila = p => `<article class="pr" data-id="${esc(p.id)}"${p.hecho ? ' data-hecho="1"' : ''}>
+  const fila = p => `<article class="pr" data-id="${esc(p.id)}"${p.hecho ? ' data-hecho="1"' : ''}${p.corregido ? ' data-corregido="1"' : ''}>
       ${p.imagen ? `<button class="pimg" data-img="${esc(p.imagen)}" title="Ver la imagen en grande"><img loading="lazy" alt="" src="/m/${S.t}/${ruta(p.imagen)}?w=240&m=${p.im}"></button>` : '<div class="pimg sin">sin imagen</div>'}
       <div><h3><code>${esc(p.id)}</code><span>${esc(p.titulo)}</span></h3>
         ${p.dialogo ? `<p class="dial">«${esc(p.dialogo)}»</p>` : ''}
-        <div class="chips2">${p.modelo ? `<span>${esc(p.modelo)}</span>` : ''}${p.duracion ? `<span>${esc(p.duracion)} s</span>` : ''}${p.nota ? `<span>${esc(p.nota)}</span>` : ''}${p.hecho ? '<span class="ok">Hecho</span>' : p.copiado ? '<span class="ya">Ya copiado</span>' : ''}</div>
+        <div class="chips2">${p.modelo ? `<span>${esc(p.modelo)}</span>` : ''}${p.duracion ? `<span>${esc(p.duracion)} s</span>` : ''}${p.nota ? `<span>${esc(p.nota)}</span>` : ''}${p.hecho ? '<span class="ok">Hecho</span>' : p.corregido ? '<span class="nuevo">Corregido · copialo de nuevo</span>' : p.copiado ? '<span class="ya">Ya copiado</span>' : ''}</div>
         <pre class="${enteros.has(p.id) ? 'todo' : ''}" title="Clic para ver el prompt entero">${esc(p.bonito)}</pre></div>
       <div class="pa"><button class="btn" data-p="copiar">Copiar prompt</button>
         ${p.imagen ? '<button class="btn sec2" data-p="imagen">Copiar imagen</button>' : ''}
         <button class="btn2" data-p="hecho">${p.hecho ? 'Hecho ✓' : 'Marcar hecho'}</button></div></article>`;
-  v.innerHTML = `<div class="pcab"><b>${pc.hechos}/${pc.total}</b><div class="tx"><strong>${esc(pc.titulo || 'Prompts para copiar')}</strong>${esc(pc.nota || 'Copiá cada prompt y pegalo donde generás. Marcá «hecho» cuando ya lo tengas.')}</div><div class="barra"><i style="width:${pc.total ? 100 * pc.hechos / pc.total : 0}%"></i></div></div>` +
-    pc.grupos.map((g, i) => `<details class="grupo" data-g="${i}"${abiertos.has(String(i)) ? '' : ' open'}><summary><svg class="fl" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><strong>${esc(g.nombre || 'Prompts')}</strong><em>${esc(g.nota || '')}</em><span class="mono">${g.prompts.filter(p => p.hecho).length} de ${g.prompts.length} hechos</span></summary>${g.prompts.map(fila).join('')}</details>`).join('');
+  const primero = (pc.grupos.flatMap(g => g.prompts)[0] || {}).id || 'H1';
+  const corr = g => { const n = g.prompts.filter(p => p.corregido).length; return n ? ` · <b class="corr">${n} corregido${n > 1 ? 's' : ''}</b>` : ''; };
+  v.innerHTML = `<div class="pcab"><b>${pc.hechos}/${pc.total}</b><div class="tx"><strong>${esc(pc.titulo || 'Prompts para copiar')}</strong>${esc(pc.nota || 'Copiá cada prompt y pegalo donde generás. Marcá «hecho» cuando ya lo tengas.')}<span class="ayuda">¿Uno salió mal o lo querés distinto? Decile a Claude cuál y qué cambiar (por ejemplo: «el ${esc(primero)}, que no sonría tanto»): te lo corrige acá mismo.</span></div><div class="barra"><i style="width:${pc.total ? 100 * pc.hechos / pc.total : 0}%"></i></div></div>` +
+    pc.grupos.map((g, i) => `<details class="grupo" data-g="${i}"${abiertos.has(String(i)) ? '' : ' open'}><summary><svg class="fl" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><strong>${esc(g.nombre || 'Prompts')}</strong><em>${esc(g.nota || '')}</em><span class="mono">${g.prompts.filter(p => p.hecho).length} de ${g.prompts.length} hechos${corr(g)}</span></summary>${g.prompts.map(fila).join('')}</details>`).join('');
   S.lista = [];
 }
 const promptDe = id => S.pc.grupos.flatMap(g => g.prompts).find(p => p.id === id);
@@ -608,7 +614,11 @@ async function accionPrompt(id, cual, boton) {
     if (!await copiarTexto(p.texto)) return aviso('No se pudo copiar: seleccioná el texto y copialo a mano.');
     boton.textContent = 'Copiado ✓'; setTimeout(() => { boton.textContent = 'Copiar prompt'; }, 1800);
     aviso('Prompt ' + id + ' copiado. Pegalo donde generás.');
-    if (!p.copiado) { p.copiado = true; api('/api/prompt_marca?t=' + S.t, {id, copiado: true}); const ch = boton.closest('.pr').querySelector('.chips2'); if (!p.hecho && !ch.querySelector('.ya')) ch.insertAdjacentHTML('beforeend', '<span class="ya">Ya copiado</span>'); }
+    // Se anota siempre: guarda qué versión del prompt se copió, para avisar si después Claude lo corrige.
+    p.copiado = true; p.corregido = false; api('/api/prompt_marca?t=' + S.t, {id, copiado: true});
+    const art = boton.closest('.pr'), ch = art.querySelector('.chips2'), nuevo = ch.querySelector('.nuevo');
+    art.removeAttribute('data-corregido'); if (nuevo) nuevo.remove();
+    if (!p.hecho && !ch.querySelector('.ya')) ch.insertAdjacentHTML('beforeend', '<span class="ya">Ya copiado</span>');
   } else if (cual === 'imagen') {
     try { await copiarImagen(p.imagen); aviso('Imagen de ' + id + ' copiada: pegala con Ctrl+V donde generás.'); }
     catch (e) { await api('/api/mostrar?t=' + S.t, {archivo: p.imagen}); aviso('No se pudo copiar la imagen: te la abrí en la carpeta para arrastrarla.'); }

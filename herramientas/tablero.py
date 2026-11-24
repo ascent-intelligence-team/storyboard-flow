@@ -164,22 +164,28 @@ def prompts_copiar(base, resumen=False):
     if not isinstance(d, dict):
         return None
     est = comun.leer_json(base / "prompts_estado.json")
-    grupos = d.get("grupos") or [{"nombre": "", "prompts": d.get("prompts", [])}]
+    if not isinstance(est, dict):
+        est = {}
     out = {"titulo": d.get("titulo", ""), "nota": d.get("nota", ""), "grupos": [], "total": 0, "hechos": 0,
-           "m": int(ruta.stat().st_mtime)}
-    for g in grupos:
+           "corregidos": 0, "m": ruta.stat().st_mtime_ns // 1000000}
+    for g, prompts in _grupos_copiar(d):
         lista = []
-        for p in g.get("prompts", []) if isinstance(g, dict) else []:
-            i = str(p.get("id") or out["total"] + 1)
-            e = est.get(i, {})
+        for i, p in prompts:
+            e = est.get(i) if isinstance(est.get(i), dict) else {}
+            texto = _texto_prompt(p)
+            # Si el prompt cambió después de copiarlo o de marcarlo hecho, lo anotado era de la versión anterior:
+            # vuelve a quedar pendiente y se muestra como «Corregido».
+            corregido = bool(e.get("huella")) and e["huella"] != _huella(texto)
+            hecho = bool(e.get("hecho")) and not corregido
             out["total"] += 1
-            out["hechos"] += 1 if e.get("hecho") else 0
+            out["hechos"] += 1 if hecho else 0
+            out["corregidos"] += 1 if corregido else 0
             if resumen:
                 continue
             cuerpo = p.get("json", {})
             item = {"id": i, "titulo": p.get("titulo", ""), "nota": p.get("nota", ""), "modelo": p.get("modelo", ""),
-                    "duracion": p.get("duracion"), "copiado": bool(e.get("copiado")), "hecho": bool(e.get("hecho")),
-                    "texto": p["text"] if "text" in p else json.dumps(cuerpo, ensure_ascii=False),
+                    "duracion": p.get("duracion"), "copiado": bool(e.get("copiado")) and not corregido, "hecho": hecho,
+                    "corregido": corregido, "texto": texto,
                     "bonito": p["text"] if "text" in p else json.dumps(cuerpo, ensure_ascii=False, indent=2),
                     "dialogo": cuerpo.get("dialogo", "") if isinstance(cuerpo, dict) else ""}
             img = p.get("imagen")
@@ -191,15 +197,81 @@ def prompts_copiar(base, resumen=False):
     return out
 
 
+def _grupos_copiar(d):
+    """Los grupos de un prompts.json con cada prompt ya identificado: [(grupo, [(id, prompt), …]), …].
+    El id es el que escribió Claude o, si falta, el número de orden."""
+    grupos = d.get("grupos") or [{"nombre": "", "prompts": d.get("prompts", [])}]
+    out, n = [], 0
+    for g in grupos if isinstance(grupos, list) else []:
+        if not isinstance(g, dict):
+            continue
+        lista = []
+        for p in g.get("prompts") or []:
+            if isinstance(p, dict):
+                n += 1
+                lista.append((str(p.get("id") or n), p))
+        out.append((g, lista))
+    return out
+
+
+def _texto_prompt(p):
+    """Lo que copia el botón: el `text` tal cual, o el `json` en una sola línea."""
+    return str(p["text"]) if "text" in p else json.dumps(p.get("json", {}), ensure_ascii=False)
+
+
+def _huella(texto):
+    return hashlib.sha1(texto.encode("utf-8")).hexdigest()[:10]
+
+
+def revisar_prompts(base):
+    """(cuántos prompts, problemas) de un prompts.json; (None, []) si el trabajo no tiene.
+    Son los problemas que la página no puede arreglar sola: se le avisan a Claude cuando suma el trabajo."""
+    ruta = Path(base) / "prompts.json"
+    if not ruta.is_file():
+        return None, []
+    d = comun.leer_json(ruta, "ilegible")
+    if not isinstance(d, dict):
+        return 0, ["prompts.json no se puede leer: no es un JSON válido (revisar comas y comillas)"]
+    vistos, avisos, total = set(), [], 0
+    for _, prompts in _grupos_copiar(d):
+        for i, p in prompts:
+            total += 1
+            if i in vistos:
+                avisos.append("el id «%s» está repetido: cada prompt necesita un id distinto" % i)
+            vistos.add(i)
+            if "text" not in p and not p.get("json"):
+                avisos.append("«%s» no tiene prompt (falta `json` o `text`)" % i)
+            if not p.get("titulo"):
+                avisos.append("«%s» no tiene `titulo`" % i)
+            img = p.get("imagen")
+            if img and not (Path(base) / img).is_file():
+                avisos.append("«%s»: la imagen %s no existe en el trabajo" % (i, img))
+    if not total:
+        avisos.append("prompts.json no tiene ningún prompt")
+    return total, avisos
+
+
 def marcar_prompt(base, i, copiado=None, hecho=None):
-    ruta = base / "prompts_estado.json"
+    """Anota que un prompt se copió o que su clip ya está hecho, con la huella del texto en ese momento: si después
+    Claude lo corrige, la huella deja de coincidir y el prompt vuelve a quedar pendiente (ver prompts_copiar)."""
+    ruta, i = base / "prompts_estado.json", str(i)
+    d = comun.leer_json(base / "prompts.json")
+    textos = {k: _texto_prompt(p) for _, ps in _grupos_copiar(d) for k, p in ps} if isinstance(d, dict) else {}
+    huella = _huella(textos[i]) if i in textos else None
     with _marcas:
         est = comun.leer_json(ruta)
-        e = est.setdefault(str(i), {})
+        if not isinstance(est, dict):
+            est = {}
+        e = est[i] if isinstance(est.get(i), dict) else {}
+        est[i] = e
+        if huella and e.get("huella") and e["huella"] != huella:
+            e.pop("hecho", None)        # lo marcado era de la versión anterior del prompt
         if copiado:
             e["copiado"] = time.strftime("%Y-%m-%d %H:%M")
         if hecho is not None:
             e["hecho"] = bool(hecho)
+        if huella and (copiado or hecho):
+            e["huella"] = huella
         comun.guardar_json(ruta, est)
     return e
 
@@ -634,6 +706,12 @@ if __name__ == "__main__":
             print(__doc__)
             sys.exit(1)
         puerto = int(args[1]) if len(args) > 1 else puerto
-        print("trabajo: %s" % comun.asegurar_tablero(args[0]), flush=True)
-        sys.exit(0)
+        direccion = comun.asegurar_tablero(args[0])
+        print("trabajo: %s" % direccion, flush=True)
+        cuantos, avisos = revisar_prompts(Path(args[0]))
+        if cuantos is not None:
+            print("prompts para copiar: %d · %s&vista=prompts" % (cuantos, direccion), flush=True)
+            for a in avisos:
+                print("  ARREGLAR en prompts.json: %s" % a, flush=True)
+        sys.exit(2 if avisos else 0)
     sys.exit(servir(puerto))

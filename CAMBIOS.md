@@ -2,6 +2,13 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 2.2.1 · 24-11-2026
+
+- **Si un clip sale mal o lo querés distinto**, decile a Claude cuál y qué cambiar («el H2, más seria»): corrige solo ese prompt y en «Prompts para copiar» aparece marcado **«Corregido · copialo de nuevo»**, sin recargar la página. Si lo tenías como hecho, vuelve a quedar pendiente.
+- La pestaña lo explica arriba, y cada grupo avisa cuántos prompts corregidos tiene.
+- Al armar los prompts, Claude ahora revisa solo que no haya códigos repetidos ni imágenes que falten.
+- Instalación: si GitHub no abre la ventana para entrar (pasa en Mac), se entra por el navegador con un código.
+
 ## 2.2.0 · 23-11-2026
 
 - **La skill queda solo de imágenes.** Los videos se siguen generando a mano: la generación automática de video ya no viene en la skill.

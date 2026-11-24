@@ -5,7 +5,7 @@ antes y después) y te llegan en minutos, sin hacerlas a mano en Flow. Funciona 
 
 ## Antes de instalar (una sola vez)
 
-1. **Claude Code** instalado y con tu sesión iniciada (la app de escritorio de Claude, pestaña «Code»).
+1. **Claude Code** instalado y con tu sesión iniciada: es la app de escritorio de Claude (claude.ai/download), pestaña «Code». Necesita un plan pago de Claude.
 2. **Google Chrome** (en Mac, en la carpeta Aplicaciones).
 3. **Tu acceso a la skill:**
    - Creá una cuenta en github.com con tu correo (es gratis).
@@ -15,14 +15,15 @@ antes y después) y te llegan en minutos, sin hacerlas a mano en Flow. Funciona 
 
 ## Instalar (5 minutos)
 
-Abrí Claude Code y pegale este mensaje tal cual:
+Abrí la app de Claude, entrá a la pestaña «Code», elegí cualquier carpeta (por ejemplo, la de tus videos) y pegale
+este mensaje tal cual:
 
-> Instalá la skill de imágenes de Ascent. Cloná https://github.com/intelligenceascent/storyboard-flow en la carpeta de skills de Claude (~/.claude/skills/storyboard-flow) y seguí su archivo INSTALAR.md paso a paso. Avisame cuando tenga que hacer algo yo.
+> Instalá la skill de imágenes de Ascent. Cloná https://github.com/intelligenceascent/storyboard-flow en la carpeta de skills de Claude (~/.claude/skills/storyboard-flow) y seguí su archivo INSTALAR.md paso a paso. Es un repositorio privado y mi usuario de GitHub ya está invitado: si git no abre una ventana para entrar, usá GitHub CLI (instalalo si falta) con `gh auth login --web` en segundo plano y pasame el código que muestra. No me pidas claves ni tokens por el chat. Avisame cuando tenga que hacer algo yo.
 
-Claude se da cuenta solo de si tu computadora es Windows o Mac e instala lo que corresponde. A vos te va a pedir dos
-cosas: entrar a GitHub con tu usuario y entrar a Flow con la cuenta de Google (se abre una ventana de Chrome; cuando
-veas tus proyectos de Flow, la cerrás). **Las claves las escribís siempre vos, nunca Claude.** Al final te muestra
-dos imágenes de prueba.
+Claude se da cuenta solo de si tu computadora es Windows o Mac e instala lo que corresponde. Mientras instala te va
+a pedir permiso para ejecutar cosas: **aceptá**. A vos te tocan dos cosas: entrar a GitHub con tu usuario y entrar a
+Flow con la cuenta de Google (se abre una ventana de Chrome; cuando veas tus proyectos de Flow, la cerrás).
+**Las claves las escribís siempre vos, nunca Claude.** Al final te muestra dos imágenes de prueba.
 
 ## Usar
 
@@ -61,6 +62,7 @@ pestaña **«Prompts para copiar»** de la Previsualización, agrupados (hooks, 
 - **Copiar imagen** y pegala (o subila) como primer cuadro donde generás.
 - **Copiar prompt** y pegalo. Arriba de cada uno dice el modelo y los segundos.
 - Cuando el clip ya salió bien, **Marcar hecho**: así ves cuáles te faltan.
+- **Si un clip sale mal o lo querés distinto**, decile a Claude cuál y qué cambiar («el H2, más seria»): te corrige ese prompt y aparece marcado «Corregido · copialo de nuevo».
 
 ## Bueno saber
 

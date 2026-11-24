@@ -27,6 +27,7 @@ Cada editor recibe la versión sola al arrancar su próxima sesión (como mucho 
      Para sacar a alguien: `gh api -X DELETE repos/intelligenceascent/storyboard-flow/collaborators/<usuario>`.
 3. El editor acepta la invitación (le llega por mail; también en github.com/notifications).
 4. El editor instala Claude Code y le pega el mensaje de `PARA-EL-EQUIPO.md` (la guía en PDF es la misma).
+   El PDF se rearma en esta máquina: `"$PY" "$SF/local/guia/guia_pdf.py" "<salida.pdf>"` (su fuente es `local/guia/guia-equipo.html`; si cambia `PARA-EL-EQUIPO.md`, se cambia igual ahí).
 5. Jeis le dice con qué cuenta de Google entra a Flow.
 
 Ojo: en un repositorio personal, un colaborador invitado puede escribir. Por eso el doctor le cambia la dirección de

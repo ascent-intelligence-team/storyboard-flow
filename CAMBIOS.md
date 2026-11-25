@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 2.4.1 · 25-11-2026
+
+- La skill se mudó a la organización de Ascent en GitHub (`ascent-intelligence-team`). No hay que hacer nada: la dirección vieja sigue andando y la actualización cambia sola a la nueva.
+
 ## 2.4.0 · 25-11-2026
 
 - **Flow ya no marca la cuenta tan fácil:** el pegador deja una pausa corta al azar entre un prompt y otro, como una persona. La tanda tarda casi lo mismo porque las imágenes van llegando mientras pega. La Previsualización dice «con ritmo de persona».

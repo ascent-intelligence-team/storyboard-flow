@@ -68,6 +68,10 @@ def main():
     if not (SKILL / ".git").exists() or not shutil.which("git"):
         print("storyboard-flow %s: la skill no vino de GitHub, no se actualiza sola." % v0)
         return pin()
+    # 25-11: la skill se mudó a la organización. GitHub redirige la dirección vieja, pero se deja apuntando a la nueva.
+    url = git("remote", "get-url", "origin").stdout.strip()
+    if "intelligenceascent/storyboard-flow" in url:
+        git("remote", "set-url", "origin", url.replace("intelligenceascent/storyboard-flow", "ascent-intelligence-team/storyboard-flow"))
     if git("fetch", "-q", "origin", t=30).returncode != 0:
         print("storyboard-flow %s: no pude buscar versión nueva (sin conexión o sin acceso a GitHub). Sigo con esta." % v0)
         return pin()

@@ -21,7 +21,7 @@ Lo que la persona tiene que tener (preguntar todo junto, una vez):
 ## 1 · Bajar la skill (si la carpeta todavía no existe)
 
 ```bash
-git clone https://github.com/intelligenceascent/storyboard-flow.git "$HOME/.claude/skills/storyboard-flow"
+git clone https://github.com/ascent-intelligence-team/storyboard-flow.git "$HOME/.claude/skills/storyboard-flow"
 ```
 
 - Si se abre una ventana pidiendo entrar a GitHub (lo normal en Windows), la persona entra con **su** usuario.
@@ -45,7 +45,7 @@ Si más adelante el arranque dice «no pude buscar versión nueva (sin acceso a 
 
 1. Crea su cuenta en github.com con su correo (gratis), si no tiene.
 2. Le manda a Jeis su **nombre de usuario de GitHub** (o el correo con el que se registró).
-3. Cuando Jeis la invita, le llega un mail de GitHub («invited you to collaborate»). Lo acepta ahí o en github.com/notifications.
+3. Cuando Jeis la invita, le llega un mail de GitHub («invited you to join the ascent-intelligence-team organization»). Lo acepta ahí o en github.com/notifications.
 4. Se repite el comando de arriba.
 
 ## 2 · Instalar (2 a 5 minutos la primera vez; correrlo en segundo plano y avisar)

@@ -1,6 +1,6 @@
 # MANTENER · solo para la máquina de Jeis (la que publica)
 
-La skill vive en el repositorio privado `github.com/intelligenceascent/storyboard-flow`. Las máquinas del equipo
+La skill vive en el repositorio privado `github.com/ascent-intelligence-team/storyboard-flow`. Las máquinas del equipo
 solo **bajan** versiones (el doctor les traba el envío). Esta máquina tiene `"mantenedor": true` en
 `local/config.json` y es la única que publica.
 
@@ -18,14 +18,15 @@ Cada editor recibe la versión sola al arrancar su próxima sesión (como mucho 
 ## Sumar un editor
 
 1. El editor crea su cuenta en github.com con su correo y le pasa a Jeis su **nombre de usuario** (o el correo).
-2. Jeis lo invita. Dos formas:
-   - A mano: github.com/intelligenceascent/storyboard-flow → Settings → Collaborators → Add people (acepta usuario o correo).
-   - Pedírselo a Claude en esta máquina: «invitá a <usuario> a la skill» →
-     `gh api -X PUT repos/intelligenceascent/storyboard-flow/collaborators/<usuario> -f permission=pull` (necesita el usuario,
-     no el correo). **Siempre `permission=pull`** (solo bajar): sin eso GitHub le da permiso de escritura y podría subir cambios.
-     Para ver quién tiene acceso: `gh api repos/intelligenceascent/storyboard-flow/collaborators --jq '.[].login'`;
-     invitaciones sin aceptar: `gh api repos/intelligenceascent/storyboard-flow/invitations --jq '.[].invitee.login'`.
-     Para sacar a alguien: `gh api -X DELETE repos/intelligenceascent/storyboard-flow/collaborators/<usuario>`.
+2. Jeis lo invita a la **organización** `ascent-intelligence-team` (desde el 25-11 la skill vive ahí; GitHub redirige la
+   dirección vieja). Los miembros tienen permiso base de **solo lectura** y no pueden crear repos: bajan la skill y reciben
+   las actualizaciones, pero no pueden subir cambios.
+   - A mano: github.com/orgs/ascent-intelligence-team/people → Invite member → usuario o correo → rol **Member** (nunca Owner).
+   - Por API hace falta el permiso `admin:org` en gh (`gh auth refresh -h github.com -s admin:org`, lo confirma Jeis):
+     `gh api -X POST orgs/ascent-intelligence-team/invitations -f email=<correo> -f role=direct_member`.
+     Invitaciones pendientes: `gh api orgs/ascent-intelligence-team/invitations --jq '.[].email'`;
+     miembros: `gh api orgs/ascent-intelligence-team/members --jq '.[].login'`;
+     sacar a alguien: `gh api -X DELETE orgs/ascent-intelligence-team/memberships/<usuario>`.
 3. El editor acepta la invitación (le llega por mail; también en github.com/notifications).
 4. El editor instala Claude Code y le pega el mensaje de `PARA-EL-EQUIPO.md` (la guía en PDF es la misma).
    El PDF se rearma en esta máquina: `"$PY" "$SF/local/guia/guia_pdf.py" "<salida.pdf>"` (su fuente es `local/guia/guia-equipo.html`; si cambia `PARA-EL-EQUIPO.md`, se cambia igual ahí).

@@ -10,7 +10,7 @@ antes y después) y te llegan en minutos, sin hacerlas a mano en Flow. Funciona 
 3. **Tu acceso a la skill:**
    - Creá una cuenta en github.com con tu correo (es gratis).
    - Mandale a Jeis tu **nombre de usuario de GitHub** (o ese correo).
-   - Jeis te invita y te llega un mail de GitHub («invited you to collaborate»): **aceptalo**.
+   - Jeis te invita y te llega un mail de GitHub («invited you to join the ascent-intelligence-team organization»): **aceptalo**.
 4. **La cuenta de Google para Flow** que te indique Jeis.
 
 ## Instalar (5 minutos)
@@ -18,7 +18,7 @@ antes y después) y te llegan en minutos, sin hacerlas a mano en Flow. Funciona 
 Abrí la app de Claude, entrá a la pestaña «Code», elegí cualquier carpeta (por ejemplo, la de tus videos) y pegale
 este mensaje tal cual:
 
-> Instalá la skill de imágenes de Ascent. Cloná https://github.com/intelligenceascent/storyboard-flow en la carpeta de skills de Claude (~/.claude/skills/storyboard-flow) y seguí su archivo INSTALAR.md paso a paso. Es un repositorio privado y mi usuario de GitHub ya está invitado: si git no abre una ventana para entrar, usá GitHub CLI (instalalo si falta) con `gh auth login --web` en segundo plano y pasame el código que muestra. No me pidas claves ni tokens por el chat. Avisame cuando tenga que hacer algo yo.
+> Instalá la skill de imágenes de Ascent. Cloná https://github.com/ascent-intelligence-team/storyboard-flow en la carpeta de skills de Claude (~/.claude/skills/storyboard-flow) y seguí su archivo INSTALAR.md paso a paso. Es un repositorio privado y mi usuario de GitHub ya está invitado: si git no abre una ventana para entrar, usá GitHub CLI (instalalo si falta) con `gh auth login --web` en segundo plano y pasame el código que muestra. No me pidas claves ni tokens por el chat. Avisame cuando tenga que hacer algo yo.
 
 Claude se da cuenta solo de si tu computadora es Windows o Mac e instala lo que corresponde. Mientras instala te va
 a pedir permiso para ejecutar cosas: **aceptá**. A vos te tocan dos cosas: entrar a GitHub con tu usuario y entrar a

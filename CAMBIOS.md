@@ -2,11 +2,15 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
-## 2.3.1 · 25-11-2026
+## 2.3.2 · 24-11-2026
+
+- Textos: la vista que compara cada imagen con su plano de la referencia se llama «Plano por plano» en todos lados, igual que el botón de la Previsualización.
+
+## 2.3.1 · 24-11-2026
 
 - Al analizar una referencia, ahora reconoce sola el idioma del video. Antes daba por hecho que era en español y, con referencias en inglés, lo que decía cada plano salía mal escrito.
 
-## 2.3.0 · 25-11-2026
+## 2.3.0 · 24-11-2026
 
 - **Menos pasos:** tocás ✓ (o E) en las imágenes que van y quedan guardadas solas en la carpeta `aprobadas`. Ya no hay botón «Guardar elegidas». Si la sacás, sale de la carpeta.
 - También podés elegir hablando con Claude: «me quedo con la 3, la 5 y la 8».

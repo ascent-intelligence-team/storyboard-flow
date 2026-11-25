@@ -99,7 +99,7 @@ Cómo termina (última línea y código de salida):
 
 ## 5 · La previsualización (lo que usa la persona)
 
-Una página en su computadora, siempre en la misma dirección: **http://localhost:8794**. El inicio muestra todos sus trabajos; cada trabajo tiene las imágenes llegando en vivo y, si hay referencia, la vista **Storyboard** con cada plano al lado de sus candidatas.
+Una página en su computadora, siempre en la misma dirección: **http://localhost:8794**. El inicio muestra todos sus trabajos; cada trabajo tiene las imágenes llegando en vivo y, si hay referencia, la vista **«Plano por plano»** (dentro del paso 1 · Imágenes) con cada plano al lado de sus candidatas.
 
 Lo que la persona hace sola ahí, sin pasar por Claude (con un clic, o con el teclado sobre una imagen):
 

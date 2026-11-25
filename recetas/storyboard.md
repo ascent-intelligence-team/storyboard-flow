@@ -66,7 +66,7 @@ Para un storyboard grande, mostrarle el plan a la persona en cinco líneas antes
 
 ## 4 · Generar, revisar y elegir
 
-Circuito normal de SKILL.md. En la previsualización, la vista **Storyboard** pone cada plano de la referencia al lado de sus
+Circuito normal de SKILL.md. En la previsualización, la vista **«Plano por plano»** pone cada plano de la referencia al lado de sus
 candidatas: la persona elige una por plano (E) y marca lo que hay que repetir (R, con la nota).
 
 Revisar además: que cada imagen cuente lo mismo que su plano, que el storyboard no repita la misma foto, y que el

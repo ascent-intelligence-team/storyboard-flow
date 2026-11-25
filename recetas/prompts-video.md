@@ -102,3 +102,20 @@ que lo tengan y se anota la regla en `local/REGLAS.md` para no repetirlo en el p
 Cada prompt tiene su imagen · los hablados llevan el diálogo exacto y el mismo bloque de voz · ninguna frase
 pasa las 20 palabras · no se nombra trípode ni celular en positivo · las manos están descritas ·
 los títulos se entienden sin abrir el prompt.
+
+## Lo que aprendimos en la prueba del 24-11 (Nio Marine G01 y G02)
+
+- **El filtro de video de Flow mira la imagen de arranque, no solo el texto.** Un primer plano de un muslo envuelto en film
+  se rechazó dos veces aunque se reescribió el prompt; pasó al cambiar el primer cuadro por un plano más abierto con
+  contexto (de la cintura para abajo, remera, el rollo de film en la mano, el living). En planos de cuerpo: cuadro inicial
+  con contexto y la persona vestida, nunca primeros planos de piel.
+- **Palabras neutras:** «demostración estética casera», «mujer adulta», «natural y no sensual». Nunca «aprieta»,
+  «comprime» o «se tensa» sobre el cuerpo. Anatomía: «infografía médica educativa, sin sangre ni heridas».
+- **El modelo, bien a la vista:** clip sin voz → **Veo 3.1 Lite** (el más barato); clip con voz → Omni. El `titulo` de la
+  tarjeta lo dice («sin voz · Veo 3.1 Lite»), porque los editores eligen el modelo a mano.
+- **Animación con voz en off:** sumar un grupo `VO` con una tarjeta que tiene el texto completo de la voz y los segundos
+  de cada clip, para grabarla o generarla aparte.
+- **Multitoma (en prueba):** para clips más épicos, un campo `tomas` con 3 planos por segundos (`0-3`, `3-6`, `6-8`),
+  «CORTE a…» en cada uno, mismo sujeto y estilo, 8 s, Veo 3.1 Fast (Lite suele dar un solo plano). Todavía falta ver el
+  resultado: usarlo solo si la persona lo pide.
+

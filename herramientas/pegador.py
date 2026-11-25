@@ -19,7 +19,7 @@ Qué deja: las imágenes en <out>/, log.txt y estado.json (lo lee el tablero en 
 Cómo termina (código de salida):
   0 todo llegó · 1 faltaron algunas (dice cuáles) · 2 sin sesión de Flow · 3 Flow marcó la cuenta (cortó al instante)
   4 el perfil está en uso por otro pegador · 5 la tanda está mal escrita · 6 falta instalar"""
-import asyncio, json, os, re, sys, time, urllib.parse, urllib.request
+import asyncio, json, os, random, re, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -60,7 +60,9 @@ def firmas(prompts):
         firma, repetidos = {}, []
         for i, t in planos.items():
             otros = [o for j, o in planos.items() if j != i]
-            firma[i] = next((t[k:k + 50] for k in range(0, max(1, len(t) - 50), 10)
+            # las ventanas cubren también el final del texto: ahí va la marca «toma <id>» de los prompts iguales
+            inicios = list(range(0, max(1, len(t) - 50), 10)) + [max(0, len(t) - 50)]
+            firma[i] = next((t[k:k + 50] for k in inicios
                              if not any(t[k:k + 50] in o for o in otros)), None)
             if firma[i] is None:
                 repetidos.append(i)
@@ -498,12 +500,20 @@ async def correr(cfg_path, solo, perfil_cli, con_tablero):
                     return [p for p in lista if est.por_id[p["id"]]["llegaron"] == 0 and p["id"] not in rechazados]
 
                 tanda = list(pendientes)
+                # Ritmo de persona: pausa al azar entre un prompt y el siguiente (config "pausa": [min, max] segundos).
+                # Pegar uno por segundo es lo que hace un robot; Flow responde a eso con «actividad inusual».
+                pausa = comun.config().get("pausa") or [0, 0]
+                ritmo_txt = " con ritmo de persona (unos %d s entre uno y otro)" % round(sum(pausa) / 2) if pausa[1] > 0 and len(tanda) > 1 else ""
                 for vuelta in (1, 2):
-                    est.fase("pegando", "Pegando %d prompts…" % len(tanda))
+                    est.fase("pegando", "Pegando %d prompts%s…" % (len(tanda), ritmo_txt))
                     enviados = []
-                    for p in tanda:
+                    for k, p in enumerate(tanda):
                         if marcada:
                             break
+                        if k and pausa[1] > 0:
+                            await asyncio.sleep(random.uniform(pausa[0], pausa[1]))
+                            if marcada:
+                                break
                         try:
                             await pegar(p)
                             enviados.append(p["id"])

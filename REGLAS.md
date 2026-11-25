@@ -54,6 +54,9 @@ Las reglas propias de cada máquina van en `local/REGLAS.md` (suman a estas; si 
 | El «después» de un antes/después casi no cambia | Editar la misma foto conserva el cuerpo. El «después» se pide como FOTO NUEVA, con el «antes» solo como referencia de quién es y dónde está. Ver `recetas/antes-despues.md`. |
 | El «después» parece otra persona o parece falso | Mismo lugar, misma ropa, mismo celular y mismos rasgos; el cambio se describe concreto y creíble para 2 o 3 meses (sin abdominales marcados). |
 | Texto o logos que aparecen solos | «Sin texto, sin logos» en todos los prompts. |
+| El cierre con el producto salió como foto de stock (fondo de estudio, sonrisa de publicidad, señalando el pomo) | Aunque el video sea animación, la persona real del cierre se graba como UGC: selfie o celular apoyado en su casa, sonrisa chica a medio hablar, el producto inclinado como al pasar. Nunca fondo de estudio ni pose de señalar. |
+| B-roll y tomas de producto con estética de catálogo o Pinterest (sombras de hojas, luz perfecta, todo decorado): poco reales | Pedirlas como foto COMÚN de iPhone sin editar, de WhatsApp: colores neutros de celular, encuadre algo torcido, objetos de todos los días (cargador, vaso, bolsa), piel con lunares, pecas y venitas, sin brillo de retoque. |
+| La persona salió «cansada» y editar la foto no la arregló | Editar conserva la cara. Si la persona no gusta, se genera de nuevo con «fresca, descansada, maquillaje suave» desde el prompt; no se edita. |
 
 ## Lo que no se hace (legal y de las plataformas)
 

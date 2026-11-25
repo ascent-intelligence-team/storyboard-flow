@@ -55,7 +55,8 @@ def guardar_json(ruta, datos):
 
 def config():
     """local/config.json con lo de esta máquina (perfil de Flow, puerto del tablero...)."""
-    c = {"perfil": "trabajo", "puerto": PUERTO}
+    # "pausa": segundos al azar entre un prompt y el siguiente (ritmo de persona; ver SKILL.md §7). [0, 0] la apaga.
+    c = {"perfil": "trabajo", "puerto": PUERTO, "pausa": [6, 12]}
     c.update(leer_json(LOCAL / "config.json"))
     return c
 

@@ -2,6 +2,13 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 2.4.0 · 25-11-2026
+
+- **Flow ya no marca la cuenta tan fácil:** el pegador deja una pausa corta al azar entre un prompt y otro, como una persona. La tanda tarda casi lo mismo porque las imágenes van llegando mientras pega. La Previsualización dice «con ritmo de persona».
+- Arreglado: dos prompts con el mismo texto y distinta foto (por ejemplo, el mismo cambio a dos fotos) se mezclaban y uno figuraba «no llegó».
+- Reglas nuevas: el cierre con el producto se graba como UGC (nada de foto de stock); el b-roll como foto común de celular, no de catálogo; si una persona sale cansada, se genera de nuevo en vez de editarla.
+- Prompts de video: qué hacer cuando Flow rechaza un clip por «políticas», y el modelo bien a la vista (sin voz → Veo 3.1 Lite).
+
 ## 2.3.2 · 24-11-2026
 
 - Textos: la vista que compara cada imagen con su plano de la referencia se llama «Plano por plano» en todos lados, igual que el botón de la Previsualización.

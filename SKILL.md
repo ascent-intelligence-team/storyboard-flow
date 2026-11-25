@@ -148,6 +148,11 @@ Para sumar a la previsualización una carpeta que no pasó por el pegador (o si 
 Flow frena un perfil un rato cuando recibe mucho en poco tiempo. Pasó las dos veces igual (23-11): una tanda de 16 a 20
 imágenes y **otra tanda a los 3 minutos**. La marca dura entre 15 minutos y más de una hora, y no cobra nada.
 
+- **Ritmo de persona (2.4.0).** El pegador deja una pausa al azar de 6 a 12 s entre un prompt y el siguiente: pegar uno por
+  segundo es lo que hace un robot, y la prueba del 24-11 (cuenta nueva, ~34 imágenes en 18 min pegando de a uno por segundo)
+  terminó marcada. Con la pausa, cuatro tandas seguidas no marcaron. Cuesta unos 45 s a 1 min en una tanda de 14 prompts, y
+  no se siente porque las imágenes llegan mientras se sigue pegando. La previsualización dice «con ritmo de persona». Se
+  cambia con `"pausa": [min, max]` en `local/config.json` (`[0, 0]` la apaga). **No apagarla.**
 - **Una tanda grande con todo, y después dejar descansar**: mientras la persona mira y elige, la cuenta se enfría. Lo que la dispara es encadenar tandas seguidas.
 - Después de una tanda de más de 10 imágenes, esperar unos 10 minutos antes de la siguiente. Las repeticiones chicas (2 o 3 prompts) juntarlas en una sola.
 - **Un perfil de repuesto ayuda**: si en `local/config.json` hay `"perfiles": ["trabajo", "trabajo2"]`, el pegador reparte las tandas entre los perfiles y, si Flow marca uno, sigue solo con el otro (probado el 23-11: terminó la tanda sin que nadie hiciera nada). Al marcado lo deja descansar 20 minutos, y más si lo vuelven a marcar. Cómo dejarlo listo: INSTALAR.md, «Un perfil de repuesto».

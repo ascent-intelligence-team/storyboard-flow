@@ -50,7 +50,10 @@ def transcribir(v):
         print("! falta faster-whisper (correr el instalador de la skill): sigo sin transcripción")
         return []
     m = WhisperModel("small", device="cpu", compute_type="int8")
-    segs, _ = m.transcribe(str(v), language="es", word_timestamps=True, vad_filter=True)
+    # 25-11: idioma automático. Casi todas las referencias son de marcas de afuera, en inglés; con language="es"
+    # whisper «traducía» a cualquier cosa («soques de compresión», «reducir tu sueldo»).
+    segs, info = m.transcribe(str(v), word_timestamps=True, vad_filter=True)
+    print("idioma de la referencia: %s" % info.language, flush=True)
     return [{"t": w.word.strip(), "ini": round(w.start, 2), "fin": round(w.end, 2)} for s in segs for w in (s.words or [])]
 
 

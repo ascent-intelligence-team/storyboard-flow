@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 2.3.1 · 25-11-2026
+
+- Al analizar una referencia, ahora reconoce sola el idioma del video. Antes daba por hecho que era en español y, con referencias en inglés, lo que decía cada plano salía mal escrito.
+
 ## 2.3.0 · 25-11-2026
 
 - **Menos pasos:** tocás ✓ (o E) en las imágenes que van y quedan guardadas solas en la carpeta `aprobadas`. Ya no hay botón «Guardar elegidas». Si la sacás, sale de la carpeta.

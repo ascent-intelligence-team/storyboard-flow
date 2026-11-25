@@ -9,7 +9,7 @@ pedir otra toma igual, descartar y guardar las elegidas sin salir de la página.
   <python> tablero.py --reiniciar          si está abierta, la reinicia con la versión nueva (lo hace el actualizador)
 
 Lo que la persona marca queda en <carpeta>/seleccion.json: Claude lo lee de ahí (seleccion.py)."""
-import hashlib, http.server, json, mimetypes, os, re, struct, subprocess, sys, threading, time, urllib.parse
+import hashlib, http.server, json, mimetypes, os, re, shutil, struct, subprocess, sys, threading, time, urllib.parse
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -18,7 +18,7 @@ import seleccion  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 WEB = AQUI / "tablero"
-SALTAR = {"frames", "web", "__pycache__", "node_modules", ".git", "cache"}
+SALTAR = {"frames", "web", "__pycache__", "node_modules", ".git", "cache", "aprobadas"}  # aprobadas: copias de las elegidas (ya se ven en «Elegidas»)
 FINALES = ("listo", "incompleta", "marcada", "sin_sesion", "ocupado", "error")
 _dim, _res, _candado = {}, {}, threading.Lock()
 _marcas = threading.Lock()  # la selección se lee, cambia y guarda de a una
@@ -58,8 +58,15 @@ def medidas(ruta, m):
     return wh
 
 
+def anotados():
+    """Todos los trabajos anotados, se vea o no su carpeta ahora. Es la lista que se guarda: nunca se guarda la
+    filtrada, para que un disco desconectado o una carpeta que no se ve un momento no borre trabajos."""
+    return [t for t in comun.leer_json(comun.LOCAL / "trabajos.json", []) if isinstance(t, dict) and t.get("carpeta")]
+
+
 def trabajos():
-    return [t for t in comun.leer_json(comun.LOCAL / "trabajos.json", []) if os.path.isdir(t.get("carpeta", ""))]
+    """Los trabajos que se muestran: los anotados cuya carpeta existe ahora."""
+    return [t for t in anotados() if os.path.isdir(t["carpeta"])]
 
 
 def guardar_trabajos(lista):
@@ -365,6 +372,18 @@ def marcar(base, archivo, estado, nota):
             s["repetir"].append({"archivo": archivo, "nota": nota or ""})
         s["actualizado"] = time.strftime("%Y-%m-%d %H:%M:%S")
         comun.guardar_json(ruta, s)
+        # 25-11 Jeis: sin botón «Guardar elegidas». Elegir (✓ o E) la copia al instante a aprobadas/; sacarla la borra
+        # de ahí (solo la copia: la original nunca se toca).
+        src, apr = base / archivo, base / "aprobadas" / Path(archivo).name
+        if Path(archivo).parent.name != "aprobadas":
+            try:
+                if estado == "elegida" and src.is_file():
+                    apr.parent.mkdir(exist_ok=True)
+                    shutil.copy2(src, apr)
+                elif estado != "elegida" and apr.is_file() and src.is_file() and apr.stat().st_size == src.stat().st_size:
+                    apr.unlink()
+            except OSError:
+                pass
     return s
 
 
@@ -602,6 +621,8 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                     return self._json({"error": "no existe"}, 404)
                 return self._json(marcar(base, archivo, cuerpo.get("estado", ""), str(cuerpo.get("nota", ""))[:500]))
             if u.path == "/api/limpiar":
+                for a in list(comun.leer_json(base / "seleccion.json").get("elegidas", [])):
+                    marcar(base, a, "", "")          # saca también sus copias de aprobadas/
                 with _marcas:
                     comun.guardar_json(base / "seleccion.json", {"elegidas": [], "repetir": [], "descartadas": [],
                                                                  "actualizado": time.strftime("%Y-%m-%d %H:%M:%S")})
@@ -620,7 +641,7 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                 return self._json({"ok": True})
             if u.path == "/api/renombrar":
                 nombre = " ".join(str(cuerpo.get("nombre", "")).split())[:80]
-                lista = trabajos()
+                lista = anotados()
                 for t in lista:
                     if comun.clave(t["carpeta"]) == k:
                         t.pop("nombre", None)
@@ -630,7 +651,7 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                 _res.pop(k, None)
                 return self._json({"ok": True})
             if u.path == "/api/ocultar":  # saca el trabajo de la lista; la carpeta y sus archivos no se tocan
-                guardar_trabajos([t for t in trabajos() if comun.clave(t["carpeta"]) != k])
+                guardar_trabajos([t for t in anotados() if comun.clave(t["carpeta"]) != k])
                 return self._json({"ok": True})
             if u.path == "/api/prompt_marca":
                 return self._json(dict(marcar_prompt(base, cuerpo.get("id", ""), cuerpo.get("copiado"), cuerpo.get("hecho")), ok=True))

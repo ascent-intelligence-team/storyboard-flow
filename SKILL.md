@@ -105,13 +105,18 @@ Lo que la persona hace sola ahí, sin pasar por Claude (con un clic, o con el te
 
 | Tecla | Qué hace |
 |---|---|
-| **E** | Elegir |
+| **E** (o ✓) | Elegir: se copia **al instante** a `aprobadas/` (si la saca, se borra la copia) |
 | **T** | **Otra toma igual**: la previsualización vuelve a generar ese mismo prompt por su cuenta (junta las que se pidan seguidas en una sola tanda) |
 | **X** | Descartar |
 | **R** | Pedir un cambio: escribe qué cambiar. **Esto sí lo hace Claude** |
 | ← → · **C** | Pasar · comparar con la referencia |
 
-El botón **«Guardar elegidas»** copia las elegidas a `aprobadas/` y saca de la vista las descartadas (van a `_descarte/`, no se borra nada).
+**No hay botón de guardar** (Jeis 25-11: lo mínimo de pasos): elegir ya deja la imagen en `aprobadas/`. La persona también
+puede elegir hablando («me quedo con la 3, la 5 y la 8; a la 6 cambiale la mano»): marcarlo con `/api/seleccion` o
+`seleccion.py` igual que si lo hubiera tocado ella.
+
+Arriba de cada trabajo la previsualización muestra **dos pasos**: **1 · Imágenes** (elegir) y **2 · Videos** (los prompts
+para copiar). No se bloquean: se va y se vuelve cuando quiera. Con la persona se habla de «el paso 2 · Videos».
 
 Cuando la persona dice «listo» (no hace falta que copie nada):
 
@@ -122,8 +127,8 @@ Cuando la persona dice «listo» (no hace falta que copie nada):
 
 Por cada cambio de `repetir.json`: corregir ese prompt en la tanda según la nota, relanzar solo ese id y, cuando llegó, borrar `repetir.json`.
 
-**Pestaña «Prompts para copiar».** Si el trabajo tiene un `prompts.json` (ver `recetas/prompts-video.md`), aparece esa
-pestaña: los prompts agrupados, cada uno con su imagen, el botón **Copiar prompt**, **Copiar imagen** y **Marcar hecho**.
+**Paso 2 · Videos (los prompts para copiar).** Cuando la persona dice «listo» con las imágenes elegidas, o pide «los prompts
+de los clips», se arma `prompts.json` **solo con las de `aprobadas/`** (ver `recetas/prompts-video.md`) y el paso 2 se llena: los prompts agrupados, cada uno con su imagen, el botón **Copiar prompt**, **Copiar imagen** y **Marcar hecho**.
 Es la forma de pasarle prompts a la persona para que genere a mano (los de video, o cualquier otro): **nunca se pegan
 veinte prompts en el chat**. El link directo es el del trabajo con `&vista=prompts` al final.
 Si un clip sale mal o la persona lo quiere distinto, lo dice en el chat («el H2, más seria»): se corrige **solo ese

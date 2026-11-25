@@ -164,7 +164,9 @@ def registrar_trabajo(carpeta, titulo=""):
     """Anota la carpeta como el trabajo actual: el tablero la muestra primera."""
     carpeta = str(Path(carpeta).resolve())
     ruta = LOCAL / "trabajos.json"
-    lista = [t for t in leer_json(ruta, []) if os.path.isdir(t.get("carpeta", ""))]
+    # Al guardar NO se filtra por «la carpeta existe»: si un disco o una carpeta no se ve justo en este momento,
+    # el trabajo no se pierde de la lista (la previsualización simplemente no lo muestra hasta que vuelva).
+    lista = [t for t in leer_json(ruta, []) if isinstance(t, dict) and t.get("carpeta")]
     viejo = next((t for t in lista if t.get("carpeta") == carpeta), {})
     nuevo = {"carpeta": carpeta, "titulo": titulo or viejo.get("titulo") or Path(carpeta).name, "visto": time.time()}
     if viejo.get("nombre"):  # el nombre que le puso la persona en la previsualización se conserva

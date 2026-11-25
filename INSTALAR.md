@@ -3,6 +3,9 @@
 Esto lo sigue Claude, paso a paso, en la máquina de la persona. Hablarle simple y corto; decirle solo lo que tiene
 que hacer ella. **Claude nunca escribe una clave ni un código de verificación: eso lo hace siempre la persona.**
 
+**Antes de nada:** si en esta máquina ya existe `local/INSTALAR.md` (dentro de la carpeta de la skill), leerlo primero:
+son indicaciones propias de esta máquina y mandan sobre lo de abajo.
+
 ## 0 · Antes de empezar
 
 **¿Windows o Mac?** Mirarlo, no preguntarlo: `uname -s` devuelve `Darwin` en Mac; en Windows devuelve algo con
@@ -100,9 +103,9 @@ Genera dos imágenes y las deja en la previsualización. Pasarle a la persona el
 
 - «Pedime lo que necesites: una creadora, el storyboard de un video, escenas con el producto, un antes y después.»
 - «Yo te pido lo que falte (referencia, guion, foto del producto) y lanzo todo junto.»
-- «Las imágenes aparecen solas en la previsualización. Con E elegís, con X descartás, con T pedís otra toma igual.»
+- «Las imágenes aparecen solas en la previsualización. Tocás ✓ en las que van y quedan guardadas solas en "aprobadas". Con X descartás, con T pedís otra toma igual.»
 - «Si querés un cambio, apretás R y escribís qué cambiar. Cuando terminás me decís "listo" y lo hago.»
-- «Con "Guardar elegidas" te quedan en la carpeta "aprobadas".»
+- «Cuando tengas las elegidas, me pedís los prompts de los clips y te aparecen en el paso 2 · Videos para copiar y pegar en Flow.»
 
 Si en esta misma sesión la skill todavía no figura entre las disponibles, no hace falta reiniciar nada: se trabaja
 leyendo `SKILL.md` de la carpeta. En las sesiones siguientes se carga sola.

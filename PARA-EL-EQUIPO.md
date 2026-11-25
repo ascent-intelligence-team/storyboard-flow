@@ -43,21 +43,22 @@ En la Previsualización las imágenes aparecen solas. Sobre una imagen (o con la
 
 | Tecla | Qué hace |
 |---|---|
-| **E** | Elegir |
+| **E** (o ✓) | Elegir: se guarda sola en la carpeta `aprobadas` |
 | **T** | Otra toma igual: se vuelve a generar sola, sin pedírselo a Claude |
 | **X** | Descartar |
 | **R** | Pedir un cambio: escribís qué hay que cambiar y lo hace Claude |
 | **← →** | Pasar a la siguiente |
 | **C** | Comparar con la referencia (en un storyboard) |
 
-- **«Guardar elegidas»** te las deja en la carpeta `aprobadas` del trabajo.
+- No hay que guardar nada: cada elegida ya queda en la carpeta `aprobadas` del trabajo.
+- También podés elegir hablando con Claude: «me quedo con la 3, la 5 y la 8».
 - Si pediste cambios (R), decile a Claude **«listo»**: los rehace y te avisa.
 - Arriba a la izquierda, **«Trabajos»** te lleva a la lista de todo lo que generaste.
 
 ## Los videos (se siguen generando a mano)
 
-Esta skill es solo de imágenes. Para los clips, pedile a Claude **«dame los prompts de los clips»**: te los deja en la
-pestaña **«Prompts para copiar»** de la Previsualización, agrupados (hooks, cuerpo, producto), cada uno con su imagen.
+Esta skill es solo de imágenes. Para los clips, pedile a Claude **«dame los prompts de los clips»**: te los deja en el
+**paso 2 · Videos** de la Previsualización (arriba de todo, al lado de «1 · Imágenes»), agrupados (hooks, cuerpo, producto), cada uno con su imagen.
 
 - **Copiar imagen** y pegala (o subila) como primer cuadro donde generás.
 - **Copiar prompt** y pegalo. Arriba de cada uno dice el modelo y los segundos.

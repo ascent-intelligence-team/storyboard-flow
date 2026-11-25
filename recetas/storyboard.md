@@ -76,4 +76,4 @@ producto aparezca donde el guion lo nombra.
 
 - `seleccion.py --aplicar` deja las elegidas en `aprobadas/`.
 - `"$PY" "$H/hoja.py" --elegidas "<trabajo>"` arma la hoja final del storyboard para mostrar o mandar.
-- Para animarlo: los clips se generan a mano. Dejarle a la persona los prompts de cada clip en «Prompts para copiar» (`prompts-video.md`).
+- Para animarlo: los clips se generan a mano. Dejarle a la persona los prompts de cada clip en el paso 2 · Videos de la previsualización (`prompts-video.md`).

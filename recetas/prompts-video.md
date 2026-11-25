@@ -1,14 +1,15 @@
 # Receta · Prompts de video (para generar a mano)
 
 **Esta skill no genera videos.** Los videos los genera la persona a mano (en Flow, o donde le indique Jeis).
-Lo que hace Claude es dejarle **los prompts listos para copiar**, uno por clip, en la pestaña
-**«Prompts para copiar»** de la previsualización: agrupados, cada uno con su imagen y un botón Copiar.
+Lo que hace Claude es dejarle **los prompts listos para copiar**, uno por clip, en el
+**paso 2 · Videos** de la previsualización: agrupados, cada uno con su imagen y un botón Copiar.
 
 **Los prompts nunca se pegan en el chat.** Se escriben en `prompts.json` y se pasa el link.
 
 ## Qué hace falta (pedir solo lo que no esté)
 
-- Las **imágenes aprobadas** del trabajo: cada clip arranca de una (su primer cuadro). Si todavía no hay, primero el storyboard.
+- Las **imágenes aprobadas** del trabajo (la carpeta `aprobadas/`: se llena sola cuando la persona elige con ✓ o E): cada clip
+  arranca de una (su primer cuadro). Un prompt por imagen aprobada, en el orden del guion. Si todavía no hay, primero el storyboard.
 - El **guion**: qué frase dice cada clip hablado.
 - Cuáles clips son **hablados** y cuáles **sin voz** (producto, b-roll).
 

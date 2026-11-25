@@ -65,7 +65,7 @@ Las reglas propias de cada máquina van en `local/REGLAS.md` (suman a estas; si 
 
 ## Videos: se generan a mano, con prompts para copiar · ver recetas/prompts-video.md
 
-- **Esta skill no genera videos.** Cada persona genera sus clips a mano; Claude le deja los prompts en la pestaña «Prompts para copiar» de la previsualización. Nunca veinte prompts pegados en el chat.
+- **Esta skill no genera videos.** Cada persona genera sus clips a mano; Claude le deja los prompts en el paso 2 · Videos de la previsualización. Nunca veinte prompts pegados en el chat.
 - Se anima **la imagen aprobada** (va como primer cuadro): si la foto está bien, el clip falla mucho menos.
 - **La creadora habla en la generación.** El prompt lleva el diálogo exacto y un bloque de voz **idéntico en todos los clips** (edad, acento porteño, tono). Nunca se reemplaza su voz por otra.
 - **Una frase por clip**: 15 a 20 palabras para 8 segundos. Lo que se pasa, se parte en dos clips.

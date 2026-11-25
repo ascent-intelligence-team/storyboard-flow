@@ -161,6 +161,23 @@ main{padding:26px 22px 140px;max-width:1900px;margin:0 auto}
 .card.fallo .ph{padding:16px;text-align:center;color:var(--bad);font-size:12.5px}
 .card.pend .id,.card.fallo .id{color:var(--mute)}
 
+/* ---------- los dos pasos del trabajo: 1 imágenes, 2 videos (se puede ir y volver cuando quieras) */
+.pasos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}
+.paso{display:flex;gap:14px;align-items:center;text-align:left;padding:14px 18px;border:1px solid var(--line);border-radius:16px;background:var(--bg2);color:var(--ink2);min-width:0}
+.paso:hover{border-color:var(--line2)}
+.paso .n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);font:800 15px/1 var(--mono);color:var(--ink2)}
+.paso .t{flex:1;min-width:0}
+.paso strong{display:block;color:var(--ink);font-size:15px;font-weight:700;letter-spacing:.01em}
+.paso small{display:block;font-size:12.5px;color:var(--mute);margin-top:3px}
+.paso em{flex:none;font:700 12px/1 var(--mono);font-style:normal;color:var(--ink2);padding:6px 9px;border-radius:99px;background:var(--panel)}
+.paso.on{background:var(--panel);border-color:var(--ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.paso.on .n{background:var(--ink);color:#0a0a0b;border-color:var(--ink)}
+.paso.listo .n{border-color:var(--ok);color:var(--ok)}
+.paso.listo em{color:var(--ok)}
+.paso.vacio{opacity:.7}
+.bar2[hidden]{display:none}
+@media (max-width:720px){.pasos{grid-template-columns:1fr}}
+
 /* ---------- prompts para copiar */
 .pcab{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin:0 0 18px;padding:14px 18px;background:var(--panel);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 .pcab b{font:900 34px/.9 var(--disp);font-stretch:80%}
@@ -311,12 +328,13 @@ footer i{flex:1;height:1px;background:var(--line)}
 <main>
   <section class="hero" id="hero"></section>
   <div id="avisos"></div>
+  <nav class="pasos enjob" id="pasos"></nav>
   <nav class="bar2 enjob" id="bar2"></nav>
   <div id="vista"></div>
   <footer><i></i><span class="mono" id="pie">Ascent Intelligence</span><i></i></footer>
 </main>
 
-<div class="tray" id="tray"><div class="c" id="trayC"></div><button class="btn" id="bGuardar" title="Copia las elegidas a la carpeta «aprobadas» y saca de la vista las descartadas">Guardar elegidas</button><button class="btn sec2" id="bCopiar">Copiar para Claude</button><button class="btn2" id="bLimpiar">Limpiar</button></div>
+<div class="tray" id="tray"><div class="c" id="trayC"></div><button class="btn sec2" id="bCopiar">Copiar para Claude</button><button class="btn2" id="bLimpiar">Limpiar</button></div>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true">
   <div class="stage" id="stage">
@@ -508,8 +526,10 @@ function pintarBarra() {
   if (S.vista === 'prompts' && !d.copiar) S.vista = 'galeria';
   if (S.filtro.startsWith('c:') && !d.secciones.some(x => 'c:' + x.carpeta === S.filtro)) S.filtro = 'todo';
   const seg = (v, txt) => `<button data-v="${v}" class="${S.vista === v ? 'on' : ''}">${txt}</button>`;
-  let h = d.ref || d.copiar ? `<div class="seg">${seg('galeria', 'Imágenes')}${d.ref ? seg('storyboard', 'Storyboard') : ''}${d.copiar ? seg('prompts', 'Prompts para copiar · ' + d.copiar.total) : ''}</div>` : '';
-  if (S.vista === 'prompts') { $('#bar2').innerHTML = h; return; }
+  // 25-11 Jeis: los prompts de video van en su propio paso (arriba, «2 · Videos»), no mezclados con las imágenes
+  $('#bar2').hidden = S.vista === 'prompts';
+  if (S.vista === 'prompts') { $('#bar2').innerHTML = ''; return; }
+  let h = d.ref ? `<div class="seg">${seg('galeria', 'Todas')}${seg('storyboard', 'Plano por plano')}</div>` : '';
   const chip = (f, txt, n) => `<button class="chip${S.filtro === f ? ' on' : ''}" data-f="${esc(f)}">${txt}${n != null ? '<em>' + n + '</em>' : ''}</button>`;
   h += chip('todo', 'Todo', todos().length);
   h += chip('elegida', 'Elegidas', cuenta.elegida) + chip('repetir', 'Cambios', cuenta.repetir) + chip('descartada', 'Descartadas', cuenta.descartada);
@@ -694,13 +714,29 @@ function pintarVista() {
 function pintarBandeja() {
   const s = S.d.seleccion || {}, e = (s.elegidas || []).length, r = (s.repetir || []).length, x = (s.descartadas || []).length;
   $('#tray').classList.toggle('on', e + r + x > 0 && !S.lb && S.vista !== 'prompts');
-  $('#bGuardar').hidden = !(e + x);
   $('#bCopiar').hidden = !r;
   $('#trayC').innerHTML = `<span style="color:var(--ok)" title="Elegidas">${ICO.elegida}${e}</span><span style="color:var(--warn)" title="Cambios pedidos">${ICO.repetir}${r}</span><span style="color:var(--bad)" title="Descartadas">${ICO.descartada}${x}</span>`;
 }
 
+const PISTA_VIDEOS = 'Cuando tengas las imágenes elegidas, pedile a Claude «dame los prompts de los clips».';
+function pintarPasos() {
+  const d = S.d, c = d.copiar, n = todos().length, eleg = ((d.seleccion || {}).elegidas || []).length, enVideos = S.vista === 'prompts';
+  const paso = (cual, num, tit, sub, cuenta, clases) =>
+    `<button class="paso ${clases}" data-paso="${cual}"><span class="n">${num}</span><span class="t"><strong>${tit}</strong><small>${sub}</small></span>${cuenta ? '<em>' + cuenta + '</em>' : ''}</button>`;
+  $('#pasos').innerHTML =
+    paso('imagenes', 1, 'Imágenes', 'Tocá ✓ en las que van: se guardan solas en «aprobadas».', eleg ? eleg + ' elegidas' : n ? n + ' imágenes' : '',
+         (enVideos ? '' : 'on') + (eleg ? ' listo' : '')) +
+    paso('videos', 2, 'Videos', c ? 'Copiá cada prompt con su imagen y pegalo en Flow.' : PISTA_VIDEOS,
+         c ? c.hechos + ' de ' + c.total + ' hechos' : '', (enVideos ? 'on' : '') + (c ? (c.total && c.hechos === c.total ? ' listo' : '') : ' vacio'));
+}
+$('#pasos').addEventListener('click', ev => {
+  const b = ev.target.closest('.paso'); if (!b) return;
+  if (b.dataset.paso === 'videos' && !S.d.copiar) return aviso(PISTA_VIDEOS);
+  S.vista = localStorage.sfVista = b.dataset.paso === 'videos' ? 'prompts' : (S.vista === 'storyboard' ? 'storyboard' : 'galeria');
+  pintarPasos(); pintarBarra(); pintarVista(); pintarBandeja(); scrollTo({top: 0, behavior: 'smooth'});
+});
 function pintar() {
-  pintarHero(); pintarPildora(); pintarBarra(); pintarVista(); pintarBandeja();
+  pintarHero(); pintarPildora(); pintarPasos(); pintarBarra(); pintarVista(); pintarBandeja();
   $('#logPre').textContent = (S.d.log || []).join('\n') || 'Sin registro todavía.';
   if (!S.vistos && location.hash.startsWith('#ver=')) { const r = decodeURIComponent(location.hash.slice(5)); if (todos().some(a => a.ruta === r)) abrir(r); }
   S.vistos = new Set(todos().map(a => a.ruta));
@@ -860,12 +896,6 @@ function zoom(f) { S.w = Math.round(Math.min(620, Math.max(130, S.w * f))); loca
 $('#bLog').onclick = () => $('#sheet').classList.toggle('on'); $('#bLogX').onclick = () => $('#sheet').classList.remove('on');
 $('#bCarpeta').onclick = () => S.t && api('/api/mostrar?t=' + S.t, {archivo: ''});
 $('#bLimpiar').onclick = async () => { if (!confirm('¿Borrar todas las marcas de este trabajo?')) return; await api('/api/limpiar?t=' + S.t, {}); S.firma = ''; cargar(); };
-$('#bGuardar').onclick = async () => {
-  const r = await api('/api/guardar?t=' + S.t, {});
-  if (r.error) return aviso(r.error);
-  S.firma = ''; await cargar();
-  aviso([r.aprobadas ? plural(r.aprobadas, 'elegida copiada', 'elegidas copiadas') + ' a la carpeta «aprobadas»' : '', r.descarte ? plural(r.descarte, 'descartada', 'descartadas') + ' fuera de la vista' : ''].filter(Boolean).join(' · ') || 'Ya estaba todo guardado.');
-};
 $('#bCopiar').onclick = async () => {
   const s = S.d.seleccion || {}, partes = [];
   if ((s.elegidas || []).length) partes.push('Elegidas: ' + s.elegidas.join(', '));

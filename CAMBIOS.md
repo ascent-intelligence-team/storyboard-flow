@@ -2,6 +2,14 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 2.3.0 · 25-11-2026
+
+- **Menos pasos:** tocás ✓ (o E) en las imágenes que van y quedan guardadas solas en la carpeta `aprobadas`. Ya no hay botón «Guardar elegidas». Si la sacás, sale de la carpeta.
+- También podés elegir hablando con Claude: «me quedo con la 3, la 5 y la 8».
+- La Previsualización ahora tiene **dos pasos** arriba de cada trabajo: **1 · Imágenes** (elegir) y **2 · Videos** (los prompts para copiar y pegar en Flow). Vas y volvés cuando quieras.
+- Los prompts de los clips se arman solo con las imágenes que elegiste.
+- La lista de trabajos ya no pierde uno si el disco o la carpeta no se ve un momento.
+
 ## 2.2.1 · 24-11-2026
 
 - **Si un clip sale mal o lo querés distinto**, decile a Claude cuál y qué cambiar («el H2, más seria»): corrige solo ese prompt y en «Prompts para copiar» aparece marcado **«Corregido · copialo de nuevo»**, sin recargar la página. Si lo tenías como hecho, vuelve a quedar pendiente.

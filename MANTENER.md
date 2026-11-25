@@ -21,7 +21,8 @@ Cada editor recibe la versión sola al arrancar su próxima sesión (como mucho 
 2. Jeis lo invita. Dos formas:
    - A mano: github.com/intelligenceascent/storyboard-flow → Settings → Collaborators → Add people (acepta usuario o correo).
    - Pedírselo a Claude en esta máquina: «invitá a <usuario> a la skill» →
-     `gh api -X PUT repos/intelligenceascent/storyboard-flow/collaborators/<usuario>` (necesita el usuario, no el correo).
+     `gh api -X PUT repos/intelligenceascent/storyboard-flow/collaborators/<usuario> -f permission=pull` (necesita el usuario,
+     no el correo). **Siempre `permission=pull`** (solo bajar): sin eso GitHub le da permiso de escritura y podría subir cambios.
      Para ver quién tiene acceso: `gh api repos/intelligenceascent/storyboard-flow/collaborators --jq '.[].login'`;
      invitaciones sin aceptar: `gh api repos/intelligenceascent/storyboard-flow/invitations --jq '.[].invitee.login'`.
      Para sacar a alguien: `gh api -X DELETE repos/intelligenceascent/storyboard-flow/collaborators/<usuario>`.

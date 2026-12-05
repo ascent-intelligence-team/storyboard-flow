@@ -56,9 +56,6 @@ Las reglas propias de cada máquina van en `local/REGLAS.md` (suman a estas; si 
 | Texto o logos que aparecen solos | «Sin texto, sin logos» en todos los prompts. |
 | El cierre con el producto salió como foto de stock (fondo de estudio, sonrisa de publicidad, señalando el pomo) | Aunque el video sea animación, la persona real del cierre se graba como UGC: selfie o celular apoyado en su casa, sonrisa chica a medio hablar, el producto inclinado como al pasar. Nunca fondo de estudio ni pose de señalar. |
 | B-roll y tomas de producto con estética de catálogo o Pinterest (sombras de hojas, luz perfecta, todo decorado): poco reales | Pedirlas como foto COMÚN de iPhone sin editar, de WhatsApp: colores neutros de celular, encuadre algo torcido, objetos de todos los días (cargador, vaso, bolsa), piel con lunares, pecas y venitas, sin brillo de retoque. |
-| Fondo genérico (todo blanco y vacío, no parece la casa de nadie) o, al revés, desordenado con ropa tirada | Casa **vivida pero ordenada** y premium, nombrando 3 o 4 objetos concretos: techos altos con molduras, parquet en espiga, biblioteca con libros, lámpara de pie, una manta sobre el sillón, cuadros enmarcados, plantas grandes. |
-| Contraluz con la ventana quemada: se ve barato y viejo | Luz de ventana **al costado** y HDR de iPhone actual: la cara y la ventana bien expuestas las dos. |
-| «Sin maquillaje» salió demacrada; con maquillaje, cargada | Maquillaje **leve y natural** (base liviana, un toque de máscara, bálsamo): descansada y linda, sin producción. |
 | La persona salió «cansada» y editar la foto no la arregló | Editar conserva la cara. Si la persona no gusta, se genera de nuevo con «fresca, descansada, maquillaje suave» desde el prompt; no se edita. |
 
 ## Lo que no se hace (legal y de las plataformas)

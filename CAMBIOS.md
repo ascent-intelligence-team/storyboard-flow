@@ -2,13 +2,9 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
-## 2.5.1 · 04-12-2026
+## 2.5.2 · 04-12-2026
 
-- **La Metodología de Creativos Ganadores ya viene en la skill** (`METODOLOGIA.md`): Claude la lee sola al empezar cada chat. Ya no hace falta pegarla.
-- **Marca nueva → primero la ficha de marca:** medidas en cm, cantidades, uso correcto, público, lugares válidos y prohibidos. Claude la arma con vos antes de la primera imagen y la guarda en la carpeta del cliente.
-- Antes de mostrar, Claude revisa cada imagen con el checklist de la metodología (tamaño del producto, unidades contadas, packaging 1:1, misma cara).
-- Prompts de video: nunca transformar el producto en el clip, escala explícita, un gesto por clip.
-- Reglas nuevas: casa vivida y premium (ni vacía ni desordenada), luz de costado sin contraluz, maquillaje leve.
+- Se sacó la Metodología de Creativos Ganadores de la skill (había entrado en la 2.5.1). La skill vuelve a estar exactamente como en la 2.5.0. La metodología se le pasa a Claude pegándola al abrir el chat.
 
 ## 2.5.0 · 04-12-2026
 

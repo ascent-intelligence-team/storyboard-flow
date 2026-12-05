@@ -97,15 +97,6 @@ como hecho, vuelve a quedar pendiente. Cuando la persona lo copia otra vez, copi
 Si el mismo error aparece en varios prompts (todas sonríen de más, en todas se ve el celular), se corrigen todos los
 que lo tengan y se anota la regla en `local/REGLAS.md` para no repetirlo en el próximo trabajo.
 
-## Reglas de METODOLOGIA.md §6 que siempre aplican
-
-- **Nunca pedir que el producto se transforme** (abrir, armar, llenar, servir): el clip arranca de un cuadro donde eso ya pasó.
-- **Escala explícita** en el campo `producto` de cada clip («tamaño real, unos 18 cm, nunca cambia de forma»): el producto tiende a crecer.
-- **Un solo gesto por clip.** Para acciones con trayectoria, primer y último cuadro.
-- **Cada persona fijada con su imagen**; sumar al final `negativo`: sin gente nueva, sin producto gigante, sin manos que se deformen.
-- **Clips hablados con producto:** el producto bien agarrado o fuera de cuadro, nunca flotando. Si falla dos veces,
-  ese plano pasa a b-roll sin voz y la frase va en off.
-
 ## Revisar antes de entregar
 
 Cada prompt tiene su imagen · los hablados llevan el diálogo exacto y el mismo bloque de voz · ninguna frase
@@ -124,10 +115,6 @@ los títulos se entienden sin abrir el prompt.
   tarjeta lo dice («sin voz · Veo 3.1 Lite»), porque los editores eligen el modelo a mano.
 - **Animación con voz en off:** sumar un grupo `VO` con una tarjeta que tiene el texto completo de la voz y los segundos
   de cada clip, para grabarla o generarla aparte.
-- **Clips hablados con look de celular real (26-11):** lo que más pesa es el cuadro inicial (casa vivida premium, luz de
-  costado, maquillaje leve, encuadre de selfie con el brazo a la vista). El prompt arranca con «UGC iPhone selfie vlog» y
-  pide cámara frontal a mano sin estabilizador, autofoco que pulsa, procesamiento normal de iPhone sin gradación,
-  sonido de micrófono de celular y una lista `evitar` (luz de estudio, cámara de cine, tono de teleprompter, piel retocada).
 - **Multitoma (en prueba):** para clips más épicos, un campo `tomas` con 3 planos por segundos (`0-3`, `3-6`, `6-8`),
   «CORTE a…» en cada uno, mismo sujeto y estilo, 8 s, Veo 3.1 Fast (Lite suele dar un solo plano). Todavía falta ver el
   resultado: usarlo solo si la persona lo pide.

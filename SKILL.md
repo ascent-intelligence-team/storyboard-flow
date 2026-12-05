@@ -18,18 +18,14 @@ SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/
 ```
 
 - Si `local/python.txt` no existe o el comando falla: la skill no está instalada en esta máquina. Seguir [INSTALAR.md](INSTALAR.md).
-- Si dice `ACTUALIZADA`: volver a leer este archivo, REGLAS.md y METODOLOGIA.md, y contarle a la persona en una línea qué cambió.
+- Si dice `ACTUALIZADA`: volver a leer este archivo y REGLAS.md, y contarle a la persona en una línea qué cambió.
 - Si dice `REINSTALAR`: correr el instalador que indica y seguir.
-- Antes de escribir un solo prompt, leer enteros [REGLAS.md](REGLAS.md) (lo que Jeis aprobó y rechazó),
-  [METODOLOGIA.md](METODOLOGIA.md) (la Metodología de Creativos Ganadores: los 4 principios, la ficha de marca, cómo se
-  escriben los prompts, las reglas de video y el checklist) y `local/REGLAS.md` (lo de esta máquina). Si chocan, manda REGLAS.md.
-- Si el trabajo es de una marca y en la carpeta del cliente hay `ficha-marca.md`, leerla también y respetarla.
+- Antes de escribir un solo prompt, leer entero [REGLAS.md](REGLAS.md) (lo que Jeis aprobó y rechazó) y `local/REGLAS.md` (lo de esta máquina).
 
 ## 1 · Qué pide la persona y qué receta se lee
 
 | Pedido | Receta |
 |---|---|
-| Marca nueva, o una marca sin `ficha-marca.md` en su carpeta | [METODOLOGIA.md](METODOLOGIA.md) §2: armar la ficha de marca con la persona **antes** de la primera imagen (pedir todo lo que falte en un solo mensaje) |
 | «Necesito una creadora», «armame las polaroids» | [recetas/polaroid.md](recetas/polaroid.md) |
 | «Hacé el storyboard de este video», «adaptá esta referencia» | [recetas/storyboard.md](recetas/storyboard.md) |
 | «Escenas UGC de la creadora con el producto» | [recetas/ugc.md](recetas/ugc.md) |
@@ -99,7 +95,7 @@ Cómo termina (última línea y código de salida):
 | 5 `TANDA MAL ESCRITA` | Falta una referencia, un id repetido… | Corregir lo que lista y relanzar |
 | 6 `FALTA INSTALAR` | El entorno no está | INSTALAR.md |
 
-**Revisar antes de mostrar.** Mirar la hoja con REGLAS.md y el checklist de METODOLOGIA.md §8 en la mano (tamaño del producto contra las manos, cantidad de unidades contada, packaging 1:1, misma cara que la pola, lugar coherente): brazos y manos, etiqueta del producto (forma, texto, no espejada), lugar de clase media alta, luz, texto colado, que parezca grabado con un celular, que coincida con el plano. Lo que falla se repite ya, sin preguntar, con el prompt corregido. En un storyboard grande conviene además un subagente revisor al que se le da la hoja y REGLAS.md **sin** contarle qué se buscaba.
+**Revisar antes de mostrar.** Mirar la hoja con REGLAS.md en la mano: brazos y manos, etiqueta del producto (forma, texto, no espejada), lugar de clase media alta, luz, texto colado, que parezca grabado con un celular, que coincida con el plano. Lo que falla se repite ya, sin preguntar, con el prompt corregido. En un storyboard grande conviene además un subagente revisor al que se le da la hoja y REGLAS.md **sin** contarle qué se buscaba.
 
 ## 5 · La previsualización (lo que usa la persona)
 

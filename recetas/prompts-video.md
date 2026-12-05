@@ -16,11 +16,11 @@ Lo que hace Claude es dejarle **los prompts listos para copiar**, uno por clip, 
 ## Cómo se arma `prompts.json` (en la carpeta del trabajo)
 
 ```json
-{"titulo": "Nyxelia G3 · prompts de los clips",
+{"titulo": "Marca X G3 · prompts de los clips",
  "nota": "Se generan a mano en Flow: subí la imagen como primer cuadro, pegá el prompt y elegí el modelo que dice cada uno.",
  "grupos": [
   {"nombre": "Hooks", "nota": "Hablan a cámara · misma creadora", "prompts": [
-    {"id": "H1", "titulo": "Hook 1 · «No compres NYXELIA»", "imagen": "aprobadas/P1A_2.jpg", "modelo": "Omni", "duracion": 8,
+    {"id": "H1", "titulo": "Hook 1 · «No compres MARCA X»", "imagen": "aprobadas/P1A_2.jpg", "modelo": "Omni", "duracion": 8,
      "json": {"personaje": "…", "accion": "…", "dialogo": "…", "voz": "…", "camara": "…", "manos": "…", "sonido": "…", "reglas": "…"}}]},
   {"nombre": "Producto y b-roll", "nota": "Sin voz", "prompts": [
     {"id": "P1", "titulo": "Agarra el frasco de la isla", "imagen": "aprobadas/P4B_1.jpg", "modelo": "Veo 3.1 Lite", "duracion": 6,
@@ -40,7 +40,7 @@ Lo que hace Claude es dejarle **los prompts listos para copiar**, uno por clip, 
 ```json
 {"personaje": "La misma mujer del cuadro inicial: misma cara, mismo pelo, misma ropa. Persona real, NO actriz.",
  "accion": "Arranca con gesto de «pará» con la mano abierta. Mira a la cámara casi todo el tiempo.",
- "dialogo": "No compres NYXELIA. Yo la compré dos veces y no era la que vi en internet.",
+ "dialogo": "No compres MARCA X. Yo la compré dos veces y no era la que vi en internet.",
  "voz": "Mujer argentina de 50 años de Buenos Aires, acento porteño natural, voz media, cálida y firme, tono de contarle a una amiga, ritmo ágil sin pausas largas. Dice SOLO el texto, sin agregar palabras. Es la MISMA voz en todos los clips.",
  "camara": "Selfie con el brazo estirado (el celular NO se ve), leve movimiento natural de mano, mismo encuadre del cuadro inicial.",
  "manos": "Exactamente dos brazos: uno estirado hacia la cámara, la otra mano gesticula. Cinco dedos naturales.",
@@ -103,7 +103,7 @@ Cada prompt tiene su imagen · los hablados llevan el diálogo exacto y el mismo
 pasa las 20 palabras · no se nombra trípode ni celular en positivo · las manos están descritas ·
 los títulos se entienden sin abrir el prompt.
 
-## Lo que aprendimos en la prueba del 24-11 (Nio Marine G01 y G02)
+## Lo que aprendimos en la prueba del 24-11 (dos guiones de prueba)
 
 - **El filtro de video de Flow mira la imagen de arranque, no solo el texto.** Un primer plano de un muslo envuelto en film
   se rechazó dos veces aunque se reescribió el prompt; pasó al cambiar el primer cuadro por un plano más abierto con

@@ -50,7 +50,7 @@ Si hay recetas propias en `local/recetas/`, mirarlas primero.
 ## 3 · La tanda
 
 ```json
-{"titulo": "Nyxelia G3 · storyboard", "out": "sb", "count": 2, "aspecto": "9:16",
+{"titulo": "Marca X G3 · storyboard", "out": "sb", "count": 2, "aspecto": "9:16",
  "refs": ["creadora.jpg", "frasco.png"],
  "prompts": [
   {"id": "P1A", "plano": 1, "refs": ["creadora.jpg", "frames/plano1.jpg"],

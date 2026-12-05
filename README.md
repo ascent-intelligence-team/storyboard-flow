@@ -8,4 +8,4 @@ videos deja los prompts listos para copiar. Windows y Mac.
 - **Qué cambió en cada versión:** [CAMBIOS.md](CAMBIOS.md)
 - Lo que lee Claude: [SKILL.md](SKILL.md), [REGLAS.md](REGLAS.md), [INSTALAR.md](INSTALAR.md) y `recetas/`.
 
-Repositorio privado. No compartir fuera del equipo.
+Repositorio público para que el equipo la instale sin cuentas ni invitaciones. Solo Ascent publica cambios.

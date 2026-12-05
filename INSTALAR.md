@@ -15,7 +15,6 @@ versión de Mac»). Solo si no queda claro, preguntarle.
 Lo que la persona tiene que tener (preguntar todo junto, una vez):
 
 - **Google Chrome** instalado (en Mac, en la carpeta Aplicaciones).
-- **Su usuario de GitHub invitado por Jeis** al repositorio de la skill. Si no lo tiene, ver «No tengo acceso» abajo.
 - **La cuenta de Google con la que va a entrar a Flow** (la que le indicó Jeis).
 
 ## 1 · Bajar la skill (si la carpeta todavía no existe)
@@ -24,29 +23,12 @@ Lo que la persona tiene que tener (preguntar todo junto, una vez):
 git clone https://github.com/ascent-intelligence-team/storyboard-flow.git "$HOME/.claude/skills/storyboard-flow"
 ```
 
-- Si se abre una ventana pidiendo entrar a GitHub (lo normal en Windows), la persona entra con **su** usuario.
+El repositorio es **público**: no hace falta cuenta de GitHub, invitación ni entrar con ningún código.
+
 - **Mac:** si aparece un cartel para instalar las «herramientas de línea de comandos» (Command Line Tools), que lo acepte, espere a que termine (unos minutos) y se repite el comando.
 
-**Git no deja entrar y no abre ninguna ventana** (dice `could not read Username`, `terminal prompts disabled` o
-`Authentication failed`; es lo normal en Mac): se entra con GitHub CLI, que usa el navegador.
-
-1. Ver si está: `gh --version`. Si falta:
-   - Windows: `winget install --id GitHub.cli -e` y abrir una consola nueva.
-   - Mac con Homebrew: `brew install gh`.
-   - Mac sin Homebrew: bajar el `.zip` de macOS (arm64 en las Mac con chip Apple, amd64 en las Intel) de la última versión en github.com/cli/cli/releases, descomprimirlo en `~/.local/gh` y usar el `bin/gh` que trae.
-2. Lanzarlo **en segundo plano** (se queda esperando a la persona): `gh auth login --hostname github.com --git-protocol https --web`
-3. Leer lo que imprime: un código de ocho caracteres (también lo deja copiado en el portapapeles) y la dirección `https://github.com/login/device`. Decirle a la persona, tal cual: «Abrí github.com/login/device, entrá con tu usuario de GitHub, pegá este código: XXXX-XXXX y tocá Authorize».
-4. Cuando el comando termina solo: `gh auth setup-git` (para que las actualizaciones también pasen) y repetir el `git clone`.
-
-Nunca pedirle a la persona una clave ni un token por el chat.
-Si más adelante el arranque dice «no pude buscar versión nueva (sin acceso a GitHub)», es esto mismo: repetir los pasos 2 a 4.
-
-**No tengo acceso** (dice `repository not found` o pide permiso): el repositorio es privado. La persona:
-
-1. Crea su cuenta en github.com con su correo (gratis), si no tiene.
-2. Le manda a Jeis su **nombre de usuario de GitHub** (o el correo con el que se registró).
-3. Cuando Jeis la invita, le llega un mail de GitHub («invited you to join the ascent-intelligence-team organization»). Lo acepta ahí o en github.com/notifications.
-4. Se repite el comando de arriba.
+- Si falta `git`: en Windows `winget install --id Git.Git -e` y abrir una consola nueva; en Mac lo trae el cartel de arriba.
+- Si el clone falla, es la conexión: probar de nuevo. Nunca pedirle a la persona una clave ni un token.
 
 ## 2 · Instalar (2 a 5 minutos la primera vez; correrlo en segundo plano y avisar)
 

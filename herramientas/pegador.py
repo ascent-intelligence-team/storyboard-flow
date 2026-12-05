@@ -6,7 +6,7 @@ llega con el id de su prompt (P1A_1.jpg, P1A_2.jpg...) y nunca pisa una que ya e
   <python de la skill> pegador.py tanda.json [P1A P3B ...] [--perfil X] [--validar] [--sin-tablero]
       ids al final = generar solo esos prompts     --validar = revisar la tanda sin abrir Flow
 
-tanda.json = {"titulo": "Nyxelia G3", "out": "sb", "count": 2, "aspecto": "9:16",
+tanda.json = {"titulo": "Marca X G3", "out": "sb", "count": 2, "aspecto": "9:16",
               "refs": ["creadora.jpg", "frasco.jpg"],                refs por defecto de cada prompt
               "prompts": [{"id": "P1A", "plano": 1, "refs": [...],   (opcional: REEMPLAZA las de arriba; [] = sin refs)
                            "json": {...}  |  "text": "..."}]}

@@ -73,7 +73,7 @@ def main():
     if "intelligenceascent/storyboard-flow" in url:
         git("remote", "set-url", "origin", url.replace("intelligenceascent/storyboard-flow", "ascent-intelligence-team/storyboard-flow"))
     if git("fetch", "-q", "origin", t=30).returncode != 0:
-        print("storyboard-flow %s: no pude buscar versión nueva (sin conexión o sin acceso a GitHub). Sigo con esta." % v0)
+        print("storyboard-flow %s: no pude buscar versión nueva (sin conexión). Sigo con esta." % v0)
         return pin()
     sello.write_text(time.strftime("%Y-%m-%d %H:%M"), encoding="utf-8")
     rama = git("rev-parse", "--abbrev-ref", "HEAD").stdout.strip() or "master"

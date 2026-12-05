@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 2.5.3 · 05-12-2026
+
+- **Instalar es más fácil:** la skill ya no pide cuenta de GitHub ni invitación. Un editor nuevo pega un solo mensaje en Claude y listo. A los que ya la tienen no les cambia nada.
+
 ## 2.5.2 · 04-12-2026
 
 - Se sacó la Metodología de Creativos Ganadores de la skill (había entrado en la 2.5.1). La skill vuelve a estar exactamente como en la 2.5.0. La metodología se le pasa a Claude pegándola al abrir el chat.

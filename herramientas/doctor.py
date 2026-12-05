@@ -139,7 +139,7 @@ async def sesion(perfil):
     from gflow_cli.config import get_settings
     t = time.time()
     try:
-        async with FlowApiClient(profile_dir=_make_provider_dir(_resolve_profile(perfil)), headless=get_settings().headless,
+        async with FlowApiClient(profile_dir=_make_provider_dir(_resolve_profile(perfil)), **comun.cliente_kw(),
                                  transport=None) as client:
             c = await read_credits(client.transport._page)
             ok("sesión de Flow abierta en «%s» · %s créditos para video (las imágenes no gastan) · %.0f s" % (perfil, c.credits, time.time() - t))

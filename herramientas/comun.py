@@ -73,6 +73,17 @@ def entorno():
 entorno()
 
 
+def cliente_kw():
+    """Cómo abrir FlowApiClient sin ventana en cualquier versión de gflow.
+    Hasta 0.10x recibía headless=...; desde 0.11x recibe visibility=... y por defecto la toma de la config (headless)."""
+    import inspect
+    from gflow_cli.api.client import FlowApiClient
+    from gflow_cli.config import get_settings
+    if "visibility" in inspect.signature(FlowApiClient.__init__).parameters:
+        return {}
+    return {"headless": get_settings().headless}
+
+
 def ritmo():
     """Cuánto se le pidió a cada perfil en la última hora y cuándo lo marcó Flow."""
     return leer_json(LOCAL / "ritmo.json")

@@ -2,6 +2,12 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 2.5.0 · 04-12-2026
+
+- **Flow cambió su editor el 4-12 y la skill dejó de generar imágenes** (el error decía `waiting for locator("[role='menuitem']")`). Ahora usa gflow 0.114, que entiende el editor nuevo. Probado: tandas con y sin referencias, el doctor y el análisis de referencias.
+- Al actualizarse, la skill pide **correr el instalador una vez** (2 a 5 minutos). Lo hace Claude solo: la previsualización se cierra y se vuelve a abrir.
+- **No actualizar gflow a mano** con `uv tool upgrade` ni `uv tool install --force`: borra la transcripción y, con la previsualización abierta, deja el entorno a medio borrar. Si ya pasó, el instalador lo repara.
+
 ## 2.4.1 · 25-11-2026
 
 - La skill se mudó a la organización de Ascent en GitHub (`ascent-intelligence-team`). No hay que hacer nada: la dirección vieja sigue andando y la actualización cambia sola a la nueva.

@@ -281,7 +281,7 @@ async def correr(cfg_path, solo, perfil_cli, con_tablero):
         except SystemExit:
             return (2, "sin_sesion", "SIN SESIÓN: el perfil «%s» nunca entró a Flow. La persona corre:  gflow auth login --profile %s" % (perfil, perfil))
         try:
-            async with FlowApiClient(profile_dir=pdir, headless=get_settings().headless, transport=None, out_dir=out) as client:
+            async with FlowApiClient(profile_dir=pdir, transport=None, out_dir=out, **comun.cliente_kw()) as client:
                 P = {"pid": proyectos.get(perfil)}
 
                 async def proyecto_nuevo():

@@ -15,7 +15,7 @@ versión de Mac»). Solo si no queda claro, preguntarle.
 Lo que la persona tiene que tener (preguntar todo junto, una vez):
 
 - **Google Chrome** instalado (en Mac, en la carpeta Aplicaciones).
-- **La cuenta de Google con la que va a entrar a Flow** (la que le indicó Jeis).
+- **La cuenta de Higgsfield del equipo** (se la da Jeis, o una invitación al equipo).
 
 ## 1 · Bajar la skill (si la carpeta todavía no existe)
 
@@ -52,34 +52,26 @@ Los dos instalan solo `uv` (y en Windows Chrome, si falta). Todo lo demás queda
 Al final corre el doctor y dice `TODO LISTO` o `FALTA: …` con el arreglo. Lo normal la primera vez es que falte
 solo el paso 3. Si la transcripción no se pudo instalar, no importa: todo lo demás anda.
 
-## 3 · Entrar a Flow (una sola vez)
+## 3 · Conectar Higgsfield (opcional, una sola vez)
 
-El doctor muestra el comando exacto. Es este, con la ruta de `gflow` que haya quedado:
+Con Higgsfield conectado, Claude hace solo la creadora nueva y los planos sin cara (con Soul). Si Jeis no le dio
+acceso, se saltea: todo funciona igual en Flow. La persona:
 
-```bash
-"<ruta de gflow que dice el doctor>" auth login --profile trabajo
-```
+1. En la app de Claude: **Configuración → Conectores → Higgsfield → Conectar**.
+2. Entra con la cuenta de Higgsfield que le indicó Jeis (o acepta la invitación al equipo que le llegó por mail).
+   La clave la escribe ella, nunca Claude.
 
-Claude lo lanza en segundo plano y le explica a la persona, tal cual:
+Confirmar con la herramienta `balance` del MCP de Higgsfield: tiene que mostrar un plan pago y créditos. Si dice
+`free` y 0 créditos, entró con otra cuenta: desconectar y volver a conectar con la del equipo.
 
-1. Se abre una ventana de Chrome. Iniciá sesión con tu cuenta de Google (la de Flow).
-2. Si Flow te muestra una bienvenida o condiciones, aceptalas vos.
-3. Cuando veas **tus proyectos de Flow** (la pantalla con la lista de proyectos), cerrá esa ventana con la X. Si se cierra sola al entrar, mejor.
+Las imágenes y los videos los genera la persona en **Flow, en su navegador**, con su cuenta de Google (modo manual,
+el normal). Solo los editores con experiencia usan el modo automático (`"modo": "flow"` en `local/config.json`) y
+entran a Flow una vez en el perfil de la skill: `"<gflow>" auth login --profile trabajo` (la clave la escribe la persona).
 
-Cerrar la ventana antes de ver los proyectos deja el perfil sin sesión: hay que repetir.
-Después confirmar: `"$PY" "$H/doctor.py" --sesion` tiene que decir «sesión de Flow abierta».
+## 4 · Probar (1 minuto)
 
-## 4 · Probar (1 minuto, gratis)
-
-```bash
-SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/local/python.txt")"
-"$PY" "$H/doctor.py" --prueba
-```
-
-Genera dos imágenes y las deja en la previsualización. Pasarle a la persona el link que imprime, con nombre:
-`[Abrir la previsualización](http://localhost:8794/…)`.
-
-**Mac:** mientras genera, puede quedar a la vista una ventana de Chrome que se maneja sola. Que no la cierre ni la use; se cierra al terminar.
+Una carpeta `Prueba Ascent` con una tanda de un solo prompt (una toma de producto cualquiera) y `manual.py prompts`:
+que la persona vea la tarjeta en la previsualización, la genere en Flow y la baje a `entrantes`. Con eso ya sabe usarla.
 
 ## 5 · Contarle cómo se usa (cinco líneas)
 
@@ -92,17 +84,6 @@ Genera dos imágenes y las deja en la previsualización. Pasarle a la persona el
 Si en esta misma sesión la skill todavía no figura entre las disponibles, no hace falta reiniciar nada: se trabaja
 leyendo `SKILL.md` de la carpeta. En las sesiones siguientes se carga sola.
 
-## Opcional · Un perfil de repuesto
-
-Flow a veces frena un perfil por «actividad inusual» durante un rato. Para no quedarse parado conviene dejar listo
-un segundo perfil. Lo probado (23-11) es con **otra cuenta de Google**; según gflow también sirve la misma cuenta en
-un perfil aparte, pero eso acá todavía no se probó.
-
-1. Repetir el paso 3 con `--profile trabajo2`.
-2. Anotarlo en `local/config.json`: `{"perfil": "trabajo", "perfiles": ["trabajo", "trabajo2"], "puerto": 8794}`.
-
-Desde ahí el pegador reparte las tandas entre los dos y, si Flow marca uno, sigue solo con el otro.
-No es magia: en un día de mucho uso Flow puede marcar los dos (ver SKILL.md, «Para que Flow no marque la cuenta»).
 
 ## Si algo no anda
 
@@ -111,7 +92,5 @@ No es magia: en un día de mucho uso Flow puede marcar los dos (ver SKILL.md, «
 | `FALTA uv` | Instalar uv desde docs.astral.sh/uv y volver a correr el instalador |
 | El instalador se corta bajando paquetes | Volver a correrlo: sigue donde quedó |
 | `FALTA Google Chrome` | Instalarlo desde google.com/chrome (en Mac, arrastrarlo a Aplicaciones) |
-| `SIN SESIÓN` después de entrar | Repetir el paso 3 y no cerrar la ventana hasta ver los proyectos de Flow |
-| La cuenta no tiene acceso a Flow | Lo resuelve Jeis: hace falta una cuenta de Google con Flow habilitado |
 | `Hay una tanda corriendo con este entorno` | Esperar a que termine la generación y volver a correr el instalador |
 | Cualquier otra cosa | Copiarle a Jeis el mensaje exacto |

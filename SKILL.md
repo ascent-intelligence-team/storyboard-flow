@@ -1,14 +1,14 @@
 ---
 name: storyboard-flow
-description: Todas las imágenes de Ascent con Google Flow, rápido y sin gastar créditos - polaroids de creadoras, el storyboard completo de un video a partir de una referencia, escenas UGC de la creadora con el producto, tomas de producto, antes y después, y ediciones de una imagen ya aprobada. Escribe los prompts en JSON, los pega todos seguidos en una sola cuenta de Flow (16 imágenes en un minuto y medio), los muestra en vivo en la Previsualización de Ascent (una página en la computadora de la persona) donde elige con un clic, y repite solo lo que haga falta. No genera videos - para los clips deja los prompts en JSON listos para copiar (con un botón, agrupados y con su imagen) y la persona los genera a mano. Se instala sola en Windows y Mac, se actualiza sola y cada editor la puede adaptar. Usar cuando se pidan imágenes, storyboard, polaroid, creadora, escenas UGC, escenas o tomas de producto, antes y después, adaptar o analizar una referencia, prompts de video o de clips para copiar, la previsualización, el pegador, Flow, o instalar y actualizar estas herramientas.
+description: El proceso estándar de Ascent para pasar de un guion a imágenes y prompts de video con la misma calidad en todo el equipo (método de Alfred) - 1) entender el guion, el pedido y la referencia en una ficha, 2) el storyboard visual (POLA MADRE de la creadora, escenas UGC con el producto, b-roll, producto, antes y después, 3D, pizarra) con plantillas LOCK fijas, que el editor genera a mano en Flow copiando y pegando (o Claude en automático para los editores con experiencia), 3) los prompts de video formato ESCENA/B-ROLL/CTA listos para copiar en Flow. Todo se ve y se elige en la Previsualización de Ascent (una página en la computadora de la persona). Se instala sola en Windows y Mac y se actualiza sola. Usar cuando llegue un guion, una referencia o un pedido de imágenes, storyboard, creadora, polaroid, escenas, producto, antes y después, prompts de video o de clips, la previsualización, Flow, o instalar y actualizar estas herramientas.
 ---
 
-# storyboard-flow · todas las imágenes de Ascent, en minutos
+# storyboard-flow · el proceso de Ascent, igual para todos
 
-Responder en español, corto y simple. **Velocidad ante todo**: lo que puede ir solo va solo, y en segundo plano.
+Responder en español, corto y simple: la persona es editor, no programador. **Una cosa por vez**: decirle solo lo que
+tiene que hacer ahora. Nunca pegar prompts largos en el chat: van a la previsualización con un botón Copiar.
 
-**Esta skill es solo de imágenes.** Los videos los genera cada persona a mano; para eso la skill le deja los
-prompts listos para copiar (receta `prompts-video.md`). Nunca generar video desde acá.
+**Esta skill no genera videos.** Los clips los genera la persona a mano en Flow con los prompts que le deja la skill.
 
 ## 0 · Al empezar (cada sesión)
 
@@ -17,85 +17,72 @@ SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/
 "$PY" "$H/actualizar.py" --rapido
 ```
 
-- Si `local/python.txt` no existe o el comando falla: la skill no está instalada en esta máquina. Seguir [INSTALAR.md](INSTALAR.md).
+- Si `local/python.txt` no existe o el comando falla: la skill no está instalada. Seguir [INSTALAR.md](INSTALAR.md).
 - Si dice `ACTUALIZADA`: volver a leer este archivo y REGLAS.md, y contarle a la persona en una línea qué cambió.
 - Si dice `REINSTALAR`: correr el instalador que indica y seguir.
-- Antes de escribir un solo prompt, leer entero [REGLAS.md](REGLAS.md) (lo que Jeis aprobó y rechazó) y `local/REGLAS.md` (lo de esta máquina).
+- Leer entero [REGLAS.md](REGLAS.md) y `local/REGLAS.md` antes de escribir un solo prompt.
+- El **modo** de esta máquina está en `local/config.json` → `"modo"`: `manual` (por defecto) o `flow` (automático, solo
+  editores con experiencia y Jeis). No se le pregunta a la persona: se usa el que está.
 
-## 1 · Qué pide la persona y qué receta se lee
+## 1 · El proceso (siempre en este orden, con una aprobación en cada paso)
 
-| Pedido | Receta |
-|---|---|
-| «Necesito una creadora», «armame las polaroids» | [recetas/polaroid.md](recetas/polaroid.md) |
-| «Hacé el storyboard de este video», «adaptá esta referencia» | [recetas/storyboard.md](recetas/storyboard.md) |
-| «Escenas UGC de la creadora con el producto» | [recetas/ugc.md](recetas/ugc.md) |
-| «Tomas del producto», «unboxing», «original contra trucho» | [recetas/producto.md](recetas/producto.md) |
-| «Antes y después» | [recetas/antes-despues.md](recetas/antes-despues.md) |
-| «Cambiale solo esto», «hacé esta captura igual con lo nuestro» | [recetas/edicion.md](recetas/edicion.md) |
-| «Dame los prompts de los clips», «prompts de video» | [recetas/prompts-video.md](recetas/prompts-video.md) · **no se genera el video**: se dejan los prompts para copiar |
+| Paso | Qué hace Claude | Qué hace la persona | Receta |
+|---|---|---|---|
+| **1 · Entender** | Lee guion, pedido y referencia; arma la **ficha** (formato, persona, producto, planos) | La confirma o corrige | [entender.md](recetas/entender.md) |
+| **2a · La creadora** | Si es nueva: la POLA MADRE (4 opciones) | Elige una | [plantillas.md](recetas/plantillas.md) §A |
+| **2b · Storyboard** | Escribe un prompt por plano con las plantillas LOCK y los deja para generar | Genera, baja y elige (modo manual) o solo elige (modo flow) | [manual.md](recetas/manual.md) · §4 |
+| **3 · Videos** | Arma los prompts de cada clip con su imagen | Los genera a mano en Flow | [prompts-video.md](recetas/prompts-video.md) |
+| **4 · Montaje** | — | Edita con la skill de edición de Ascent | — |
 
-Si el pedido no entra en ninguna, usar el circuito de abajo con la receta más parecida.
+Nunca saltear el paso 1. Nunca pasar al siguiente sin la aprobación del anterior.
+
+Otras recetas, para pedidos sueltos: [polaroid.md](recetas/polaroid.md) (creadoras) · [ugc.md](recetas/ugc.md) ·
+[producto.md](recetas/producto.md) · [antes-despues.md](recetas/antes-despues.md) · [edicion.md](recetas/edicion.md)
+(«cambiale solo esto») · [storyboard.md](recetas/storyboard.md) (análisis plano por plano de una referencia).
 Si hay recetas propias en `local/recetas/`, mirarlas primero.
 
-## 2 · El circuito (igual para todo)
+## 2 · La carpeta del trabajo
 
-1. **Pedir lo que falta, todo junto y una sola vez.** Cada receta dice qué hace falta. Primero buscar en la carpeta del cliente (foto del producto, creadora ya aprobada); preguntar solo lo que no aparece.
-2. **Carpeta del trabajo.** La que diga la persona. Si no dice: una carpeta nueva `<cliente> <tema> <dd-mm>` donde esté trabajando. Ahí van las referencias (`creadora.jpg`, `frasco.png`), las tandas y las carpetas de salida.
-3. **Escribir la tanda** (`tanda.json`, formato abajo) siguiendo la receta y REGLAS.md.
-4. **Lanzar el pegador en segundo plano** y pasarle a la persona el link de la previsualización. No esperar mirando: seguir con lo próximo.
-5. **Revisar lo que llegó** con la hoja (abajo) y repetir las fallas obvias (tres brazos, etiqueta cambiada, lugar pobre) antes de que la persona pierda tiempo en ellas.
-6. **La persona elige en la previsualización.** Cuando dice «listo» o «ya elegí», leer lo marcado con `seleccion.py` y hacer los cambios que pidió.
-7. **Entregar.** Las elegidas quedan en `aprobadas/`. Abrirle la carpeta si la pide.
+La que diga la persona; si no dice, una nueva `<cliente> <G#> <dd-mm>` donde esté trabajando. Ahí van: el guion, la
+referencia, `producto.png` (foto real), `creadora.jpg` (la POLA MADRE elegida), `ficha.md`, `tanda.json`, y salen
+`sb/` (lo generado), `aprobadas/` (lo elegido) y `prompts.json` (lo que se copia).
 
-## 3 · La tanda
+## 3 · La tanda (`tanda.json`)
 
 ```json
-{"titulo": "Marca X G3 · storyboard", "out": "sb", "count": 2, "aspecto": "9:16",
- "refs": ["creadora.jpg", "frasco.png"],
+{"titulo": "MenLab G12 · storyboard", "out": "sb", "count": 2, "aspecto": "9:16", "creadora": "creadora.jpg",
+ "refs": ["creadora.jpg"],
  "prompts": [
-  {"id": "P1A", "plano": 1, "refs": ["creadora.jpg", "frames/plano1.jpg"],
-   "json": {"encuadre": "…", "creadora": "…", "escena": "…", "lugar": "…", "luz": "…", "camara": "…"}},
-  {"id": "PR1", "refs": ["frasco.png"], "json": {"producto": "…", "escena": "…", "camara": "…"}},
-  {"id": "X1", "refs": [], "text": "prompt en texto libre, si no hace falta JSON"}
+  {"id": "H1", "plano": 1, "refs": ["creadora.jpg"], "text": "POLA H1 — …plantilla B de plantillas.md…"},
+  {"id": "B1", "plano": 5, "refs": ["producto.png"], "text": "B-ROLL B1 — …plantilla C…"}
  ]}
 ```
 
-- `titulo`: cómo se llama el trabajo en la previsualización (cliente y tema, que se entienda). `out`: carpeta donde caen las imágenes. `count`: imágenes por prompt (1 a 4; 2 es lo normal).
-- `aspecto`: `9:16` (por defecto), `16:9`, `1:1`, `4:3` o `3:4`.
-- `refs` de arriba = las referencias por defecto. Las `refs` de un prompt las **reemplazan**: `[]` es «sin referencias».
-  **Cada prompt lleva solo las referencias que van**: la creadora no va en una macro del frasco; el frasco no va donde no hay frasco.
-- `id`: corto y sin espacios. Las imágenes salen como `<id>_1.jpg`, `<id>_2.jpg`… y **nunca pisan una anterior**: si se repite un prompt, sigue la numeración.
-  En un storyboard los ids son `P<plano><letra>` (`P3A`, `P3B`) y llevan `"plano": 3`: así la previsualización los pone al lado de su plano de la referencia. Para todo lo demás, otra letra (`C1` creadoras, `U1` UGC, `PR1` producto, `A01`/`D01` antes y después).
-- Los prompts van en JSON con campos claros (uno por cosa: quién, qué hace cada mano, producto, lugar, luz, cámara). Flow los entiende mejor que un párrafo.
-- Hasta **16 prompts por tanda**. Si hay más, dividir en tandas: Flow marca la cuenta cuando recibe demasiado de golpe (ver «Para que Flow no marque la cuenta»).
+- Un prompt por plano de la ficha, `id` = el del plano (H1, C1, B1, CTA) y `"plano": n` en el orden de la ficha.
+- Los prompts van en `"text"` con las **plantillas LOCK** de `plantillas.md`, sin reescribir las partes fijas.
+- **Cada prompt lleva solo sus referencias**: la creadora primero, el producto después; nada que no salga en cuadro.
+- `count`: 2 (se elige una). Las imágenes salen como `<id>_1.jpg`, `<id>_2.jpg` y nunca pisan una anterior.
 
-## 4 · Lanzar, mirar y repetir
+## 4 · Generar las imágenes según el modo
 
-```bash
-"$PY" "$H/pegador.py" "<trabajo>/tanda.json" --validar     # opcional: revisa la tanda sin abrir Flow
-"$PY" "$H/pegador.py" "<trabajo>/tanda.json"               # SIEMPRE en segundo plano (run_in_background)
-"$PY" "$H/pegador.py" "<trabajo>/tanda.json" P3A P7B       # repetir solo esos prompts
-"$PY" "$H/hoja.py" --ultima "<trabajo>"                    # hoja con lo que trajo la última tanda → mirarla
-```
+**Modo `manual` (por defecto):** `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"` → tarjetas para copiar en la
+previsualización; la persona genera en Flow y baja a `entrantes/`; con su «listo», `manual.py entrantes` y `asignar`.
+Todo el detalle y lo que se le dice: [recetas/manual.md](recetas/manual.md).
 
-El pegador abre Flow fuera de pantalla, sube cada referencia una sola vez, pega todos los prompts seguidos y baja cada imagen apenas llega. Abre sola la previsualización y dice su dirección (`previsualización: http://localhost:8794/?t=…`).
-**Ese link se le pasa a la persona enseguida y con nombre**: `[Abrir la previsualización](http://localhost:8794/?t=…)`. Al hablar con la persona se dice «la previsualización», nunca «localhost» ni «tablero».
+**Modo `flow` (automático):** `"$PY" "$H/flow.py" "<trabajo>/tanda.json"` en segundo plano. Abre Flow **visible** una
+sola vez (que la persona no cierre esa ventana) y genera toda la tanda; ~45 s por plano, 2 variantes, gratis. Repetir
+algunos: `flow.py tanda.json H3 B2`. Códigos: 0 listo · 1 faltan · 2 sin sesión (la persona corre
+`gflow auth login --profile <perfil>`; **Claude nunca escribe una clave**) · 3 cuenta marcada (esperar 30-60 min, no
+insistir) · 5 tanda mal escrita · 6 falta instalar.
 
-Tiempos medidos (23-11): abrir Flow ~15 s · cada referencia nueva ~9 s (una vez por trabajo) · cada prompt 1 a 3 s · las imágenes llegan 20 a 40 s después. **8 prompts con referencias, 16 imágenes: 91 s.** Repetir dos prompts: 54 s.
+**La POLA MADRE y los planos de cuerpo sin cara (POV de piernas):** si el MCP de Higgsfield está conectado (`balance`
+con plan pago), Claude los genera con **Soul** (0,12 créditos, el look más real) → [recetas/higgsfield.md](recetas/higgsfield.md).
+Si no está conectado, van como cualquier otra tarjeta del modo de la máquina.
 
-Cómo termina (última línea y código de salida):
-
-| Código | Qué pasó | Qué se hace |
-|---|---|---|
-| 0 `LISTO` | Llegó todo | Revisar con la hoja y avisar |
-| 1 `FALTAN` | Algún prompt no llegó (ya lo reintentó una vez) | Si el motivo dice `UNSAFE`, Flow lo rechazó por contenido: reescribir ese prompt. Si no, repetir con los ids que indica |
-| 2 `SIN SESIÓN` | El perfil no está dentro de Flow | La persona entra: ver INSTALAR.md, paso 3. **Claude nunca escribe una clave** |
-| 3 `CUENTA MARCADA` | Flow frenó el perfil por «actividad inusual» y no había perfil de repuesto libre. El pegador cortó al instante | **No insistir** (cada intento empeora la marca). Decirle a la persona a qué hora se puede seguir (lo dice el mensaje) y relanzar entonces los ids que faltan. Lo que ya llegó no se pierde |
-| 4 `PERFIL EN USO` | Ya hay otro pegador con ese perfil | Esperar a que termine. Nunca dos pegadores con el mismo perfil |
-| 5 `TANDA MAL ESCRITA` | Falta una referencia, un id repetido… | Corregir lo que lista y relanzar |
-| 6 `FALTA INSTALAR` | El entorno no está | INSTALAR.md |
-
-**Revisar antes de mostrar.** Mirar la hoja con REGLAS.md en la mano: brazos y manos, etiqueta del producto (forma, texto, no espejada), lugar de clase media alta, luz, texto colado, que parezca grabado con un celular, que coincida con el plano. Lo que falla se repite ya, sin preguntar, con el prompt corregido. En un storyboard grande conviene además un subagente revisor al que se le da la hoja y REGLAS.md **sin** contarle qué se buscaba.
+**Siempre, después de generar:** armar la hoja (`"$PY" "$H/hoja.py" "<trabajo>/sb" "<trabajo>/hoja.jpg"`), mirarla con
+REGLAS.md en la mano (manos, etiqueta legible y al derecho, lugar, luz, que no se vea el celular ni texto) y repetir lo que
+falla **antes** de que la persona pierda tiempo. El link se le pasa con nombre:
+`[Abrir la previsualización](http://localhost:8794/?t=…)` («la previsualización», nunca «localhost»).
 
 ## 5 · La previsualización (lo que usa la persona)
 
@@ -106,7 +93,7 @@ Lo que la persona hace sola ahí, sin pasar por Claude (con un clic, o con el te
 | Tecla | Qué hace |
 |---|---|
 | **E** (o ✓) | Elegir: se copia **al instante** a `aprobadas/` (si la saca, se borra la copia) |
-| **T** | **Otra toma igual**: la previsualización vuelve a generar ese mismo prompt por su cuenta (junta las que se pidan seguidas en una sola tanda) |
+| **T** | **Otra toma igual**: en modo flow la previsualización la genera sola; en modo manual queda anotada en `otra_toma.json` y Claude la agrega a las tarjetas cuando la persona dice «listo» |
 | **X** | Descartar |
 | **R** | Pedir un cambio: escribe qué cambiar. **Esto sí lo hace Claude** |
 | ← → · **C** | Pasar · comparar con la referencia |
@@ -133,46 +120,21 @@ Es la forma de pasarle prompts a la persona para que genere a mano (los de video
 veinte prompts en el chat**. El link directo es el del trabajo con `&vista=prompts` al final.
 Si un clip sale mal o la persona lo quiere distinto, lo dice en el chat («el H2, más seria»): se corrige **solo ese
 prompt** en `prompts.json` con el mismo `id` y la pestaña lo marca sola como «Corregido · copialo de nuevo».
-Para sumar a la previsualización una carpeta que no pasó por el pegador (o si no abre): `"$PY" "$H/tablero.py" "<carpeta>"`.
+Para sumar a la previsualización cualquier carpeta (o si no abre): `"$PY" "$H/tablero.py" "<carpeta>"`.
 
-## 6 · Para que sea rápido
-
-- Todo lo que se pueda en **una sola tanda**: abrir Flow cuesta 15 s cada vez.
-- Las referencias se suben una vez por trabajo y quedan anotadas: repetir prompts no las vuelve a subir.
-- Mientras el pegador corre, adelantar lo que sigue (la próxima tanda, la hoja, el mensaje para la persona).
-- Dos variantes por prompt (`count: 2`) alcanzan. Más variantes = más espera y más riesgo de que Flow marque la cuenta.
-- Las imágenes **no gastan créditos**. Los videos sí, y por eso no se generan desde esta skill.
-
-## 7 · Para que Flow no marque la cuenta
-
-Flow frena un perfil un rato cuando recibe mucho en poco tiempo. Pasó las dos veces igual (23-11): una tanda de 16 a 20
-imágenes y **otra tanda a los 3 minutos**. La marca dura entre 15 minutos y más de una hora, y no cobra nada.
-
-- **Ritmo de persona (2.4.0).** El pegador deja una pausa al azar de 6 a 12 s entre un prompt y el siguiente: pegar uno por
-  segundo es lo que hace un robot, y la prueba del 24-11 (cuenta nueva, ~34 imágenes en 18 min pegando de a uno por segundo)
-  terminó marcada. Con la pausa, cuatro tandas seguidas no marcaron. Cuesta unos 45 s a 1 min en una tanda de 14 prompts, y
-  no se siente porque las imágenes llegan mientras se sigue pegando. La previsualización dice «con ritmo de persona». Se
-  cambia con `"pausa": [min, max]` en `local/config.json` (`[0, 0]` la apaga). **No apagarla.**
-- **Una tanda grande con todo, y después dejar descansar**: mientras la persona mira y elige, la cuenta se enfría. Lo que la dispara es encadenar tandas seguidas.
-- Después de una tanda de más de 10 imágenes, esperar unos 10 minutos antes de la siguiente. Las repeticiones chicas (2 o 3 prompts) juntarlas en una sola.
-- **Un perfil de repuesto ayuda**: si en `local/config.json` hay `"perfiles": ["trabajo", "trabajo2"]`, el pegador reparte las tandas entre los perfiles y, si Flow marca uno, sigue solo con el otro (probado el 23-11: terminó la tanda sin que nadie hiciera nada). Al marcado lo deja descansar 20 minutos, y más si lo vuelven a marcar. Cómo dejarlo listo: INSTALAR.md, «Un perfil de repuesto».
-- **Pero el repuesto no reemplaza el descanso.** Flow también mira el uso total de la máquina: el mismo 23-11, con más de 100 imágenes en el día, al repuesto lo marcó a su tercer pedido. En un día de mucho uso, bajar el ritmo.
-- Si termina en `CUENTA MARCADA`: no relanzar enseguida (el pegador igual se niega mientras los perfiles descansan y dice a qué hora se puede seguir). La previsualización también lo muestra, y las «otra toma» que se pidan quedan en cola y salen solas a esa hora.
-
-## 8 · Si algo falla
+## 6 · Si algo falla
 
 | Síntoma | Qué hacer |
 |---|---|
-| El log dice `CARTEL de Flow` y no llega nada | Un aviso de Flow tapó el editor. El pegador lo cierra solo; si se repite, que la persona abra Flow una vez en ese perfil y acepte el aviso |
-| `mención rápida … falló: camino lento` | Normal de vez en cuando: usa el camino lento y sigue |
 | Una imagen sale con el producto de otro o con la persona de la referencia | La referencia de encuadre metió de más: aclarar «copiá SOLO el encuadre y la pose» o recortar el cuadro guía |
 | Sale con franjas arriba y abajo | Una referencia no es 9:16: recortarla a 9:16 antes |
-| La previsualización dice «Tanda cortada» | Se cerró el proceso. Relanzar la misma tanda: lo que ya llegó no se pierde |
-| Cambió algo de Flow y nada anda | `"$PY" "$H/doctor.py" --prueba`. Si falla, avisarle a Jeis con el mensaje exacto |
+| Sale con una interfaz de app (usuario, íconos) | Recortar arriba y abajo manteniendo 9:16 y sacar del prompt palabras como WhatsApp, Instagram o historia |
+| Modo flow: no llega nada o dice `UNUSUAL_ACTIVITY` | Flow marcó la cuenta: esperar 30-60 min. Mientras, se puede seguir en modo manual con las tarjetas (`manual.py prompts`) |
+| Cambió algo de Flow y nada anda | Avisarle a Jeis con el mensaje exacto. El modo manual sigue andando siempre |
 
-## 9 · Adaptar la skill a cada uno
+## 7 · Adaptar la skill a cada uno
 
-- **Lo propio va en `local/`** y una actualización nunca lo toca: `local/REGLAS.md` (reglas y gustos de esta máquina), `local/recetas/*.md` (recetas propias), `local/config.json` (`perfil` de Flow, `perfiles` de repuesto, `puerto` de la previsualización, `cache` para mudar las miniaturas a otro disco).
+- **Lo propio va en `local/`** y una actualización nunca lo toca: `local/REGLAS.md` (reglas y gustos de esta máquina), `local/recetas/*.md` (recetas propias), `local/config.json` (`modo` manual/flow, `perfil` de Flow, `puerto` de la previsualización, `cache` para mudar las miniaturas a otro disco).
 - Si la persona marca un error («salió con tres brazos», «se ve pobre»): sumarlo como fila en `local/REGLAS.md` en ese momento, para no repetirlo.
 - Si esa regla le sirve a todo el equipo: decirle a la persona que se la pase a Jeis. Las reglas de la casa (REGLAS.md) las publica solo Jeis.
 - **No editar los archivos de la skill ni hacer commit en esta carpeta.** Si alguien los edita igual, el actualizador guarda una copia en `local/respaldo/` antes de traer la versión nueva.

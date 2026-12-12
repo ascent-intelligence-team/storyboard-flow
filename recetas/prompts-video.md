@@ -1,121 +1,113 @@
-# Receta · Prompts de video (para generar a mano)
+# Receta · Prompts de video (se generan a mano en Flow) · formato Alfred
 
-**Esta skill no genera videos.** Los videos los genera la persona a mano (en Flow, o donde le indique Jeis).
-Lo que hace Claude es dejarle **los prompts listos para copiar**, uno por clip, en el
-**paso 2 · Videos** de la previsualización: agrupados, cada uno con su imagen y un botón Copiar.
+**Esta skill no genera videos.** Los clips los genera la persona a mano en Flow. Claude le deja **los prompts listos
+para copiar**, uno por clip, en el **paso 2 · Videos** de la previsualización (agrupados, cada uno con su imagen y un
+botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json` y se pasa el link.
 
-**Los prompts nunca se pegan en el chat.** Se escriben en `prompts.json` y se pasa el link.
+## Qué hace falta
 
-## Qué hace falta (pedir solo lo que no esté)
+- Las **imágenes aprobadas** (`aprobadas/`): cada clip arranca de una (su primer cuadro). Si no hay, primero el storyboard.
+- El **guion** (la frase exacta de cada clip) y la **ficha** del paso 1 (qué es hablado, qué es b-roll, qué es VO).
 
-- Las **imágenes aprobadas** del trabajo (la carpeta `aprobadas/`: se llena sola cuando la persona elige con ✓ o E): cada clip
-  arranca de una (su primer cuadro). Un prompt por imagen aprobada, en el orden del guion. Si todavía no hay, primero el storyboard.
-- El **guion**: qué frase dice cada clip hablado.
-- Cuáles clips son **hablados** y cuáles **sin voz** (producto, b-roll).
+## Reglas de todos los clips (no se discuten)
+
+- **Una sola toma handheld fija** de principio a fin: leve tremor natural del pulso, sin cambios de ángulo, sin zooms,
+  sin push-in/pull-back, sin cortes internos.
+- **Cuerpo expresivo blindado**: cabeza que se inclina, cejas que marcan, hombros y manos que acompañan, parpadeo.
+  Nunca cuerpo congelado moviendo solo la boca.
+- **Mirada a cámara ~30%** del tiempo (el resto, abajo o al costado con sentido: pensando, recordando). En confesión o
+  experto a cámara puede subir a 60-70%.
+- **Voz 100% argentina porteña** («ll»/«y» como «sh»), segura, nunca sumisa. Nunca neutro, mexicano, colombiano ni de España.
+  El texto es el **exacto** del guion. Si la persona habla, su voz va dentro del clip.
+- **Si va voz en off aparte (ElevenLabs): prompt MUDO**, boca cerrada (reforzado en POSE, AUDIO y NEGATIVE), solo foley.
+- **Cero texto, cero subtítulos, cero música, cero sonido de brillo/sparkle**: siempre en NEGATIVE.
+- **Comprimir**: líneas seguidas con la misma persona y lugar que suman 10 s o menos van en UN clip, con el diálogo en una sola cita.
+- Hablado: Omni, 8-10 s. Sin voz: Veo 3.1 Lite, 6 s. (Si Jeis indicó otro para ese trabajo, manda lo de Jeis.)
+- Nunca nombrar en positivo el trípode, el celular o el soporte: solo «NO se ve».
+
+## Plantillas (van en `"text"` de cada tarjeta, tal cual)
+
+### ESCENA (habla a cámara, lip-sync)
+
+```
+ESCENA N
+
+Video hiperrealista vertical 9:16, X segundos, estilo captura real de iPhone UGC casero, lip-sync castellano porteño rioplatense.
+
+STYLE LOCK: mantener 10000% el look de la imagen adjunta (primer cuadro).
+MUJER/HOMBRE LOCK + OUTFIT LOCK + SET LOCK: la misma persona, ropa y lugar de la imagen adjunta.
+PRODUCT LOCK: [si sale: el mismo producto de la imagen, etiqueta intacta, visible todo el clip].
+POSE LOCK — CUERPO EXPRESIVO BLINDADO: [gestos]. NOT a static frozen body, NOT only the mouth and eyes moving.
+MOVIMIENTO LOCK — UNA SOLA TOMA HANDHELD FIJA: una sola toma de principio a fin, leve tremor natural del pulso, sin zooms, sin cambios de ángulo, sin cortes.
+FRAMING LOCK: [plano], vertical 9:16, leve ladeo natural mantenido. El teléfono NO se ve.
+LUZ Y CALIDAD LOCK: la misma luz de la imagen, grano real de iPhone, colores naturales sin grading.
+AUDIO LOCK — LIP-SYNC 100% ARGENTINO PORTEÑO: voz [mujer/hombre de X años] de Buenos Aires con acento rioplatense marcado, tono [tono], segura. Dice con énfasis en [palabras clave]: "[TEXTO EXACTO DEL GUION]"
+NEGATIVE: NO música; NO sparkle; NO estudio; NO filtro; NO otra persona; NO cuerpo congelado; NO multitoma; NO zooms; NO cortes; NO acento neutro, mexicano, colombiano ni de España; NO texto; NO subtítulos; NO marca de agua.
+```
+
+### B-ROLL (sin diálogo, sin cara)
+
+```
+B-ROLL N
+
+Video hiperrealista vertical 9:16, X segundos, captura real de iPhone UGC [POV cenital / macro] casero, sin diálogo, solo foley.
+
+STYLE LOCK: captura casera honesta e imperfecta, el look de la imagen adjunta.
+MANO LOCK: la misma mano de la imagen (mismo anillo/reloj/manga). Sin cara.
+PRODUCT LOCK — 10000% EXACTO A LA IMAGEN: [producto], etiqueta intacta, una sola unidad, tamaño real.
+POSE LOCK: [acción].
+MOVIMIENTO LOCK — HANDHELD CON TREMOR: cámara en mano con micro-temblor constante del pulso, [movimiento suave].
+AUDIO LOCK — SOLO FOLEY: sin voz; solo [sonidos de la acción].
+NEGATIVE: NO diálogo; NO voz; NO música; NO sparkle; NO cámara estática; NO packshot de estudio; NO fondo negro; NO texto.
+```
+
+### PIXAR / 3D
+
+Igual que ESCENA o B-ROLL con STYLE LOCK «animación 3D estilo Pixar, subsurface scattering, iluminación global»,
+handheld con tremor aunque sea animado, planos distintos entre clips, NEGATIVE contra 2D/anime/cartoon plano.
+**Con narrador en off: BOCA CERRADA** en todos los personajes.
+
+### CTA (siempre al final, aunque el guion no lo detalle)
+
+Producto **centrado** en el cuadro, el **mismo set** del video, push-in sutil lento. **Sin texto en pantalla**: los
+claims, la web y el botón van como placas en la edición. Diseño distinto en cada video.
+
+## La tarjeta de VOZ (ElevenLabs)
+
+Si hay voz en off, sumar un grupo `VO` con una tarjeta: el **guion completo en un solo párrafo** copiable, la voz
+(mujer/hombre, edad, tono porteño) y los segundos de cada clip.
 
 ## Cómo se arma `prompts.json` (en la carpeta del trabajo)
 
 ```json
-{"titulo": "Marca X G3 · prompts de los clips",
- "nota": "Se generan a mano en Flow: subí la imagen como primer cuadro, pegá el prompt y elegí el modelo que dice cada uno.",
+{"titulo": "<Marca> <G#> · prompts de los clips",
+ "nota": "Flow a mano: subí la imagen como primer cuadro, pegá el prompt y elegí el modelo que dice cada uno.",
  "grupos": [
-  {"nombre": "Hooks", "nota": "Hablan a cámara · misma creadora", "prompts": [
-    {"id": "H1", "titulo": "Hook 1 · «No compres MARCA X»", "imagen": "aprobadas/P1A_2.jpg", "modelo": "Omni", "duracion": 8,
-     "json": {"personaje": "…", "accion": "…", "dialogo": "…", "voz": "…", "camara": "…", "manos": "…", "sonido": "…", "reglas": "…"}}]},
-  {"nombre": "Producto y b-roll", "nota": "Sin voz", "prompts": [
-    {"id": "P1", "titulo": "Agarra el frasco de la isla", "imagen": "aprobadas/P4B_1.jpg", "modelo": "Veo 3.1 Lite", "duracion": 6,
-     "json": {"toma": "…", "accion": "…", "mano": "…", "producto": "…", "reglas": "…"}}]}
+  {"nombre": "Hooks", "nota": "hablados · Omni", "prompts": [
+    {"id": "H1", "titulo": "ESCENA 1 · Hook 1 «…» · 8 s · Omni", "imagen": "aprobadas/P1A_1.jpg", "modelo": "Omni", "duracion": 8, "text": "ESCENA 1\n\n…"}]},
+  {"nombre": "B-roll", "nota": "sin voz · Veo 3.1 Lite", "prompts": []},
+  {"nombre": "CTA", "prompts": []},
+  {"nombre": "VO", "prompts": []}
  ]}
 ```
 
-- **Grupos** con nombre claro (Hooks, Cuerpo, Producto y b-roll, Cierre): la persona los abre y cierra.
-- Cada prompt: `id` corto, `titulo` que se entienda de un vistazo, `imagen` (ruta dentro del trabajo), `modelo` y `duracion` sugeridos, y el `json` (o `text`).
-- El botón Copiar copia el JSON en una línea, tal cual hay que pegarlo.
-- Los `id` no se repiten. Al sumar el trabajo (ver «Entregar») la herramienta avisa si hay un id repetido, un prompt sin título o una imagen que no existe: se arregla antes de pasar el link.
+- `id` corto y sin repetir; el `titulo` dice qué es, los segundos y el modelo.
+- Entregar: `"$PY" "$H/tablero.py" "<trabajo>"` (si dice ARREGLAR, arreglar y repetir) y pasar el link con `&vista=prompts`:
+  `[Abrir los prompts para copiar](http://localhost:8794/?t=<clave>&vista=prompts)`.
 
-## Cómo se escribe cada prompt
+## Si un clip sale mal
 
-**Clips hablados** (la persona habla en la generación; su audio es la voz del video):
+1. Si no dijo **qué** salió mal, preguntarlo en una línea. No adivinar.
+2. Si falló en algo que el prompt ya pedía bien (mano rara, cara deformada): generarlo una vez más igual.
+3. Corregir **solo ese prompt** (mismo `id`), con `"nota": "Ahora: …"`. La pestaña lo marca «Corregido · copialo de nuevo».
+4. Si el mismo error aparece en varios, se corrigen todos y se anota la regla en `local/REGLAS.md`.
 
-```json
-{"personaje": "La misma mujer del cuadro inicial: misma cara, mismo pelo, misma ropa. Persona real, NO actriz.",
- "accion": "Arranca con gesto de «pará» con la mano abierta. Mira a la cámara casi todo el tiempo.",
- "dialogo": "No compres MARCA X. Yo la compré dos veces y no era la que vi en internet.",
- "voz": "Mujer argentina de 50 años de Buenos Aires, acento porteño natural, voz media, cálida y firme, tono de contarle a una amiga, ritmo ágil sin pausas largas. Dice SOLO el texto, sin agregar palabras. Es la MISMA voz en todos los clips.",
- "camara": "Selfie con el brazo estirado (el celular NO se ve), leve movimiento natural de mano, mismo encuadre del cuadro inicial.",
- "manos": "Exactamente dos brazos: uno estirado hacia la cámara, la otra mano gesticula. Cinco dedos naturales.",
- "sonido": "Solo su voz y el ambiente suave del lugar. Sin música.",
- "reglas": "Sin texto en pantalla ni subtítulos. La cara no se deforma. Una sola toma continua, look de iPhone UGC."}
-```
+## Lo que aprendimos (24-11)
 
-- **Una frase por clip**: unas 15 a 20 palabras para 8 segundos. Si la frase es más larga, se parte en dos clips.
-- El bloque `voz` es **idéntico en todos los clips** de esa persona (copiado letra por letra): así suena igual.
-- El `dialogo` es el texto exacto del guion. Nada de «dice algo como…».
-- **Nunca nombrar en positivo** el trípode, el celular o el soporte: Flow los dibuja. Solo «NO se ve».
-
-**Clips sin voz** (producto, b-roll):
-
-```json
-{"toma": "Macro del frasco sobre la isla de mármol, cámara quieta.",
- "accion": "La mano entra por la derecha, agarra el frasco y lo acerca al lente.",
- "mano": "Mujer de 50 años, piel clara, uñas cortas nude, manga de cárdigan beige. Una sola mano, cinco dedos.",
- "producto": "EXACTAMENTE el frasco del cuadro inicial: etiqueta intacta y legible, una sola unidad, tamaño real (unos 9 cm).",
- "reglas": "Nada nuevo entra en cuadro. Sin texto, sin música. Una sola toma continua."}
-```
-
-- Producto sobre una mesada: **cámara quieta**. Si la cámara se acerca, aparecen unidades de más.
-- La mano siempre descrita (de quién es), aunque la cara no salga.
-
-**Modelo y duración** (sugeridos, van en `modelo` y `duracion`): lo hablado con Omni, 8 o 10 segundos; lo sin voz con el modelo más barato (Veo 3.1 Lite), 6 segundos. Si Jeis indicó otra cosa para ese trabajo, manda lo que dijo Jeis.
-
-## Entregar
-
-```bash
-"$PY" "$H/tablero.py" "<trabajo>"     # imprime la dirección del trabajo y la de sus prompts; si dice ARREGLAR, arreglar y repetir
-```
-
-Pasarle el link con nombre, directo a la pestaña: `[Abrir los prompts para copiar](http://localhost:8794/?t=<clave>&vista=prompts)`
-y explicarle en tres líneas:
-
-- «**Copiar imagen**» y pegala (o subila) como primer cuadro donde generás.
-- «**Copiar prompt**» y pegalo. Arriba de cada uno dice el modelo y los segundos.
-- Cuando ese clip ya salió bien, «**Marcar hecho**». Si uno sale mal o lo querés distinto, decime cuál y qué cambiar, y te lo corrijo ahí mismo.
-
-## Si un clip sale mal o lo quiere distinto
-
-La persona lo dice en el chat con el código del prompt: «el H2 salió mal, se ríe todo el tiempo», «el P1 lo quiero más de cerca».
-
-1. Si no dijo **qué** salió mal, preguntárselo en una línea (o pedirle una captura del clip). No adivinar.
-2. Si el clip falló en algo que el prompt **ya pedía bien** (una mano rara, la cara se deformó): decirle que lo genere una vez más con el mismo prompt, porque Flow varía de una toma a otra. Recién si repite el error, se cambia el prompt.
-3. Corregir **solo ese prompt** en `prompts.json`, con el **mismo `id`**. Los demás no se tocan, y el bloque `voz` queda idéntico.
-4. Poner en su `nota` qué cambió, en pocas palabras: `"nota": "Ahora: seria, sin sonreír"`.
-5. Avisarle en una línea: «Listo, el H2 ya está corregido en la pestaña: copialo de nuevo.»
-
-La pestaña se actualiza sola, sin recargar: el prompt aparece marcado **«Corregido · copialo de nuevo»** y, si estaba
-como hecho, vuelve a quedar pendiente. Cuando la persona lo copia otra vez, copia la versión nueva.
-
-Si el mismo error aparece en varios prompts (todas sonríen de más, en todas se ve el celular), se corrigen todos los
-que lo tengan y se anota la regla en `local/REGLAS.md` para no repetirlo en el próximo trabajo.
+- El filtro de video de Flow mira la imagen de arranque: en planos de cuerpo, cuadro inicial con contexto y la persona
+  vestida, nunca primeros planos de piel. Palabras neutras: «demostración estética casera», «natural y no sensual».
 
 ## Revisar antes de entregar
 
-Cada prompt tiene su imagen · los hablados llevan el diálogo exacto y el mismo bloque de voz · ninguna frase
-pasa las 20 palabras · no se nombra trípode ni celular en positivo · las manos están descritas ·
-los títulos se entienden sin abrir el prompt.
-
-## Lo que aprendimos en la prueba del 24-11 (dos guiones de prueba)
-
-- **El filtro de video de Flow mira la imagen de arranque, no solo el texto.** Un primer plano de un muslo envuelto en film
-  se rechazó dos veces aunque se reescribió el prompt; pasó al cambiar el primer cuadro por un plano más abierto con
-  contexto (de la cintura para abajo, remera, el rollo de film en la mano, el living). En planos de cuerpo: cuadro inicial
-  con contexto y la persona vestida, nunca primeros planos de piel.
-- **Palabras neutras:** «demostración estética casera», «mujer adulta», «natural y no sensual». Nunca «aprieta»,
-  «comprime» o «se tensa» sobre el cuerpo. Anatomía: «infografía médica educativa, sin sangre ni heridas».
-- **El modelo, bien a la vista:** clip sin voz → **Veo 3.1 Lite** (el más barato); clip con voz → Omni. El `titulo` de la
-  tarjeta lo dice («sin voz · Veo 3.1 Lite»), porque los editores eligen el modelo a mano.
-- **Animación con voz en off:** sumar un grupo `VO` con una tarjeta que tiene el texto completo de la voz y los segundos
-  de cada clip, para grabarla o generarla aparte.
-- **Multitoma (en prueba):** para clips más épicos, un campo `tomas` con 3 planos por segundos (`0-3`, `3-6`, `6-8`),
-  «CORTE a…» en cada uno, mismo sujeto y estilo, 8 s, Veo 3.1 Fast (Lite suele dar un solo plano). Todavía falta ver el
-  resultado: usarlo solo si la persona lo pide.
-
+Cada clip contra su plano de la referencia (función y duración) · diálogo exacto · una sola toma · AUDIO LOCK porteño
+· NEGATIVE completo · CTA incluido · tarjeta VO si corresponde.

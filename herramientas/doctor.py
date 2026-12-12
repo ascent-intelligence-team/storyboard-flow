@@ -3,7 +3,7 @@
 
   <python de la skill> doctor.py            chequeo rápido, sin abrir Flow (2 s)
   <python de la skill> doctor.py --sesion   además abre Flow fuera de pantalla y confirma la sesión (gratis, ~15 s)
-  <python de la skill> doctor.py --prueba   además genera 2 imágenes de prueba y las deja en la previsualización (gratis, ~1 min)
+  <python de la skill> doctor.py --prueba   además genera 2 imágenes de prueba en Flow (modo flow, ventana visible) y las deja en la previsualización
       --perfil X  para probar otro perfil que el de local/config.json
 
 Sale con 0 si todo está listo y con 1 si falta algo (lo lista al final)."""
@@ -171,12 +171,12 @@ def prueba(perfil):
                                            (", con EXACTAMENTE el logo de la imagen impreso en negro en el frente." if refs else "."), "foto": foto}}]}
     comun.guardar_json(carpeta / "tanda.json", tanda)
     print("\nPrueba: 2 imágenes (una con referencia). Tarda alrededor de un minuto…", flush=True)
-    r = subprocess.run([sys.executable, str(H / "pegador.py"), str(carpeta / "tanda.json")] + (["--perfil", perfil] if perfil else []))
+    r = subprocess.run([sys.executable, str(H / "flow.py"), str(carpeta / "tanda.json")] + (["--perfil", perfil] if perfil else []))
     if r.returncode == 0:
         ok("la prueba generó las 2 imágenes: mirarlas en http://localhost:%d/?t=%s" % (comun.config()["puerto"], comun.clave(carpeta)))
     else:
         arreglo = {2: "entrar a Flow (auth login) y repetir", 3: "esperar 30-60 min o usar otro perfil: Flow marcó esta cuenta por actividad inusual",
-                   4: "cerrar el otro pegador y repetir"}.get(r.returncode, "leer el mensaje de arriba y local/prueba/log.txt")
+                   4: "cerrar la otra generación y repetir"}.get(r.returncode, "leer el mensaje de arriba y local/prueba/log.txt")
         falta("la prueba de imágenes no terminó (código %d)" % r.returncode, arreglo)
 
 

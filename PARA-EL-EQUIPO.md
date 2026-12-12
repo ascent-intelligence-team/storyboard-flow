@@ -1,13 +1,13 @@
 # Imágenes con Claude · guía para el equipo de Ascent
 
-Con esto le pedís a Claude todas las imágenes de un video (la creadora, el storyboard, escenas con el producto,
+Con esto le pedís a Claude el proceso completo de un video: entiende el guion y la referencia, arma todas las imágenes (la creadora, el storyboard, escenas con el producto,
 antes y después) y te llegan en minutos, sin hacerlas a mano en Flow. Funciona en Windows y en Mac.
 
 ## Antes de instalar (una sola vez)
 
 1. **Claude Code** instalado y con tu sesión iniciada: es la app de escritorio de Claude (claude.ai/download), pestaña «Code». Necesita un plan pago de Claude.
 2. **Google Chrome** (en Mac, en la carpeta Aplicaciones).
-3. **La cuenta de Google para Flow** que te indique Jeis.
+3. **Tu cuenta de Google con Flow** (ahí generás las imágenes y los videos).
 
 ## Instalar (5 minutos)
 
@@ -17,8 +17,8 @@ este mensaje tal cual:
 > Instalá la skill de imágenes de Ascent: cloná https://github.com/ascent-intelligence-team/storyboard-flow en ~/.claude/skills/storyboard-flow y seguí su INSTALAR.md paso a paso. No me pidas claves ni tokens por el chat. Avisame cuando tenga que hacer algo yo.
 
 Claude se da cuenta solo de si tu computadora es Windows o Mac e instala lo que corresponde. Mientras instala te va
-a pedir permiso para ejecutar cosas: **aceptá**. A vos te toca una sola cosa: entrar a
-Flow con la cuenta de Google (se abre una ventana de Chrome; cuando veas tus proyectos de Flow, la cerrás).
+a pedir permiso para ejecutar cosas: **aceptá**. Si Jeis te dio acceso a Higgsfield, conectalo en
+Claude (Configuración → Conectores → Higgsfield); si no, no hace falta.
 **Las claves las escribís siempre vos, nunca Claude.** Al final te muestra dos imágenes de prueba.
 
 ## Usar
@@ -63,9 +63,7 @@ Esta skill es solo de imágenes. Para los clips, pedile a Claude **«dame los pr
 
 ## Bueno saber
 
-- Las imágenes **no gastan créditos**. Los videos sí: por eso primero se prueba un clip y después el resto.
+- Las imágenes las generás en Flow (no gastan créditos). Los videos sí: primero se prueba un clip y después el resto.
 - La skill **se actualiza sola** cuando Jeis publica una mejora. Claude te cuenta qué cambió.
 - Si Claude se equivoca en algo («salió con tres brazos», «se ve pobre»), decíselo: lo anota en tus reglas y no lo repite. Si la regla sirve para todos, pasásela a Jeis.
-- **Una tanda grande con todo, y después dejar descansar.** Si se piden muchas tandas seguidas, Flow frena la cuenta un rato por «actividad inusual». La Previsualización te dice a qué hora se puede seguir.
-- En Mac, mientras genera puede verse una ventana de Chrome que se maneja sola: no la cierres.
 - No se hacen caras de personas reales ni testimonios inventados.

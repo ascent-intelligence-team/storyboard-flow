@@ -13,7 +13,8 @@ Las reglas propias de cada máquina van en `local/REGLAS.md` (suman a estas; si 
   - mini trípode;
   - frente al espejo.
   Nunca parece producción de estudio.
-- **Clase media alta, siempre.** Departamento de Palermo:
+- **Clase media alta / alta, siempre: lindo pero creíble** (Jeis 12-12: «casa más alta, sin ser extremadamente lujosa
+  o poco creíble»). Departamento de Palermo, Belgrano o Recoleta:
   - madera clara, lino blanco, plantas grandes, ventanal, mesada de mármol o piedra;
   - **nunca** una mesada cuarteada, un lavadero, una pared vieja o algo roto;
   - el lugar tiene sentido para la escena: la crema de piernas va en el dormitorio o el baño, no en una cocina cualquiera.
@@ -56,7 +57,34 @@ Las reglas propias de cada máquina van en `local/REGLAS.md` (suman a estas; si 
 | Texto o logos que aparecen solos | «Sin texto, sin logos» en todos los prompts. |
 | El cierre con el producto salió como foto de stock (fondo de estudio, sonrisa de publicidad, señalando el pomo) | Aunque el video sea animación, la persona real del cierre se graba como UGC: selfie o celular apoyado en su casa, sonrisa chica a medio hablar, el producto inclinado como al pasar. Nunca fondo de estudio ni pose de señalar. |
 | B-roll y tomas de producto con estética de catálogo o Pinterest (sombras de hojas, luz perfecta, todo decorado): poco reales | Pedirlas como foto COMÚN de iPhone sin editar, de WhatsApp: colores neutros de celular, encuadre algo torcido, objetos de todos los días (cargador, vaso, bolsa), piel con lunares, pecas y venitas, sin brillo de retoque. |
+| Selfie: la IA dibuja el celular en la mano o en la oreja (12-12) | Describir la imagen DESDE la cámara frontal: «la imagen ES lo que ve esa cámara», «brazo estirado hacia la lente que sale por el borde, la mano FUERA de cuadro». El celular solo en el negativo: «NO se ve ningún teléfono, no es selfie de espejo». Jeis: «increíble» |
+| Con Soul (Higgsfield) la creadora salió otra persona (12-12) | Soul toma la referencia como estilo, no como identidad. Con referencia de creadora o producto: Nano Banana 2, con la creadora como PRIMERA referencia |
+| Planos de cuerpo sin cara (POV de piernas) salían «falsos»: piel lisa, brillosa, bronceada (12-12) | Esos planos van con **Soul sin referencias** (no hace falta la cara): piel mate con pecas y venitas, rodillas reales. Jeis: «esta está muy buena» |
+| Soul agregó la interfaz de una historia de Instagram (usuario, X) (12-12) | Nunca escribir «WhatsApp», «Instagram» ni «historia» en el prompt; decir «foto original de la cámara, tal cual salió de la galería» y prohibir «interfaz de app, usuario, íconos, barras». Si igual sale, recortar arriba y abajo manteniendo 9:16 |
+| La etiqueta del producto salió en blanco (12-12) | Nunca pedir el producto «desenfocado» o «atrás»: siempre «etiqueta nítida, legible y al derecho» |
 | La persona salió «cansada» y editar la foto no la arregló | Editar conserva la cara. Si la persona no gusta, se genera de nuevo con «fresca, descansada, maquillaje suave» desde el prompt; no se edita. |
+
+## Método Alfred (el editor con mejor calidad · incorporado el 12-12)
+
+- **Orden fijo:** 1) entender guion y referencia (`recetas/entender.md`, ficha que confirma la persona) → 2) imágenes
+  (POLA MADRE primero, esperar aprobación, después el resto) → 3) prompts de video → 4) montaje.
+- **La referencia se analiza apenas llega**, sin esperar a que lo pidan. Sin foto del producto no se arma nada con producto.
+- **Plantillas LOCK** para toda imagen y todo clip (`recetas/plantillas.md`, `recetas/prompts-video.md`): las partes
+  fijas se copian, no se reescriben.
+- **Producto 10000% exacto a la foto**: nunca inventado ni redibujado; tamaño real (~un tercio del ancho del torso,
+  nunca gigante); visible en cuadro en todo el clip cuando la persona lo tiene.
+- **Personas argentinas**, edad coherente con la marca (si apunta a 38+, caras maduras reales), cuerpos variados.
+  Varias personas en un plano: cada una claramente distinta. Al cambiar de personaje entre videos, diferenciarlo mucho.
+- **Vestuario con personalidad** (nada de remera blanca lisa genérica); misma ropa solo dentro de la misma situación.
+- **Sets específicos y vividos**, con objetos concretos. Nada de mate/yerba como prop por defecto.
+- **CTA final siempre**, aunque el guion no lo pida. Producto centrado, mismo set del video.
+- **Correcciones:** cambiar solo lo marcado, el resto igual. Toda corrección vale para los próximos trabajos.
+- **Chequeo final:** cada plano contra su plano de la referencia (función y duración) y contra estas reglas.
+
+**Lo que Jeis decidió el 12-12 donde Alfred decía otra cosa:** nunca demacradas (maquillaje leve, frescas, luz de
+ventana de costado) · casas de clase media alta / alta creíbles, no «comunes» · **cero texto en imágenes y videos**,
+también en el CTA (claims, web y botón van como placas en edición; la única excepción es la pizarra, donde el texto
+ES el formato).
 
 ## Lo que no se hace (legal y de las plataformas)
 

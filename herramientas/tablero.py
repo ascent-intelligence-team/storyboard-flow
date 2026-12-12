@@ -435,6 +435,14 @@ def encolar_toma(base, archivo):
     p = prompts_de(base).get(i)
     if not p:
         return "No encontré el prompt de esa imagen: pedile el cambio a Claude."
+    if comun.leer_json(base / "estado.json", {}).get("motor") == "higgsfield" or comun.config().get("modo", "manual") != "flow":
+        # Modo manual o Higgsfield: la toma queda anotada y Claude la suma cuando la persona dice «listo».
+        ruta = base / "otra_toma.json"
+        ids = comun.leer_json(ruta, [])
+        if i not in ids:
+            ids.append(i)
+            comun.guardar_json(ruta, ids)
+        return ""
     c = COLA.setdefault(comun.clave(base), {"tandas": {}, "ultimo": 0})
     ids = c["tandas"].setdefault(p["tanda"], [])
     if i not in ids:
@@ -461,7 +469,7 @@ def despachar():
                 del c["tandas"][tanda]
                 if not c["tandas"]:
                     COLA.pop(k, None)
-                comun.suelto([comun.python_skill(), str(AQUI / "pegador.py"), str(base / tanda)] + ids + ["--sin-tablero"])
+                comun.suelto([comun.python_skill(), str(AQUI / "flow.py"), str(base / tanda)] + ids)
                 time.sleep(4)  # el pegador escribe su estado enseguida: desde ahí cuenta como «viva»
                 break
         except Exception:  # noqa: BLE001 - la cola nunca tira abajo la previsualización
@@ -638,6 +646,11 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                 return self._json({"error": error}, 400) if error else self._json({"ok": True, "descanso": descanso()})
             if u.path == "/api/quitar_toma":
                 COLA.pop(k, None)
+                if base is not None:
+                    try:
+                        (base / "otra_toma.json").unlink()
+                    except OSError:
+                        pass
                 return self._json({"ok": True})
             if u.path == "/api/renombrar":
                 nombre = " ".join(str(cuerpo.get("nombre", "")).split())[:80]

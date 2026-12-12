@@ -2,6 +2,15 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.0.0 · 12-12-2026
+
+- **Proceso estándar de Ascent (método Alfred):** 1) entender el guion y la referencia en una ficha que confirmás, 2) storyboard visual, 3) prompts de video para Flow, 4) montaje. Siempre en ese orden.
+- **Las imágenes las generás vos en Flow, copiando y pegando** las tarjetas que te deja la skill en la previsualización (con qué referencias subir). Las bajás a la carpeta «entrantes» y Claude las ubica solas en su plano. Simple y sin que nada se trabe.
+- La creadora nueva y los planos sin cara los hace Claude con Higgsfield Soul, si tu Claude tiene Higgsfield conectado.
+- Los editores con experiencia tienen un modo automático nuevo que genera en Flow solo (el viejo pegador dejó de andar con el Flow nuevo).
+- **Plantillas LOCK fijas** para cada tipo de imagen y de clip (POLA MADRE, escenas con producto, b-roll, ESCENA con lip-sync porteño, B-ROLL, CTA): todos sacan la misma calidad.
+- Nuevas reglas: casas de clase media alta / alta creíbles, nunca demacradas, cero texto en imágenes y videos, y cómo pedir selfies sin que aparezca el celular.
+
 ## 2.5.3 · 05-12-2026
 
 - **Instalar es más fácil:** la skill ya no pide cuenta de GitHub ni invitación. Un editor nuevo pega un solo mensaje en Claude y listo. A los que ya la tienen no les cambia nada.

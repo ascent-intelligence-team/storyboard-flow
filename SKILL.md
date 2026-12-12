@@ -21,8 +21,11 @@ SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/
 - Si dice `ACTUALIZADA`: volver a leer este archivo y REGLAS.md, y contarle a la persona en una línea qué cambió.
 - Si dice `REINSTALAR`: correr el instalador que indica y seguir.
 - Leer entero [REGLAS.md](REGLAS.md) y `local/REGLAS.md` antes de escribir un solo prompt.
-- El **modo** de esta máquina está en `local/config.json` → `"modo"`: `manual` (por defecto) o `flow` (automático, solo
-  editores con experiencia y Jeis). No se le pregunta a la persona: se usa el que está.
+- El **modo** de esta máquina: `"$PY" "$H/modo.py"` → `manual` (la persona genera en Flow con las tarjetas) o
+  automático (`flow`: Claude genera solo en Flow). Quien ya generaba en automático antes de la 3.0 sigue en automático;
+  una instalación nueva arranca en manual. No se le pregunta: se usa el que está.
+  Si la persona pide cambiar («pasame a modo manual», «quiero el automático»): `"$PY" "$H/modo.py" manual` o
+  `"$PY" "$H/modo.py" automatico`, y avisarle en una línea. Puede cambiar cuando quiera, también a mitad de un trabajo.
 
 ## 1 · El proceso (siempre en este orden, con una aprobación en cada paso)
 

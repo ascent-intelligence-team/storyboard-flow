@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.0.1 · 12-12-2026
+
+- **Elegís el modo:** decile a Claude «pasame a modo manual» (generás vos en Flow con las tarjetas) o «pasame a modo automático» (Claude genera solo en Flow). Si ya usabas el automático, seguís en automático.
+
 ## 3.0.0 · 12-12-2026
 
 - **Proceso estándar de Ascent (método Alfred):** 1) entender el guion y la referencia en una ficha que confirmás, 2) storyboard visual, 3) prompts de video para Flow, 4) montaje. Siempre en ese orden.

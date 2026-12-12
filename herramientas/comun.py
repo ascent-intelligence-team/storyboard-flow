@@ -56,9 +56,25 @@ def guardar_json(ruta, datos):
 def config():
     """local/config.json con lo de esta máquina (perfil de Flow, puerto del tablero...)."""
     # "pausa": segundos al azar entre un prompt y el siguiente (ritmo de persona; ver SKILL.md §7). [0, 0] la apaga.
-    c = {"perfil": "trabajo", "puerto": PUERTO, "pausa": [6, 12], "modo": "manual"}
-    c.update(leer_json(LOCAL / "config.json"))
+    c = {"perfil": "trabajo", "puerto": PUERTO, "pausa": [6, 12]}
+    propio = leer_json(LOCAL / "config.json")
+    c.update(propio)
+    if "modo" not in propio:
+        # 3.0: quien ya generaba en automático (tiene trabajos hechos) sigue en automático; una instalación nueva, manual.
+        c["modo"] = "flow" if (LOCAL / "trabajos.json").exists() else "manual"
+        try:
+            guardar_json(LOCAL / "config.json", dict(propio, modo=c["modo"]))
+        except OSError:
+            pass
     return c
+
+
+def cambiar_modo(modo):
+    """«pasame a modo manual / automático»: lo deja anotado en local/config.json."""
+    propio = leer_json(LOCAL / "config.json")
+    propio["modo"] = modo
+    guardar_json(LOCAL / "config.json", propio)
+    return modo
 
 
 def entorno():

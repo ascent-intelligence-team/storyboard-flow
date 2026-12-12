@@ -23,6 +23,8 @@ Claude (Configuración → Conectores → Higgsfield); si no, no hace falta.
 
 ## Usar
 
+En cualquier chat de Claude Code escribí **`/director-ascent`** y pegá el guion, la referencia y la foto del producto. También arranca sola si le hablás de un guion o de imágenes.
+
 Pedile lo que necesites, con tus palabras:
 
 - «Necesito una creadora de 50 años para Marca X.»

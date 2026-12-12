@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.0.2 · 12-12-2026
+
+- **Nuevo nombre: Director Ascent.** Se llama escribiendo **/director-ascent** en el chat. (El nombre viejo también sigue andando.)
+
 ## 3.0.1 · 12-12-2026
 
 - **Elegís el modo:** decile a Claude «pasame a modo manual» (generás vos en Flow con las tarjetas) o «pasame a modo automático» (Claude genera solo en Flow). Si ya usabas el automático, seguís en automático.

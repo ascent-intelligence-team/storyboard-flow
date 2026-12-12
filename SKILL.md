@@ -1,9 +1,11 @@
 ---
-name: storyboard-flow
+name: director-ascent
 description: El proceso estándar de Ascent para pasar de un guion a imágenes y prompts de video con la misma calidad en todo el equipo (método de Alfred) - 1) entender el guion, el pedido y la referencia en una ficha, 2) el storyboard visual (POLA MADRE de la creadora, escenas UGC con el producto, b-roll, producto, antes y después, 3D, pizarra) con plantillas LOCK fijas, que el editor genera a mano en Flow copiando y pegando (o Claude en automático para los editores con experiencia), 3) los prompts de video formato ESCENA/B-ROLL/CTA listos para copiar en Flow. Todo se ve y se elige en la Previsualización de Ascent (una página en la computadora de la persona). Se instala sola en Windows y Mac y se actualiza sola. Usar cuando llegue un guion, una referencia o un pedido de imágenes, storyboard, creadora, polaroid, escenas, producto, antes y después, prompts de video o de clips, la previsualización, Flow, o instalar y actualizar estas herramientas.
 ---
 
-# storyboard-flow · el proceso de Ascent, igual para todos
+# Director Ascent · el proceso de Ascent, igual para todos
+
+Se llama con **`/director-ascent`** (o sola, cuando la persona pasa un guion, una referencia o pide imágenes).
 
 Responder en español, corto y simple: la persona es editor, no programador. **Una cosa por vez**: decirle solo lo que
 tiene que hacer ahora. Nunca pegar prompts largos en el chat: van a la previsualización con un botón Copiar.

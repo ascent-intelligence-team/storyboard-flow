@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.0.8 · 12-12-2026
+
+- **Se actualiza sola mucho más seguido:** cada vez que usás la skill busca si hay mejoras (como mucho cada 10 minutos) y se las aplica sola. No tenés que pedir nada.
+
 ## 3.0.7 · 12-12-2026
 
 - Claude ahora **comprueba** que Higgsfield esté conectado antes de hacer la creadora (antes podía darlo por desconectado sin probar y hacerla con Flow). Si de verdad no anda, te avisa y espera qué querés hacer.

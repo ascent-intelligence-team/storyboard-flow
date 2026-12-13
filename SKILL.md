@@ -16,7 +16,7 @@ tiene que hacer ahora. Nunca pegar prompts largos en el chat: van a la previsual
 agregar, sacar, resumir ni «mejorar» palabras; si algo parece mal, se le avisa al editor y se espera. Solo se cambia
 lo que el editor pida explícitamente (REGLAS.md, «Regla Nº 1»).
 
-## 0 · Al empezar (cada sesión)
+## 0 · Al empezar (cada sesión, cada trabajo nuevo y cada paso)
 
 ```bash
 SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/local/python.txt" 2>/dev/null)"
@@ -24,7 +24,11 @@ SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/
 ```
 
 - Si `local/python.txt` no existe o el comando falla: la skill no está instalada. Seguir [INSTALAR.md](INSTALAR.md).
-- Si dice `ACTUALIZADA`: volver a leer este archivo y REGLAS.md, y contarle a la persona en una línea qué cambió.
+- Correr `actualizar.py --rapido` **también al arrancar cada trabajo nuevo y antes de cada paso** (ficha, imágenes,
+  videos): tarda un segundo y busca como mucho cada 10 minutos. Así los arreglos le llegan al editor solos, sin que
+  tenga que pedir nada.
+- Si dice `ACTUALIZADA`: volver a leer este archivo y REGLAS.md **antes de seguir**, y contarle a la persona en una línea
+  qué cambió.
 - Si dice `REINSTALAR`: correr el instalador que indica y seguir.
 - Leer entero [REGLAS.md](REGLAS.md) y `local/REGLAS.md` antes de escribir un solo prompt.
 - El **modo** de esta máquina: `"$PY" "$H/modo.py"` → `manual` (la persona genera en Flow con las tarjetas) o

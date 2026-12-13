@@ -2,7 +2,7 @@
 """Actualizador de storyboard-flow: baja la versión nueva de la skill SIN perder lo tuyo.
 
   <python de la skill> actualizar.py            busca y aplica la versión nueva
-  <python de la skill> actualizar.py --rapido   lo mismo, pero como mucho una vez cada 12 horas (arranque de cada sesión)
+  <python de la skill> actualizar.py --rapido   lo mismo, pero como mucho una vez cada 10 minutos (cada vez que se usa la skill)
   <python de la skill> actualizar.py --ver      solo dice si hay versión nueva, sin tocar nada
 
 Lo tuyo vive en local/ (reglas propias, configuración, recetas propias) y una actualización NUNCA lo toca.
@@ -62,8 +62,8 @@ def main():
     sello = LOCAL / "ultima-busqueda.txt"
     LOCAL.mkdir(parents=True, exist_ok=True)
     v0 = comun.version()
-    if "--rapido" in args and sello.exists() and time.time() - sello.stat().st_mtime < 12 * 3600:
-        print("storyboard-flow %s (ya se buscó versión nueva hace %.0f h)" % (v0, (time.time() - sello.stat().st_mtime) / 3600))
+    if "--rapido" in args and sello.exists() and time.time() - sello.stat().st_mtime < 10 * 60:  # 3.0.8: cada 10 min (antes 12 h)
+        print("storyboard-flow %s (ya se buscó versión nueva hace %.0f min)" % (v0, (time.time() - sello.stat().st_mtime) / 60))
         return pin()
     if not (SKILL / ".git").exists() or not shutil.which("git"):
         print("storyboard-flow %s: la skill no vino de GitHub, no se actualiza sola." % v0)

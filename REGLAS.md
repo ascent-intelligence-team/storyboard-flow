@@ -114,8 +114,8 @@ ES el formato).
 
 - **Esta skill no genera videos.** Cada persona genera sus clips a mano; Claude le deja los prompts en el paso 2 · Videos del centro de control. Nunca veinte prompts pegados en el chat.
 - Se anima **la imagen aprobada** (va como primer cuadro): si la foto está bien, el clip falla mucho menos.
-- **La creadora habla en la generación.** El prompt lleva el diálogo exacto y un bloque de voz **idéntico en todos los clips** (edad, acento porteño, tono). Nunca se reemplaza su voz por otra.
-- **Una frase por clip**: 15 a 20 palabras para 8 segundos. Lo que se pasa, se parte en dos clips.
+- **La creadora habla en la generación.** El prompt lleva el diálogo exacto y un bloque de voz **idéntico en todos los clips** (edad, acento del mercado del cliente, tono), escrito en lenguaje natural al principio del prompt. Nunca se reemplaza su voz por otra.
+- **Duración = palabras ÷ 3,3 + 1,2 s** (mínimo 3, máximo 10). Si una frase no entra en 10 s, se parte en dos clips (sin cambiar palabras). Clip más largo que la frase = voz lenta con pausas.
 - Lo hablado con Omni; lo sin voz (macro, b-roll) con el modelo más barato. Cada prompt dice el modelo y los segundos.
 - Nunca se nombra en positivo el trípode, el celular o el soporte (Flow los dibuja): solo «NO se ve».
 - Los videos gastan créditos de la cuenta de quien los genera: por eso primero se prueba **un** clip, y recién después el resto.

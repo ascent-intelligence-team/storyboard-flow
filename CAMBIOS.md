@@ -2,6 +2,12 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.1.0 · 12-12-2026
+
+- **Voces más naturales en los videos:** la voz se describe al principio del prompt como habla una persona real (rápido, sin pausas, como contándole a un amigo). Antes, el formato técnico daba una voz robótica y lenta.
+- **Los segundos de cada clip salen de las palabras** (palabras ÷ 3,3 + 1,2): así la creadora no estira la frase con pausas.
+- **Acento según el país del cliente:** porteño para Argentina, madrileño castizo para España. La ficha lo anota.
+
 ## 3.0.9 · 12-12-2026
 
 - **La previsualización ahora se llama «Centro de control».** En la carpeta de cada trabajo está «ABRIR CENTRO DE CONTROL.html».

@@ -19,7 +19,17 @@ botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json`
   experto a cámara puede subir a 60-70%.
 - **El diálogo es el del guion palabra por palabra** (Regla Nº 1): ni una palabra agregada, sacada o cambiada. En el
   AUDIO LOCK va siempre «Dice SOLO este texto, palabra por palabra, sin agregar ni sacar nada».
-- **Voz 100% argentina porteña** («ll»/«y» como «sh»), segura, nunca sumisa. Nunca neutro, mexicano, colombiano ni de España.
+- **La voz va en lenguaje natural, al principio del prompt** (reporte del 12-12, G22): el AUDIO en bloque técnico LOCK
+  da voz de locutora, robótica y lenta. Se describe **cómo habla**: «como una persona real contándole algo a un amigo,
+  NO leyendo; arranca a hablar YA en el primer cuadro; ritmo rápido de TikTok, sin pausas largas; entonación que sube
+  y baja». Y en el NEGATIVE: «NO hablar lento, NO pausas largas, NO voz robótica».
+- **Duración según las palabras: segundos ≈ palabras ÷ 3,3 + 1,2** (mínimo 3, máximo 10; redondear para arriba).
+  Si el clip dura más de lo que lleva decir la frase, Omni la estira con pausas. 17 palabras → 7 s, no 10.
+- **Acento según el mercado del cliente** (está en la ficha), idéntico en todos los clips de esa persona:
+  - **Argentina:** «argentina porteña de Buenos Aires, acento rioplatense marcado ("ll" e "y" como "sh")». Nunca neutro, mexicano, colombiano ni de España.
+  - **España:** «madrileña, acento castizo de Madrid, la "s" marcada, la "z" de España» («norte de España» no convenció). Nunca latino.
+  - Otro país: preguntarle al editor cómo describirlo antes de armar los prompts.
+  Siempre segura, nunca sumisa.
   El texto es el **exacto** del guion. Si la persona habla, su voz va dentro del clip.
 - **Si va voz en off aparte (ElevenLabs): prompt MUDO**, boca cerrada (reforzado en POSE, AUDIO y NEGATIVE), solo foley.
 - **Cero texto, cero subtítulos, cero música, cero sonido de brillo/sparkle**: siempre en NEGATIVE.
@@ -34,7 +44,7 @@ botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json`
 ```
 ESCENA N
 
-Video hiperrealista vertical 9:16, X segundos, estilo captura real de iPhone UGC casero, lip-sync castellano porteño rioplatense.
+Video vertical 9:16, X segundos (palabras ÷ 3,3 + 1,2), selfie real de iPhone UGC casero. [Mujer/Hombre] de [edad] años, [ACENTO DEL MERCADO], habla como una persona real contándole algo a un amigo, NO leyendo: arranca a hablar YA en el primer cuadro, ritmo rápido de TikTok sin pausas largas, entonación que sube y baja, segura. Dice SOLO este texto, palabra por palabra, sin agregar ni sacar nada: "[TEXTO EXACTO DEL GUION]"
 
 STYLE LOCK: mantener 10000% el look de la imagen adjunta (primer cuadro).
 MUJER/HOMBRE LOCK + OUTFIT LOCK + SET LOCK: la misma persona, ropa y lugar de la imagen adjunta.
@@ -43,8 +53,8 @@ POSE LOCK — CUERPO EXPRESIVO BLINDADO: [gestos]. NOT a static frozen body, NOT
 MOVIMIENTO LOCK — UNA SOLA TOMA HANDHELD FIJA: una sola toma de principio a fin, leve tremor natural del pulso, sin zooms, sin cambios de ángulo, sin cortes.
 FRAMING LOCK: [plano], vertical 9:16, leve ladeo natural mantenido. El teléfono NO se ve.
 LUZ Y CALIDAD LOCK: la misma luz de la imagen, grano real de iPhone, colores naturales sin grading.
-AUDIO LOCK — LIP-SYNC 100% ARGENTINO PORTEÑO: voz [mujer/hombre de X años] de Buenos Aires con acento rioplatense marcado, tono [tono], segura. Dice SOLO este texto, palabra por palabra, sin agregar ni sacar nada, con énfasis en [palabras clave]: "[TEXTO EXACTO DEL GUION]"
-NEGATIVE: NO música; NO sparkle; NO estudio; NO filtro; NO otra persona; NO cuerpo congelado; NO multitoma; NO zooms; NO cortes; NO acento neutro, mexicano, colombiano ni de España; NO texto; NO subtítulos; NO marca de agua.
+AUDIO: solo su voz (lip-sync) y el ambiente suave del lugar; énfasis natural en [palabras clave].
+NEGATIVE: NO hablar lento; NO pausas largas; NO voz robótica ni de locutora; NO música; NO sparkle; NO estudio; NO filtro; NO otra persona; NO cuerpo congelado; NO multitoma; NO zooms; NO cortes; NO [acentos que no van]; NO texto; NO subtítulos; NO marca de agua.
 ```
 
 ### B-ROLL (sin diálogo, sin cara)
@@ -77,7 +87,7 @@ claims, la web y el botón van como placas en la edición. Diseño distinto en c
 ## La tarjeta de VOZ (ElevenLabs)
 
 Si hay voz en off, sumar un grupo `VO` con una tarjeta: el **guion completo en un solo párrafo** copiable, la voz
-(mujer/hombre, edad, tono porteño) y los segundos de cada clip.
+(mujer/hombre, edad, acento del mercado) y los segundos de cada clip.
 
 ## Cómo se arma `prompts.json` (en la carpeta del trabajo)
 
@@ -111,5 +121,5 @@ Si hay voz en off, sumar un grupo `VO` con una tarjeta: el **guion completo en u
 
 ## Revisar antes de entregar
 
-Cada clip contra su plano de la referencia (función y duración) · diálogo exacto · una sola toma · AUDIO LOCK porteño
+Cada clip contra su plano de la referencia (función y duración) · diálogo exacto · una sola toma · voz natural al principio con el acento del mercado · segundos según las palabras
 · NEGATIVE completo · CTA incluido · tarjeta VO si corresponde.

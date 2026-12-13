@@ -5,8 +5,8 @@
   <py> manual.py entrantes <tanda.json>            hoja numerada con lo que la persona bajó a <trabajo>/entrantes/
   <py> manual.py asignar <tanda.json> 1=P3A 2=P4B  mueve cada imagen numerada a <out>/<ID>_<n>.jpg
 
-Las tarjetas van en un grupo propio de prompts.json (no tocan los grupos de video). Cada tarjeta dice qué
-referencias subir, tiene «Copiar imagen» (la referencia principal) y «Copiar prompt».
+Las tarjetas van en tarjetas.json y la previsualización las muestra en su propio paso, «1 · Generar en Flow»
+(los prompts de video siguen en prompts.json, paso «Videos»). Cada tarjeta muestra las referencias para subir.
 """
 import json, sys
 from pathlib import Path
@@ -14,7 +14,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import comun  # noqa: E402
 
-GRUPO = "1 · Imágenes para generar (a mano en Flow)"
 
 
 def cargar(tanda):
@@ -44,23 +43,22 @@ def cmd_prompts(t):
     tarjetas = []
     for p in cfg["prompts"]:
         refs = list(p.get("refs", cfg.get("refs", [])))
-        sube = " + ".join(Path(r).name for r in refs) if refs else "sin referencias"
-        primera = p.get("titulo") or resumen(texto(p))
-        tarjetas.append({"id": p["id"], "titulo": "%s · %s · subí: %s" % (p["id"], primera, sube),
-                         "modelo": cfg.get("modelo_manual", "Flow · imagen"),
-                         "duracion": 0, "text": texto(p), "nota": "Referencias para subir: " + sube})
+        tarjetas.append({"id": p["id"], "titulo": p.get("titulo") or resumen(texto(p)), "text": texto(p), "refs": refs,
+                         "nota": ("Subí: " + " + ".join(Path(r).stem for r in refs)) if refs else "Sin referencias"})
         if refs:
             tarjetas[-1]["imagen"] = refs[0]
-    ruta = base / "prompts.json"
-    pj = comun.leer_json(ruta, {}) or {"titulo": cfg.get("titulo", "") + " · prompts", "grupos": []}
-    pj["grupos"] = [g for g in pj.get("grupos", []) if g.get("nombre") != GRUPO]
-    pj["grupos"].insert(0, {"nombre": GRUPO, "nota": "En Flow: subí las referencias que dice cada tarjeta, pegá el prompt, "
-                            "generá y bajá la imagen a la carpeta «entrantes» del trabajo. Cuando termines, decile «listo» a Claude.",
-                            "prompts": tarjetas})
-    comun.guardar_json(ruta, pj)
+    comun.guardar_json(base / "tarjetas.json", {"titulo": cfg.get("titulo", ""), "grupos": [{"nombre": "Imágenes", "prompts": tarjetas}]})
+    # 3.0.4 las ponía dentro de prompts.json (paso «Videos»): se sacan de ahí
+    pj = comun.leer_json(base / "prompts.json", {})
+    if isinstance(pj, dict) and any(g.get("nombre", "").startswith("1 · Imágenes para generar") for g in pj.get("grupos", [])):
+        pj["grupos"] = [g for g in pj["grupos"] if not g.get("nombre", "").startswith("1 · Imágenes para generar")]
+        if pj["grupos"]:
+            comun.guardar_json(base / "prompts.json", pj)
+        else:
+            (base / "prompts.json").unlink()
     (base / "entrantes").mkdir(exist_ok=True)
     url = comun.asegurar_tablero(base, cfg.get("titulo", ""))
-    print("tarjetas: %d · %s&vista=prompts" % (len(tarjetas), url))
+    print("tarjetas: %d · %s&vista=tarjetas" % (len(tarjetas), url))
     print("carpeta para bajar las imágenes: %s" % (base / "entrantes"))
     return 0
 

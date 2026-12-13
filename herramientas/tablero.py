@@ -18,7 +18,7 @@ import seleccion  # noqa: E402
 
 AQUI = Path(__file__).resolve().parent
 WEB = AQUI / "tablero"
-SALTAR = {"frames", "web", "__pycache__", "node_modules", ".git", "cache", "aprobadas"}  # aprobadas: copias de las elegidas (ya se ven en «Elegidas»)
+SALTAR = {"frames", "web", "__pycache__", "node_modules", ".git", "cache", "aprobadas", "entrantes"}  # aprobadas: copias de las elegidas (ya se ven en «Elegidas»)
 FINALES = ("listo", "incompleta", "marcada", "sin_sesion", "ocupado", "error")
 _dim, _res, _candado = {}, {}, threading.Lock()
 _marcas = threading.Lock()  # la selección se lee, cambia y guarda de a una
@@ -161,16 +161,19 @@ def secciones_de(base, plano_de):
     return out
 
 
-def prompts_copiar(base, resumen=False):
+ARCHIVOS = {"prompts": "prompts.json", "tarjetas": "tarjetas.json"}  # tarjetas = imágenes para generar a mano (modo manual)
+
+
+def prompts_copiar(base, resumen=False, archivo="prompts.json"):
     """prompts.json del trabajo: los prompts que la persona va a pegar A MANO (por ejemplo los de video), agrupados,
     cada uno con su imagen y con lo que ya copió o ya hizo. None si el trabajo no tiene."""
-    ruta = base / "prompts.json"
+    ruta = base / archivo
     if not ruta.is_file():
         return None
     d = comun.leer_json(ruta)
     if not isinstance(d, dict):
         return None
-    est = comun.leer_json(base / "prompts_estado.json")
+    est = comun.leer_json(base / archivo.replace(".json", "_estado.json"))
     if not isinstance(est, dict):
         est = {}
     out = {"titulo": d.get("titulo", ""), "nota": d.get("nota", ""), "grupos": [], "total": 0, "hechos": 0,
@@ -198,6 +201,8 @@ def prompts_copiar(base, resumen=False):
             img = p.get("imagen")
             if img and (base / img).is_file():
                 item["imagen"], item["im"] = Path(img).as_posix(), int((base / img).stat().st_mtime)
+            item["refs"] = [{"ruta": Path(x).as_posix(), "m": int((base / x).stat().st_mtime)}
+                            for x in p.get("refs", []) if isinstance(x, str) and (base / x).is_file()]
             lista.append(item)
         if not resumen:
             out["grupos"].append({"nombre": g.get("nombre", ""), "nota": g.get("nota", ""), "prompts": lista})
@@ -258,11 +263,11 @@ def revisar_prompts(base):
     return total, avisos
 
 
-def marcar_prompt(base, i, copiado=None, hecho=None):
+def marcar_prompt(base, i, copiado=None, hecho=None, archivo="prompts.json"):
     """Anota que un prompt se copió o que su clip ya está hecho, con la huella del texto en ese momento: si después
     Claude lo corrige, la huella deja de coincidir y el prompt vuelve a quedar pendiente (ver prompts_copiar)."""
-    ruta, i = base / "prompts_estado.json", str(i)
-    d = comun.leer_json(base / "prompts.json")
+    ruta, i = base / archivo.replace(".json", "_estado.json"), str(i)
+    d = comun.leer_json(base / archivo)
     textos = {k: _texto_prompt(p) for _, ps in _grupos_copiar(d) for k, p in ps} if isinstance(d, dict) else {}
     huella = _huella(textos[i]) if i in textos else None
     with _marcas:
@@ -335,7 +340,8 @@ def estado_de(base):
          "secciones": secciones_de(base, plano_de), "seleccion": comun.leer_json(base / "seleccion.json"),
          "prompts": sorted(ps), "cola": sorted({i for ids in COLA.get(k, {}).get("tandas", {}).values() for i in ids}),
          "descanso": descanso(), "por_rehacer": len(comun.leer_json(base / "repetir.json", [])),
-         "copiar": prompts_copiar(base, resumen=True)}
+         "copiar": prompts_copiar(base, resumen=True), "tarjetas": prompts_copiar(base, True, "tarjetas.json"),
+         "modo": comun.config().get("modo", "manual")}
     if tanda:
         d["tanda"] = tanda
     ref = comun.leer_json(base / "ref.json")
@@ -574,7 +580,8 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                 base = self._trabajo(q)
                 if base is None:
                     return None
-                return self._json(prompts_copiar(base) or {"grupos": [], "total": 0, "hechos": 0})
+                arch = ARCHIVOS.get(q.get("archivo", ["prompts"])[0], "prompts.json")
+                return self._json(prompts_copiar(base, archivo=arch) or {"grupos": [], "total": 0, "hechos": 0})
             if u.path == "/api/prompt":
                 base = self._trabajo(q)
                 if base is None:
@@ -667,7 +674,8 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                 guardar_trabajos([t for t in anotados() if comun.clave(t["carpeta"]) != k])
                 return self._json({"ok": True})
             if u.path == "/api/prompt_marca":
-                return self._json(dict(marcar_prompt(base, cuerpo.get("id", ""), cuerpo.get("copiado"), cuerpo.get("hecho")), ok=True))
+                arch = ARCHIVOS.get(str(cuerpo.get("archivo", "prompts")), "prompts.json")
+                return self._json(dict(marcar_prompt(base, cuerpo.get("id", ""), cuerpo.get("copiado"), cuerpo.get("hecho"), arch), ok=True))
             if u.path == "/api/mostrar":
                 rel = str(cuerpo.get("archivo", ""))
                 destino = (self._dentro(base, rel) or self._dentro(base, rel, carpeta=True)) if rel else base

@@ -200,6 +200,24 @@ def registrar_trabajo(carpeta, titulo=""):
     if viejo.get("nombre"):  # el nombre que le puso la persona en la previsualización se conserva
         nuevo["nombre"] = viejo["nombre"]
     guardar_json(ruta, [nuevo] + [t for t in lista if t.get("carpeta") != carpeta][:59])
+    acceso_directo(carpeta)
+
+
+ACCESO = "ABRIR PREVISUALIZACION.html"
+
+
+def acceso_directo(carpeta):
+    """Un archivo en la carpeta del trabajo que, con doble clic, abre su previsualización (12-12 Jeis)."""
+    try:
+        url = "http://localhost:%d/?t=%s" % (int(config()["puerto"]), clave(carpeta))
+        f = Path(carpeta) / ACCESO
+        html = ('<!doctype html><meta charset="utf-8"><title>Previsualización</title>'
+                '<meta http-equiv="refresh" content="0;url=%s"><p style="font-family:sans-serif">Abriendo la previsualización… '
+                'Si no abre: <a href="%s">%s</a> (Claude la levanta sola cuando trabaja en esta carpeta).</p>' % (url, url, url))
+        if not f.exists() or f.read_text(encoding="utf-8", errors="replace") != html:
+            f.write_text(html, encoding="utf-8")
+    except OSError:
+        pass
 
 
 def tablero_vivo(puerto=None):

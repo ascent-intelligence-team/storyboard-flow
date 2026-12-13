@@ -2,6 +2,12 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.0.5 · 12-12-2026
+
+- **La previsualización es más clara:** ahora tiene 3 pasos separados: **1 · Generar en Flow** (las imágenes para hacer a mano), **2 · Elegir** y **3 · Videos**. Antes las tarjetas de imágenes aparecían mezcladas con los videos.
+- **«Generar en Flow»** muestra una fila por imagen: las referencias para subir (un toque las copia), qué pasa en la escena, «Copiar prompt» y ✓. Arriba: «Abrir Flow» y «Abrir carpeta entrantes».
+- **En la carpeta de cada trabajo** aparece «ABRIR PREVISUALIZACION.html»: doble clic y se abre ese trabajo.
+
 ## 3.0.4 · 12-12-2026
 
 - **Vista compacta** en la pestaña de prompts: el botón «Vista compacta» deja cada tarjeta en una fila (miniatura, qué pasa, qué subir y los botones Copiar). Todo entra en pantalla para generar rápido sin bajar.

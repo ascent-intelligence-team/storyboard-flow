@@ -54,7 +54,8 @@ Si hay recetas propias en `local/recetas/`, mirarlas primero.
 
 La que diga la persona; si no dice, una nueva `<cliente> <G#> <dd-mm>` donde esté trabajando. Ahí van: el guion, la
 referencia, `producto.png` (foto real), `creadora.jpg` (la POLA MADRE elegida), `ficha.md`, `tanda.json`, y salen
-`sb/` (lo generado), `aprobadas/` (lo elegido) y `prompts.json` (lo que se copia).
+`sb/` (lo generado), `aprobadas/` (lo elegido), `tarjetas.json` (imágenes para generar a mano), `prompts.json`
+(prompts de video) y **«ABRIR PREVISUALIZACION.html»**: con doble clic abre la previsualización de ese trabajo.
 
 ## 3 · La tanda (`tanda.json`)
 
@@ -74,8 +75,8 @@ referencia, `producto.png` (foto real), `creadora.jpg` (la POLA MADRE elegida), 
 
 ## 4 · Generar las imágenes según el modo
 
-**Modo `manual` (por defecto):** `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"` → tarjetas para copiar en la
-previsualización; la persona genera en Flow y baja a `entrantes/`; con su «listo», `manual.py entrantes` y `asignar`.
+**Modo `manual` (por defecto):** `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"` → el paso «1 · Generar en
+Flow» de la previsualización (link con `&vista=tarjetas`); la persona genera en Flow y baja a `entrantes/`; con su «listo», `manual.py entrantes` y `asignar`.
 Todo el detalle y lo que se le dice: [recetas/manual.md](recetas/manual.md).
 
 **Modo `flow` (automático):** `"$PY" "$H/flow.py" "<trabajo>/tanda.json"` en segundo plano. Abre Flow **visible** una

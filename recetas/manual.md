@@ -11,10 +11,11 @@ la persona solo copia, pega, genera y baja. Decirle **un paso por vez**.
    subir, «Copiar imagen» (la referencia principal) y «Copiar prompt». Crea también la carpeta `entrantes/`.
 3. Pasarle el link (`&vista=prompts`), abrirle la carpeta `entrantes` y decirle, tal cual:
    - «Abrí Flow (labs.google/flow), entrá a un proyecto y elegí generar imagen, vertical 9:16.»
-   - «Por cada tarjeta: subí las referencias que dice (la creadora y/o el producto), copiá el prompt, pegalo y generá.»
+   - «Por cada fila: tocá las miniaturas para copiar las referencias y pegalas en Flow, después "Copiar prompt",
+     pegalo y generá.»
    - «De lo que salga, bajá la que más te guste (o las dos) a la carpeta **entrantes** que te abrí. No hace falta
      cambiarles el nombre.»
-   - «Cuando termines todas, decime "listo".»
+   - «Tocá ✓ en cada una que ya hiciste. Cuando termines todas, decime "listo".»
 4. Con el «listo»: `"$PY" "$H/manual.py" entrantes "<tanda>"` → mirar `entrantes/_hoja.jpg` (cada imagen numerada),
    reconocer a qué tarjeta corresponde cada una y `"$PY" "$H/manual.py" asignar "<tanda>" 1=H1 2=B3 ...`.
    Quedan en `sb/<ID>_<n>.jpg` y aparecen en la previsualización, cada una en su plano.

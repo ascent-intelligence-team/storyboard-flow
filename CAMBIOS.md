@@ -2,6 +2,11 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.0.4 · 12-12-2026
+
+- **Vista compacta** en la pestaña de prompts: el botón «Vista compacta» deja cada tarjeta en una fila (miniatura, qué pasa, qué subir y los botones Copiar). Todo entra en pantalla para generar rápido sin bajar.
+- Las tarjetas de imágenes dicen en el título qué pasa en la escena.
+
 ## 3.0.3 · 12-12-2026
 
 - **El guion no se toca:** Claude copia el guion palabra por palabra en la ficha, los prompts y la voz. No agrega, no saca, no resume ni «mejora» nada. Si algo parece mal, te avisa y espera. Solo cambia lo que vos le pidas.

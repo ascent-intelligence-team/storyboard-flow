@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import comun  # noqa: E402
 
-GRUPO = "1 · Imágenes para generar (a mano en la web)"
+GRUPO = "1 · Imágenes para generar (a mano en Flow)"
 
 
 def cargar(tanda):
@@ -28,13 +28,24 @@ def texto(p):
     return "\n".join("%s: %s" % (k.upper().replace("_", " "), v) for k, v in p.get("json", {}).items())
 
 
+def resumen(t):
+    """Una línea que diga qué pasa en la escena (de POSE LOCK o ESCENA), para la tarjeta."""
+    import re
+    for clave in ("POSE LOCK", "ESCENA:", "escena", "CUERPO LOCK"):
+        m = re.search(re.escape(clave) + r"[^:]*:\s*(.+)", t, re.I)
+        if m:
+            s = m.group(1).strip()
+            return (s[:70] + "…") if len(s) > 70 else s
+    return t.strip().split("\n")[0][:70]
+
+
 def cmd_prompts(t):
     t, base, cfg = cargar(t)
     tarjetas = []
     for p in cfg["prompts"]:
         refs = list(p.get("refs", cfg.get("refs", [])))
         sube = " + ".join(Path(r).name for r in refs) if refs else "sin referencias"
-        primera = texto(p).strip().split("\n")[0][:60]
+        primera = p.get("titulo") or resumen(texto(p))
         tarjetas.append({"id": p["id"], "titulo": "%s · %s · subí: %s" % (p["id"], primera, sube),
                          "modelo": cfg.get("modelo_manual", "Flow · imagen"),
                          "duracion": 0, "text": texto(p), "nota": "Referencias para subir: " + sube})

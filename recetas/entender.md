@@ -32,6 +32,9 @@ producto, oferta).
 **Formato:** UGC a cámara / pizarra / 3D / podcast / POV / mixto
 **Persona:** quién habla (edad, mujer/hombre, estilo) · creadora existente o nueva
 **Mercado y acento:** país del cliente → acento de la voz (Argentina: porteño · España: madrileño castizo · otro: preguntar)
+**Ficha de voz fija:** el párrafo largo de la voz de la creadora (nombre de la voz, edad, registro, timbre, fonética
+  del acento, velocidad, volumen, actitud y sonido de la sala; ver `prompts-video.md`). Se escribe una vez y va
+  idéntica en todos los clips. Si la creadora ya tiene una ficha de voz de otro trabajo, se reusa tal cual.
 **Producto:** cuál, foto: <archivo> · dónde tiene que aparecer
 **De la referencia se copia:** estructura (qué promete en los primeros 3 s, orden, dónde la prueba y el precio),
   tipo de planos, ritmo · **NO se copia:** su marca, su persona, su producto

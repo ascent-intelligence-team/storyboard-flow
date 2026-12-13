@@ -25,9 +25,26 @@ botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json`
   y baja». Y en el NEGATIVE: «NO hablar lento, NO pausas largas, NO voz robótica».
 - **Duración según las palabras: segundos ≈ palabras ÷ 3,3 + 1,2** (mínimo 3, máximo 10; redondear para arriba).
   Si el clip dura más de lo que lleva decir la frase, Omni la estira con pausas. 17 palabras → 7 s, no 10.
+- **La FICHA DE VOZ FIJA, copiada palabra por palabra en TODOS los clips de esa persona** (reporte G22 del 12-12):
+  cada clip es una generación nueva y Omni inventa la voz de cero. Con una descripción corta («madrileña de 42 años,
+  cálida») solo 2 de 6 clips sonaron como la misma mujer; con la ficha larga, todos. La ficha se escribe **una vez** en
+  `ficha.md` (paso 1) y se pega idéntica, sin resumirla ni cambiarle una coma. Lleva:
+  1. **un nombre para la voz** («LA VOZ DE CARMEN») y la frase «es SIEMPRE esta misma voz, idéntica en todos los clips
+     del video, como si fuera la misma grabación»;
+  2. mujer/hombre, edad, de dónde es;
+  3. **registro** (medio-grave, medio, agudo), **timbre y textura** (cálido, redondo, algo de aire, ronquera leve…);
+  4. **la fonética del acento**, concreta (ver abajo);
+  5. **velocidad** («rápida y constante, unas 3 palabras por segundo»), **volumen** («medio, nunca grita ni susurra»);
+  6. **actitud** («segura, cercana, sonríe un poco al hablar») y «entonación que sube y baja, nada de locutora ni de lectura»;
+  7. **el sonido**: «micrófono de iPhone a un metro, con la reverberación suave de [la habitación]; nada seco de estudio».
+  Y en el NEGATIVE de cada clip: «NO cambiar de voz; NO voz aguda ni chillona; NO voz de otra mujer/otro hombre».
+  Ejemplo aprobado por Jeis (MenLab G22, España):
+  > FICHA DE VOZ FIJA — «LA VOZ DE CARMEN» (es SIEMPRE esta misma voz, idéntica en todos los clips del video, como si fuera la misma grabación): mujer madrileña de 42 años, nacida y criada en Madrid. Registro MEDIO-GRAVE (más grave que aguda), timbre cálido, redondo y algo terroso, con un poquito de aire y una ronquera muy leve al final de las frases. Acento castizo de Madrid: la «s» bien marcada y sibilante, la «z» y la «c» de España (theta), la «j» fuerte, la «d» final casi muda («verdá», «Madrí»). Tuteo, nunca voseo. Velocidad rápida y constante, unas 3 palabras por segundo, como una madrileña que cuenta algo con confianza; volumen medio, nunca grita ni susurra. Actitud: segura, cercana y con un punto de ironía cómplice, sonríe un poco al hablar. Entonación que sube y baja de forma natural, nada de locutora ni de lectura. Sonido: micrófono de iPhone a un metro, con la reverberación suave de una habitación con madera; nada seco de estudio.
+- **Primero 2 clips de prueba con la ficha**; si la persona dice que suenan a la misma voz, recién ahí el resto.
+  Nadie puede medir automáticamente si «cambió la voz» (la altura da igual en todos): lo tiene que escuchar una persona.
 - **Acento según el mercado del cliente** (está en la ficha), idéntico en todos los clips de esa persona:
-  - **Argentina:** «argentina porteña de Buenos Aires, acento rioplatense marcado ("ll" e "y" como "sh")». Nunca neutro, mexicano, colombiano ni de España.
-  - **España:** «madrileña, acento castizo de Madrid, la "s" marcada, la "z" de España» («norte de España» no convenció). Nunca latino.
+  - **Argentina:** «argentina porteña de Buenos Aires, acento rioplatense marcado: la "ll" y la "y" como "sh", la "s" final aspirada, voseo ("vos tenés", "mirá"), entonación cantada que sube al final». Nunca neutro, mexicano, colombiano ni de España.
+  - **España:** «madrileña, acento castizo de Madrid: la "s" marcada y sibilante, la "z" y la "c" de España (theta), la "j" fuerte, la "d" final casi muda; tuteo, nunca voseo» («norte de España» no convenció). Nunca latino.
   - Otro país: preguntarle al editor cómo describirlo antes de armar los prompts.
   Siempre segura, nunca sumisa.
   El texto es el **exacto** del guion. Si la persona habla, su voz va dentro del clip.
@@ -44,7 +61,9 @@ botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json`
 ```
 ESCENA N
 
-Video vertical 9:16, X segundos (palabras ÷ 3,3 + 1,2), selfie real de iPhone UGC casero. [Mujer/Hombre] de [edad] años, [ACENTO DEL MERCADO], habla como una persona real contándole algo a un amigo, NO leyendo: arranca a hablar YA en el primer cuadro, ritmo rápido de TikTok sin pausas largas, entonación que sube y baja, segura. Dice SOLO este texto, palabra por palabra, sin agregar ni sacar nada: "[TEXTO EXACTO DEL GUION]"
+Video vertical 9:16, X segundos (palabras ÷ 3,3 + 1,2), selfie real de iPhone UGC casero. Habla como una persona real contándole algo a un amigo, NO leyendo: arranca a hablar YA en el primer cuadro, ritmo rápido de TikTok sin pausas largas. Dice SOLO este texto, palabra por palabra, sin agregar ni sacar nada: "[TEXTO EXACTO DEL GUION]"
+
+[FICHA DE VOZ FIJA de ficha.md, pegada entera e idéntica en todos los clips]
 
 STYLE LOCK: mantener 10000% el look de la imagen adjunta (primer cuadro).
 MUJER/HOMBRE LOCK + OUTFIT LOCK + SET LOCK: la misma persona, ropa y lugar de la imagen adjunta.
@@ -54,7 +73,7 @@ MOVIMIENTO LOCK — UNA SOLA TOMA HANDHELD FIJA: una sola toma de principio a fi
 FRAMING LOCK: [plano], vertical 9:16, leve ladeo natural mantenido. El teléfono NO se ve.
 LUZ Y CALIDAD LOCK: la misma luz de la imagen, grano real de iPhone, colores naturales sin grading.
 AUDIO: solo su voz (lip-sync) y el ambiente suave del lugar; énfasis natural en [palabras clave].
-NEGATIVE: NO hablar lento; NO pausas largas; NO voz robótica ni de locutora; NO música; NO sparkle; NO estudio; NO filtro; NO otra persona; NO cuerpo congelado; NO multitoma; NO zooms; NO cortes; NO [acentos que no van]; NO texto; NO subtítulos; NO marca de agua.
+NEGATIVE: NO cambiar de voz; NO voz aguda ni chillona; NO voz de otra mujer/otro hombre; NO hablar lento; NO pausas largas; NO voz robótica ni de locutora; NO música; NO sparkle; NO estudio; NO filtro; NO otra persona; NO cuerpo congelado; NO multitoma; NO zooms; NO cortes; NO [acentos que no van]; NO texto; NO subtítulos; NO marca de agua.
 ```
 
 ### B-ROLL (sin diálogo, sin cara)
@@ -116,10 +135,15 @@ Si hay voz en off, sumar un grupo `VO` con una tarjeta: el **guion completo en u
 
 ## Lo que aprendimos (24-11)
 
+- **Flow frena un clip con `UNSAFE_GENERATION`** aunque el texto sea inocente (G22: «Cuídate, no solo por ti, sino
+  también por tu familia. Comenta MENLAB si quieres el enlace.»). Se parte en **dos clips con las mismas palabras**
+  («Cuídate… familia.» y «Comenta MENLAB…»), sin cambiar ninguna.
+- **Pausas en una coma** (0,6 a 1,2 s) pasan a veces: no se regenera, se recorta en la edición.
+
 - El filtro de video de Flow mira la imagen de arranque: en planos de cuerpo, cuadro inicial con contexto y la persona
   vestida, nunca primeros planos de piel. Palabras neutras: «demostración estética casera», «natural y no sensual».
 
 ## Revisar antes de entregar
 
-Cada clip contra su plano de la referencia (función y duración) · diálogo exacto · una sola toma · voz natural al principio con el acento del mercado · segundos según las palabras
+Cada clip contra su plano de la referencia (función y duración) · diálogo exacto · una sola toma · la MISMA ficha de voz pegada entera en cada clip hablado · segundos según las palabras
 · NEGATIVE completo · CTA incluido · tarjeta VO si corresponde.

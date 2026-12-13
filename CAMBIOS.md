@@ -2,6 +2,12 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.1.1 · 13-12-2026
+
+- **La misma voz en todos los clips:** la ficha ahora tiene una «ficha de voz fija», un párrafo largo con cómo suena la creadora (registro, timbre, acento, velocidad, actitud). Va pegada idéntica en cada clip. Con la descripción corta, la voz cambiaba de un clip a otro.
+- Primero se prueban 2 clips y vos escuchás si es la misma voz; recién ahí el resto.
+- Si Flow frena un clip por «unsafe», se parte en dos clips con las mismas palabras.
+
 ## 3.1.0 · 12-12-2026
 
 - **Voces más naturales en los videos:** la voz se describe al principio del prompt como habla una persona real (rápido, sin pausas, como contándole a un amigo). Antes, el formato técnico daba una voz robótica y lenta.

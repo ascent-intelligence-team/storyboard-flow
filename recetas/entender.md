@@ -51,4 +51,5 @@ error o no se puede prometer, se marca en «Cuidado» y se le pregunta al editor
 - Si 2 o más líneas seguidas comparten persona y lugar y suman 10 s o menos, van en **un solo plano** (y después en un
   solo clip de video).
 - Cada plano del storyboard cambia algo de verdad (lugar, distancia, forma de grabarse o acción): nunca la misma foto repetida.
-- El **CTA final** se incluye siempre, aunque el guion no lo detalle.
+- El **CTA final** se incluye siempre como plano (producto centrado, mismo set), aunque el guion no lo detalle. Si el
+  guion no trae texto de CTA, **no se inventa**: se le pregunta al editor qué dice o va sin voz.

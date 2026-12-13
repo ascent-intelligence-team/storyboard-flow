@@ -69,7 +69,7 @@ Igual que ESCENA o B-ROLL con STYLE LOCK «animación 3D estilo Pixar, subsurfac
 handheld con tremor aunque sea animado, planos distintos entre clips, NEGATIVE contra 2D/anime/cartoon plano.
 **Con narrador en off: BOCA CERRADA** en todos los personajes.
 
-### CTA (siempre al final, aunque el guion no lo detalle)
+### CTA (siempre al final; el texto, solo el del guion: si no hay, se pregunta o va sin voz)
 
 Producto **centrado** en el cuadro, el **mismo set** del video, push-in sutil lento. **Sin texto en pantalla**: los
 claims, la web y el botón van como placas en la edición. Diseño distinto en cada video.

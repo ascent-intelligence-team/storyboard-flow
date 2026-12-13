@@ -7,9 +7,10 @@ la persona solo copia, pega, genera y baja. Decirle **un paso por vez**.
 
 1. Paso 1 (`entender.md`) confirmado y tanda escrita con las plantillas de `plantillas.md`.
 2. `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"`
-   → la previsualización muestra el grupo **«1 · Imágenes para generar»**: una tarjeta por imagen con qué referencias
-   subir, «Copiar imagen» (la referencia principal) y «Copiar prompt». Crea también la carpeta `entrantes/`.
-3. Pasarle el link (`&vista=prompts`), abrirle la carpeta `entrantes` y decirle, tal cual:
+   → la previsualización muestra el paso **«1 · Generar en Flow»** (aparte de «Elegir» y «Videos»): una fila por
+   imagen con las miniaturas de las referencias (un toque las copia), qué pasa en la escena, «Copiar prompt» y ✓.
+   Arriba tiene «Abrir Flow» y «Abrir carpeta entrantes». Crea también la carpeta `entrantes/`.
+3. Pasarle el link (`&vista=tarjetas`) y decirle, tal cual:
    - «Abrí Flow (labs.google/flow), entrá a un proyecto y elegí generar imagen, vertical 9:16.»
    - «Por cada fila: tocá las miniaturas para copiar las referencias y pegalas en Flow, después "Copiar prompt",
      pegalo y generá.»

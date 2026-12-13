@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Previsualización de Ascent: una sola dirección (http://localhost:8794) con TODOS los trabajos de imágenes.
+"""Centro de control de Ascent: una sola dirección (http://localhost:8794) con TODOS los trabajos de imágenes.
 Muestra lo que va llegando de Flow en vivo y la referencia plano por plano, y deja elegir, pedir un cambio,
 pedir otra toma igual, descartar y guardar las elegidas sin salir de la página.
 
-  <python> tablero.py <carpeta>            suma la carpeta como trabajo y deja la previsualización andando
+  <python> tablero.py <carpeta>            suma la carpeta como trabajo y dejal centro de control andando
                                            (si ya hay una abierta, solo la suma)
   <python> tablero.py --servir [puerto]    solo servir (así la lanza el pegador)
   <python> tablero.py --reiniciar          si está abierta, la reinicia con la versión nueva (lo hace el actualizador)
@@ -481,7 +481,7 @@ def despachar():
                 comun.suelto([comun.python_skill(), str(AQUI / "flow.py"), str(base / tanda)] + ids)
                 time.sleep(4)  # el pegador escribe su estado enseguida: desde ahí cuenta como «viva»
                 break
-        except Exception:  # noqa: BLE001 - la cola nunca tira abajo la previsualización
+        except Exception:  # noqa: BLE001 - la cola nunca tira abajo el centro de control
             pass
 
 
@@ -613,7 +613,7 @@ class Tablero(http.server.BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         try:
-            # solo desde la propia página de la previsualización (ninguna otra web puede escribir)
+            # solo desde la propia página del centro de control (ninguna otra web puede escribir)
             origen = urllib.parse.urlparse(self.headers.get("Origin", "")).hostname or ""
             if self.headers.get("Origin") and not (origen in ("localhost", "127.0.0.1") or origen.endswith(".localhost")):
                 return self._json({"error": "origen no permitido"}, 403)
@@ -696,7 +696,7 @@ def servir(puerto):
             SRV = http.server.ThreadingHTTPServer(("127.0.0.1", p), Tablero)
         except OSError:
             if comun.tablero_vivo(p):
-                print("previsualización: ya estaba abierta en http://localhost:%d" % p, flush=True)
+                print("centro de control: ya estaba abierta en http://localhost:%d" % p, flush=True)
                 return 0
             continue
         SRV.daemon_threads = True
@@ -706,18 +706,18 @@ def servir(puerto):
             comun.guardar_json(comun.LOCAL / "config.json", c)
         threading.Thread(target=despachar, daemon=True).start()
         threading.Thread(target=comun.limpiar_cache, daemon=True).start()
-        print("previsualización: http://localhost:%d" % p, flush=True)
+        print("centro de control: http://localhost:%d" % p, flush=True)
         try:
             SRV.serve_forever()
         except KeyboardInterrupt:
             pass
         return 0
-    print("previsualización: no hay un puerto libre entre %d y %d" % (puerto, puerto + 5), flush=True)
+    print("centro de control: no hay un puerto libre entre %d y %d" % (puerto, puerto + 5), flush=True)
     return 1
 
 
 def reiniciar(puerto):
-    """Si hay una previsualización abierta, la cierra y abre la de la versión que está en el disco."""
+    """Si hay un centro de control abierto, lo cierra y abre el de la versión que está en el disco."""
     import urllib.request
 
     if not comun.tablero_vivo(puerto):
@@ -731,10 +731,10 @@ def reiniciar(puerto):
             break
         time.sleep(0.1)
     if comun.tablero_vivo(puerto):
-        print("previsualización: sigue abierta la versión anterior (se cambia sola con la próxima tanda)", flush=True)
+        print("centro de control: sigue abierta la versión anterior (se cambia sola con la próxima tanda)", flush=True)
         return 0
     comun.suelto([comun.python_skill(), str(AQUI / "tablero.py"), "--servir", str(puerto)])
-    print("previsualización: reiniciada con la versión %s" % comun.version(), flush=True)
+    print("centro de control: reiniciada con la versión %s" % comun.version(), flush=True)
     return 0
 
 

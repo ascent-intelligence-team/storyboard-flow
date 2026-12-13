@@ -2,6 +2,11 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.0.9 · 12-12-2026
+
+- **La previsualización ahora se llama «Centro de control».** En la carpeta de cada trabajo está «ABRIR CENTRO DE CONTROL.html».
+- Claude te pasa **siempre** el link al centro de control cuando genera o arma prompts, sin que se lo pidas.
+
 ## 3.0.8 · 12-12-2026
 
 - **Se actualiza sola mucho más seguido:** cada vez que usás la skill busca si hay mejoras (como mucho cada 10 minutos) y se las aplica sola. No tenés que pedir nada.

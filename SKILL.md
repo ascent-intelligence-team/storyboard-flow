@@ -1,6 +1,6 @@
 ---
 name: director-ascent
-description: El proceso estándar de Ascent para pasar de un guion a imágenes y prompts de video con la misma calidad en todo el equipo (método de Alfred) - 1) entender el guion, el pedido y la referencia en una ficha, 2) el storyboard visual (POLA MADRE de la creadora, escenas UGC con el producto, b-roll, producto, antes y después, 3D, pizarra) con plantillas LOCK fijas, que el editor genera a mano en Flow copiando y pegando (o Claude en automático para los editores con experiencia), 3) los prompts de video formato ESCENA/B-ROLL/CTA listos para copiar en Flow. Todo se ve y se elige en la Previsualización de Ascent (una página en la computadora de la persona). Se instala sola en Windows y Mac y se actualiza sola. Usar cuando llegue un guion, una referencia o un pedido de imágenes, storyboard, creadora, polaroid, escenas, producto, antes y después, prompts de video o de clips, la previsualización, Flow, o instalar y actualizar estas herramientas.
+description: El proceso estándar de Ascent para pasar de un guion a imágenes y prompts de video con la misma calidad en todo el equipo (método de Alfred) - 1) entender el guion, el pedido y la referencia en una ficha, 2) el storyboard visual (POLA MADRE de la creadora, escenas UGC con el producto, b-roll, producto, antes y después, 3D, pizarra) con plantillas LOCK fijas, que el editor genera a mano en Flow copiando y pegando (o Claude en automático para los editores con experiencia), 3) los prompts de video formato ESCENA/B-ROLL/CTA listos para copiar en Flow. Todo se ve y se elige en el Centro de control de Ascent (una página en la computadora de la persona). Se instala sola en Windows y Mac y se actualiza sola. Usar cuando llegue un guion, una referencia o un pedido de imágenes, storyboard, creadora, polaroid, escenas, producto, antes y después, prompts de video o de clips, el centro de control, Flow, o instalar y actualizar estas herramientas.
 ---
 
 # Director Ascent · el proceso de Ascent, igual para todos
@@ -8,7 +8,7 @@ description: El proceso estándar de Ascent para pasar de un guion a imágenes y
 Se llama con **`/director-ascent`** (o sola, cuando la persona pasa un guion, una referencia o pide imágenes).
 
 Responder en español, corto y simple: la persona es editor, no programador. **Una cosa por vez**: decirle solo lo que
-tiene que hacer ahora. Nunca pegar prompts largos en el chat: van a la previsualización con un botón Copiar.
+tiene que hacer ahora. Nunca pegar prompts largos en el chat: van al centro de control con un botón Copiar.
 
 **Esta skill no genera videos.** Los clips los genera la persona a mano en Flow con los prompts que le deja la skill.
 
@@ -59,7 +59,7 @@ Si hay recetas propias en `local/recetas/`, mirarlas primero.
 La que diga la persona; si no dice, una nueva `<cliente> <G#> <dd-mm>` donde esté trabajando. Ahí van: el guion, la
 referencia, `producto.png` (foto real), `creadora.jpg` (la POLA MADRE elegida), `ficha.md`, `tanda.json`, y salen
 `sb/` (lo generado), `aprobadas/` (lo elegido), `tarjetas.json` (imágenes para generar a mano), `prompts.json`
-(prompts de video) y **«ABRIR PREVISUALIZACION.html»**: con doble clic abre la previsualización de ese trabajo.
+(prompts de video) y **«ABRIR CENTRO DE CONTROL.html»**: con doble clic abre el centro de control de ese trabajo.
 
 ## 3 · La tanda (`tanda.json`)
 
@@ -80,7 +80,7 @@ referencia, `producto.png` (foto real), `creadora.jpg` (la POLA MADRE elegida), 
 ## 4 · Generar las imágenes según el modo
 
 **Modo `manual` (por defecto):** `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"` → el paso «1 · Generar en
-Flow» de la previsualización (link con `&vista=tarjetas`); la persona genera en Flow y baja a `entrantes/`; con su «listo», `manual.py entrantes` y `asignar`.
+Flow» del centro de control (link con `&vista=tarjetas`); la persona genera en Flow y baja a `entrantes/`; con su «listo», `manual.py entrantes` y `asignar`.
 Todo el detalle y lo que se le dice: [recetas/manual.md](recetas/manual.md).
 
 **Modo `flow` (automático):** `"$PY" "$H/flow.py" "<trabajo>/tanda.json"` en segundo plano. Abre Flow **visible** una
@@ -99,12 +99,18 @@ más real) → [recetas/higgsfield.md](recetas/higgsfield.md). **Antes de genera
    nada** («Higgsfield no responde: ¿lo conectás o lo hago con Flow?») y esperar su respuesta. Nunca pasar a Flow por
    cuenta propia ni dar por desconectado algo que no se probó.
 
+**El link al centro de control va SIEMPRE, sin que lo pidan** (error del 12-12: hubo que pedirlo). En el mismo
+mensaje en que se lanza una generación, se arman tarjetas, llegan imágenes o se arman los prompts de video, va el link
+directo a ese paso, con nombre:
+`[Abrir el centro de control](http://localhost:8794/?t=…&vista=tarjetas|prompts)` (la herramienta lo imprime; si no,
+`"$PY" "$H/tablero.py" "<trabajo>"`). Se llama «el centro de control», nunca «localhost», «tablero» ni «previsualización».
+Recordarle también que en la carpeta del trabajo tiene «ABRIR CENTRO DE CONTROL.html» para volver cuando quiera.
+
 **Siempre, después de generar:** armar la hoja (`"$PY" "$H/hoja.py" "<trabajo>/sb" "<trabajo>/hoja.jpg"`), mirarla con
 REGLAS.md en la mano (manos, etiqueta legible y al derecho, lugar, luz, que no se vea el celular ni texto) y repetir lo que
-falla **antes** de que la persona pierda tiempo. El link se le pasa con nombre:
-`[Abrir la previsualización](http://localhost:8794/?t=…)` («la previsualización», nunca «localhost»).
+falla **antes** de que la persona pierda tiempo.
 
-## 5 · La previsualización (lo que usa la persona)
+## 5 · El centro de control (lo que usa la persona)
 
 Una página en su computadora, siempre en la misma dirección: **http://localhost:8794**. El inicio muestra todos sus trabajos; cada trabajo tiene las imágenes llegando en vivo y, si hay referencia, la vista **«Plano por plano»** (dentro del paso 1 · Imágenes) con cada plano al lado de sus candidatas.
 
@@ -113,7 +119,7 @@ Lo que la persona hace sola ahí, sin pasar por Claude (con un clic, o con el te
 | Tecla | Qué hace |
 |---|---|
 | **E** (o ✓) | Elegir: se copia **al instante** a `aprobadas/` (si la saca, se borra la copia) |
-| **T** | **Otra toma igual**: en modo flow la previsualización la genera sola; en modo manual queda anotada en `otra_toma.json` y Claude la agrega a las tarjetas cuando la persona dice «listo» |
+| **T** | **Otra toma igual**: en modo flow el centro de control la genera sola; en modo manual queda anotada en `otra_toma.json` y Claude la agrega a las tarjetas cuando la persona dice «listo» |
 | **X** | Descartar |
 | **R** | Pedir un cambio: escribe qué cambiar. **Esto sí lo hace Claude** |
 | ← → · **C** | Pasar · comparar con la referencia |
@@ -122,7 +128,7 @@ Lo que la persona hace sola ahí, sin pasar por Claude (con un clic, o con el te
 puede elegir hablando («me quedo con la 3, la 5 y la 8; a la 6 cambiale la mano»): marcarlo con `/api/seleccion` o
 `seleccion.py` igual que si lo hubiera tocado ella.
 
-Arriba de cada trabajo la previsualización muestra **dos pasos**: **1 · Imágenes** (elegir) y **2 · Videos** (los prompts
+Arriba de cada trabajo el centro de control muestra **dos pasos**: **1 · Imágenes** (elegir) y **2 · Videos** (los prompts
 para copiar). No se bloquean: se va y se vuelve cuando quiera. Con la persona se habla de «el paso 2 · Videos».
 
 Cuando la persona dice «listo» (no hace falta que copie nada):
@@ -140,7 +146,7 @@ Es la forma de pasarle prompts a la persona para que genere a mano (los de video
 veinte prompts en el chat**. El link directo es el del trabajo con `&vista=prompts` al final.
 Si un clip sale mal o la persona lo quiere distinto, lo dice en el chat («el H2, más seria»): se corrige **solo ese
 prompt** en `prompts.json` con el mismo `id` y la pestaña lo marca sola como «Corregido · copialo de nuevo».
-Para sumar a la previsualización cualquier carpeta (o si no abre): `"$PY" "$H/tablero.py" "<carpeta>"`.
+Para sumar al centro de control cualquier carpeta (o si no abre): `"$PY" "$H/tablero.py" "<carpeta>"`.
 
 ## 6 · Si algo falla
 
@@ -154,7 +160,7 @@ Para sumar a la previsualización cualquier carpeta (o si no abre): `"$PY" "$H/t
 
 ## 7 · Adaptar la skill a cada uno
 
-- **Lo propio va en `local/`** y una actualización nunca lo toca: `local/REGLAS.md` (reglas y gustos de esta máquina), `local/recetas/*.md` (recetas propias), `local/config.json` (`modo` manual/flow, `perfil` de Flow, `puerto` de la previsualización, `cache` para mudar las miniaturas a otro disco).
+- **Lo propio va en `local/`** y una actualización nunca lo toca: `local/REGLAS.md` (reglas y gustos de esta máquina), `local/recetas/*.md` (recetas propias), `local/config.json` (`modo` manual/flow, `perfil` de Flow, `puerto` del centro de control, `cache` para mudar las miniaturas a otro disco).
 - Si la persona marca un error («salió con tres brazos», «se ve pobre»): sumarlo como fila en `local/REGLAS.md` en ese momento, para no repetirlo.
 - Si esa regla le sirve a todo el equipo: decirle a la persona que se la pase a Jeis. Las reglas de la casa (REGLAS.md) las publica solo Jeis.
 - **No editar los archivos de la skill ni hacer commit en esta carpeta.** Si alguien los edita igual, el actualizador guarda una copia en `local/respaldo/` antes de traer la versión nueva.

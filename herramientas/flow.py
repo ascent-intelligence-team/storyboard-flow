@@ -2,7 +2,7 @@
 """Modo Flow (automático, para los editores con experiencia): genera TODA la tanda en Google Flow con una sola
 apertura de Chrome, usando el modo tanda oficial de gflow («gflow run»), con la ventana VISIBLE (desde el 12-12 Flow
 marca «actividad inusual» a los Chrome invisibles). Deja las imágenes en <out>/<ID>_<n>.jpg a medida que llegan y el
-estado en vivo para la previsualización. Reemplaza al pegador, que dejó de andar con el editor nuevo de Flow.
+estado en vivo paral centro de control. Reemplaza al pegador, que dejó de andar con el editor nuevo de Flow.
 
 «gflow run» acepta UNA referencia por imagen: cuando un prompt lleva varias (creadora + producto), se arma una sola
 imagen con todas una al lado de la otra (_refs/) y el prompt lo aclara.
@@ -101,7 +101,7 @@ def main(a):
                         "archivos": [], "motivo": ""} for p in prompts]}
     por_id = {x["id"]: x for x in est["prompts"]}
     comun.guardar_json(base / "estado.json", est)
-    print("previsualización: %s" % comun.asegurar_tablero(base, cfg.get("titulo", "")), flush=True)
+    print("centro de control: %s" % comun.asegurar_tablero(base, cfg.get("titulo", "")), flush=True)
 
     env = dict(os.environ, GFLOW_CLI_TELEMETRY="0", GFLOW_CLI_UPDATE_CHECK="0")
     log = open(base / "log.txt", "a", encoding="utf-8")

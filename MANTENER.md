@@ -7,7 +7,7 @@ solo **bajan** versiones (el doctor les traba el envío). Esta máquina tiene `"
 ## Publicar una versión (cuando Jeis dice «publicá la skill» o se suma una regla)
 
 1. Hacer el cambio (una fila en REGLAS.md, una receta, una herramienta).
-2. Probar: `"$PY" "$H/doctor.py" --prueba` tiene que terminar en `TODO LISTO`. Si se tocó el pegador o la previsualización, además una tanda real chica.
+2. Probar: `"$PY" "$H/doctor.py" --prueba` tiene que terminar en `TODO LISTO`. Si se tocó el pegador o el centro de control, además una tanda real chica.
 3. Subir `VERSION` (1.2.3: el último número para reglas y textos, el del medio para herramientas, el primero para cambios grandes).
 4. Agregar arriba de todo en `CAMBIOS.md` un bloque `## <versión> · <dd-mm-aaaa>` con dos a cinco líneas en criollo: es lo que cada editor ve cuando se le actualiza.
 5. `git add -A && git commit -m "<versión>: <qué cambió>" && git push`.
@@ -44,4 +44,4 @@ Para subirla sin romperle nada a nadie:
 | Carpeta | Qué es | Quién la cambia |
 |---|---|---|
 | `SKILL.md`, `REGLAS.md`, `recetas/`, `herramientas/` | La skill de la casa | Solo Jeis (esta máquina) |
-| `local/` | Reglas, recetas y configuración de cada máquina; caché de la previsualización; respaldos | Cada editor. No se publica nunca |
+| `local/` | Reglas, recetas y configuración de cada máquina; caché del centro de control; respaldos | Cada editor. No se publica nunca |

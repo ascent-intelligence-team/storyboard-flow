@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """Modo manual: la persona genera las imágenes a mano en la web y la skill le da todo listo para copiar.
 
-  <py> manual.py prompts <tanda.json>              arma en la previsualización las tarjetas «Imágenes para generar»
+  <py> manual.py prompts <tanda.json>              arma en el centro de control las tarjetas «Imágenes para generar»
   <py> manual.py entrantes <tanda.json>            hoja numerada con lo que la persona bajó a <trabajo>/entrantes/
   <py> manual.py asignar <tanda.json> 1=P3A 2=P4B  mueve cada imagen numerada a <out>/<ID>_<n>.jpg
 
-Las tarjetas van en tarjetas.json y la previsualización las muestra en su propio paso, «1 · Generar en Flow»
+Las tarjetas van en tarjetas.json y el centro de control las muestra en su propio paso, «1 · Generar en Flow»
 (los prompts de video siguen en prompts.json, paso «Videos»). Cada tarjeta muestra las referencias para subir.
 """
 import json, sys

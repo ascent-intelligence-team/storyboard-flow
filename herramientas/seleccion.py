@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Lo que la persona marcó en la previsualización (seleccion.json), listo para actuar.
+"""Lo que la persona marcó en el centro de control (seleccion.json), listo para actuar.
 
   <python de la skill> seleccion.py <trabajo>             muestra lo marcado: elegidas, cambios pedidos (con la nota) y descartadas
   <python de la skill> seleccion.py <trabajo> --aplicar   además ordena la carpeta:
@@ -8,7 +8,7 @@
         cambios      -> se MUEVEN a _descarte/ y quedan anotados en repetir.json (id + nota) para rehacer el prompt
      y vacía las marcas ya atendidas (las elegidas siguen marcadas).
 
-El botón «Guardar elegidas» de la previsualización hace lo mismo con elegidas y descartadas; los cambios pedidos
+El botón «Guardar elegidas» del centro de control hace lo mismo con elegidas y descartadas; los cambios pedidos
 los deja para Claude."""
 import re, shutil, sys, time
 from pathlib import Path
@@ -65,7 +65,7 @@ def main():
     eleg, rep, desc = s.get("elegidas", []), s.get("repetir", []), s.get("descartadas", [])
     ya = comun.leer_json(base / "repetir.json", [])
     if not (eleg or rep or desc or ya):
-        print("Nada marcado todavía en la previsualización.")
+        print("Nada marcado todavía en el centro de control.")
         return 0
     print("ELEGIDAS (%d): %s" % (len(eleg), ", ".join(eleg) or "-"))
     print("CAMBIOS PEDIDOS (%d):" % len(rep))

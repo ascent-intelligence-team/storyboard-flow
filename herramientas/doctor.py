@@ -3,7 +3,7 @@
 
   <python de la skill> doctor.py            chequeo rápido, sin abrir Flow (2 s)
   <python de la skill> doctor.py --sesion   además abre Flow fuera de pantalla y confirma la sesión (gratis, ~15 s)
-  <python de la skill> doctor.py --prueba   además genera 2 imágenes de prueba en Flow (modo flow, ventana visible) y las deja en la previsualización
+  <python de la skill> doctor.py --prueba   además genera 2 imágenes de prueba en Flow (modo flow, ventana visible) y las deja en el centro de control
       --perfil X  para probar otro perfil que el de local/config.json
 
 Sale con 0 si todo está listo y con 1 si falta algo (lo lista al final)."""
@@ -108,7 +108,7 @@ def basico(perfil):
     except Exception as e:  # noqa: BLE001
         aviso("no pude mirar el perfil (%s)" % str(e)[:80])
     vivo = comun.tablero_vivo()
-    ok("previsualización abierta en http://localhost:%d" % comun.config()["puerto"]) if vivo else ok("previsualización: se abre sola con la primera tanda")
+    ok("centro de control abierto en http://localhost:%d" % comun.config()["puerto"]) if vivo else ok("centro de control: se abre solo con la primera tanda")
     anotar_entorno()
 
 

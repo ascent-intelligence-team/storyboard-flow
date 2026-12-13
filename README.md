@@ -1,7 +1,7 @@
 # storyboard-flow · las imágenes de Ascent con Claude
 
 Skill de Claude Code del equipo de Ascent Intelligence: polaroids, storyboards, escenas UGC, producto y
-antes/después con Google Flow, en minutos, con una previsualización propia para elegir. Solo imágenes: para los
+antes/después con Google Flow, en minutos, con un centro de control propio para elegir. Solo imágenes: para los
 videos deja los prompts listos para copiar. Windows y Mac.
 
 - **Sos del equipo y querés instalarla:** [PARA-EL-EQUIPO.md](PARA-EL-EQUIPO.md)

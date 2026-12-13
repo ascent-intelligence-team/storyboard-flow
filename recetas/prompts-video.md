@@ -1,7 +1,7 @@
 # Receta · Prompts de video (se generan a mano en Flow) · formato Alfred
 
 **Esta skill no genera videos.** Los clips los genera la persona a mano en Flow. Claude le deja **los prompts listos
-para copiar**, uno por clip, en el **paso 2 · Videos** de la previsualización (agrupados, cada uno con su imagen y un
+para copiar**, uno por clip, en el **paso 2 · Videos** del centro de control (agrupados, cada uno con su imagen y un
 botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json` y se pasa el link.
 
 ## Qué hace falta

@@ -7,7 +7,7 @@ la persona solo copia, pega, genera y baja. Decirle **un paso por vez**.
 
 1. Paso 1 (`entender.md`) confirmado y tanda escrita con las plantillas de `plantillas.md`.
 2. `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"`
-   → la previsualización muestra el paso **«1 · Generar en Flow»** (aparte de «Elegir» y «Videos»): una fila por
+   → el centro de control muestra el paso **«1 · Generar en Flow»** (aparte de «Elegir» y «Videos»): una fila por
    imagen con las miniaturas de las referencias (un toque las copia), qué pasa en la escena, «Copiar prompt» y ✓.
    Arriba tiene «Abrir Flow» y «Abrir carpeta entrantes». Crea también la carpeta `entrantes/`.
 3. Pasarle el link (`&vista=tarjetas`) y decirle, tal cual:
@@ -26,7 +26,7 @@ la persona solo copia, pega, genera y baja. Decirle **un paso por vez**.
    video se usa la última, salvo que diga otra cosa.
 5. Revisarlas con REGLAS.md (manos, etiqueta legible, que no se vea el celular, lugar, luz). Si una falla, corregir el
    prompt de esa tarjeta (mismo id: la tarjeta se marca «Corregido · copialo de nuevo») y decirle cuál regenerar.
-   Si en la previsualización tocó **T** (otra toma), está en `otra_toma.json`: decirle que genere esa tarjeta de nuevo y borrar el archivo.
+   Si en el centro de control tocó **T** (otra toma), está en `otra_toma.json`: decirle que genere esa tarjeta de nuevo y borrar el archivo.
 6. Después, los prompts de video (`prompts-video.md`), con las imágenes de `aprobadas/`.
 
 ## La POLA MADRE (creadora nueva)

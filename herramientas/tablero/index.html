@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Previsualización · Ascent</title>
+<title>Centro de control · Ascent</title>
 <link rel="icon" href="/static/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -389,7 +389,7 @@ footer i{flex:1;height:1px;background:var(--line)}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="/" title="Todos los trabajos"><img src="/static/logo.png" alt="Ascent"><b>Ascent Intelligence</b><i>PREVISUALIZACIÓN</i></a>
+  <a class="brand" href="/" title="Todos los trabajos"><img src="/static/logo.png" alt="Ascent"><b>Ascent Intelligence</b><i>CENTRO DE CONTROL</i></a>
   <div class="sep enjob"></div>
   <a class="tb enjob" href="/" id="bVolver"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span>Trabajos</span></a>
   <div class="job enjob"><button id="jobBtn" aria-haspopup="true"><span><strong id="jobT"></strong><small id="jobP"></small></span>
@@ -498,16 +498,16 @@ async function cargarInicio() {
     if (firma === S.inicio) return;
     S.inicio = firma;
     pintarInicio(d);
-  } catch (e) { $('#pill').className = 'pill mal'; $('#pillT').textContent = 'Previsualización cerrada'; }
+  } catch (e) { $('#pill').className = 'pill mal'; $('#pillT').textContent = 'Centro de control cerrado'; }
 }
 function pintarInicio(d) {
   const ts = d.trabajos, ni = ts.reduce((n, t) => n + t.imagenes, 0), vivos = ts.filter(t => t.vivo).length;
-  $('#hero').innerHTML = `<div class="tit"><div class="mono">Previsualización de lo generado</div><div class="h1w"><h1>Tus trabajos</h1></div>
+  $('#hero').innerHTML = `<div class="tit"><div class="mono">Centro de control</div><div class="h1w"><h1>Tus trabajos</h1></div>
     <div class="mono">${plural(ts.length, 'trabajo', 'trabajos')} · ${plural(ni, 'imagen', 'imágenes')}</div></div>`;
   $('#avisos').innerHTML = avisoDescanso(d.descanso);
   $('#pill').className = 'pill' + (vivos ? ' vivo' : d.descanso ? ' ojo' : ' listo');
   $('#pillT').textContent = vivos ? 'Generando en ' + plural(vivos, 'trabajo', 'trabajos') : d.descanso ? 'En pausa hasta ' + hora(d.descanso.hasta) : 'Todo al día';
-  $('#pie').textContent = 'Ascent Intelligence · Previsualización · storyboard-flow ' + d.version;
+  $('#pie').textContent = 'Ascent Intelligence · Centro de control · storyboard-flow ' + d.version;
   const v = $('#vista');
   if (!ts.length) {
     v.innerHTML = `<div class="nada"><h2>Todavía no hay trabajos</h2><p>Pedile a Claude lo que necesites («hacé el storyboard de este video», «necesito escenas del producto», «una creadora para esta marca»…). Apenas lance la primera tanda, las imágenes aparecen acá solas.</p></div>` + sumarHtml();
@@ -554,7 +554,7 @@ async function cargar() {
     if (d.error) { location.href = '/'; return; }
     if (!d.igual) { S.d = d; S.firma = d.firma; pintar(); }
     else if (S.d) pintarPildora();
-  } catch (e) { $('#pill').className = 'pill mal'; $('#pillT').textContent = 'Previsualización cerrada'; }
+  } catch (e) { $('#pill').className = 'pill mal'; $('#pillT').textContent = 'Centro de control cerrado'; }
 }
 function ciclo() { (S.t ? cargar() : cargarInicio()).finally(() => setTimeout(ciclo, document.hidden ? 5000 : S.t ? 1500 : 3000)); }
 
@@ -594,8 +594,8 @@ function pintarHero() {
   if (d.por_rehacer) av += `<div class="aviso cola"><div><b>${plural(d.por_rehacer, 'cambio anotado', 'cambios anotados')} para Claude.</b> Decile «listo» en el chat y los rehace.</div></div>`;
   $('#avisos').innerHTML = av;
   $('#jobT').textContent = d.titulo; $('#jobP').textContent = corta(d.carpeta); $('#jobBtn').title = d.carpeta;
-  $('#pie').textContent = 'Ascent Intelligence · Previsualización · storyboard-flow ' + d.version;
-  document.title = d.titulo + ' · Previsualización';
+  $('#pie').textContent = 'Ascent Intelligence · Centro de control · storyboard-flow ' + d.version;
+  document.title = d.titulo + ' · Centro de control';
 }
 
 function pintarBarra() {
@@ -886,7 +886,7 @@ async function marcar(archivo, estado, nota) {
   if (estado === 'repetir') s.repetir.push({archivo, nota});
   pintarBarra(); pintarVista(); pintarBandeja(); if (S.lb) pintarLb(true);
   try { await api('/api/seleccion?t=' + S.t, {archivo, estado, nota}); S.firma = ''; }
-  catch (e) { aviso('No se pudo guardar: ¿se cerró la previsualización?'); }
+  catch (e) { aviso('No se pudo guardar: ¿se cerró el centro de control?'); }
 }
 async function otraToma(archivo) {
   const a = todos().find(x => x.ruta === archivo);
@@ -1035,7 +1035,7 @@ $('#bCopiar').onclick = async () => {
   if ((s.elegidas || []).length) partes.push('Elegidas: ' + s.elegidas.join(', '));
   if ((s.repetir || []).length) partes.push('Cambios: ' + s.repetir.map(x => x.archivo + (x.nota ? ' (' + x.nota + ')' : '')).join('; '));
   if ((s.descartadas || []).length) partes.push('Descartadas: ' + s.descartadas.join(', '));
-  const txt = 'Listo, ya marqué en la previsualización (' + S.d.titulo + ').\n' + partes.join('\n');
+  const txt = 'Listo, ya marqué en el centro de control (' + S.d.titulo + ').\n' + partes.join('\n');
   try { await navigator.clipboard.writeText(txt); aviso('Copiado. Pegalo en el chat de Claude.'); }
   catch (e) { aviso('Decile a Claude «listo»: lo lee solo.'); }
 };

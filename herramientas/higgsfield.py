@@ -3,13 +3,13 @@
 
 Claude genera con las herramientas del MCP (media_upload, generate_image_batch, jobs_wait); este script hace lo de
 la computadora: saber qué referencias faltan subir, armar los pedidos listos para mandar, subir los bytes, bajar
-las imágenes a la carpeta del trabajo y avisarle a la previsualización. Ver recetas/higgsfield.md.
+las imágenes a la carpeta del trabajo y avisarle al centro de control. Ver recetas/higgsfield.md.
 
   <py> higgsfield.py plan  <tanda.json> [IDS...]           pedidos listos (o qué referencias subir antes)
   <py> higgsfield.py subir <tanda.json> <ref> <media_id> <upload_url>   sube el archivo y anota su media_id
   <py> higgsfield.py bajar <tanda.json> <ID>=<url> [...]   baja cada resultado como <ID>_<n>.jpg
   <py> higgsfield.py fallo <tanda.json> <ID> "<motivo>"    anota que ese pedido falló (rechazo, nsfw...)
-  <py> higgsfield.py fin   <tanda.json>                    cierra la tanda en la previsualización
+  <py> higgsfield.py fin   <tanda.json>                    cierra la tanda en el centro de control
 """
 import json, mimetypes, sys, time, urllib.request
 from pathlib import Path
@@ -108,7 +108,7 @@ def cmd_plan(tanda, solo):
     comun.guardar_json(base / "hf_pedidos.json", {"indice": indice, "creado": time.time()})
     estado_inicial(base, cfg, prompts)
     url = comun.asegurar_tablero(base, cfg.get("titulo", ""))
-    print("previsualización: %s" % url)
+    print("centro de control: %s" % url)
     for k in range(0, len(pedidos), 12):  # generate_image_batch acepta hasta 12 por llamada
         print("LOTE %d: %s" % (k // 12 + 1, json.dumps(pedidos[k:k + 12], ensure_ascii=False)))
     print("LISTO PARA MANDAR: %d imágenes en %d lote(s). Índice → id en hf_pedidos.json." % (len(pedidos), (len(pedidos) + 11) // 12))

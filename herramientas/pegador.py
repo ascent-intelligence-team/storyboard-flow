@@ -193,9 +193,9 @@ async def correr(cfg_path, solo, perfil_cli, con_tablero):
     est = Estado(base, cfg_path.name, cfg, prompts, out_rel, count, perfiles[0] if perfiles else "")
     if con_tablero:
         try:
-            log("previsualización: %s" % comun.asegurar_tablero(base, cfg.get("titulo", "")))
+            log("centro de control: %s" % comun.asegurar_tablero(base, cfg.get("titulo", "")))
         except Exception as e:  # noqa: BLE001
-            log("la previsualización no abrió (%s): se sigue igual" % str(e)[:80])
+            log("el centro de control no abrió (%s): se sigue igual" % str(e)[:80])
 
     def terminar(codigo, fase, mensaje):
         est.d["fin"] = time.time()

@@ -143,7 +143,7 @@ def descanso(lista=None):
 
 
 def cache_dir():
-    """Dónde van las miniaturas de la previsualización (se puede mudar con "cache" en local/config.json)."""
+    """Dónde van las miniaturas del centro de control (se puede mudar con "cache" en local/config.json)."""
     return Path(config().get("cache") or LOCAL / "cache")
 
 
@@ -193,26 +193,29 @@ def registrar_trabajo(carpeta, titulo=""):
     carpeta = str(Path(carpeta).resolve())
     ruta = LOCAL / "trabajos.json"
     # Al guardar NO se filtra por «la carpeta existe»: si un disco o una carpeta no se ve justo en este momento,
-    # el trabajo no se pierde de la lista (la previsualización simplemente no lo muestra hasta que vuelva).
+    # el trabajo no se pierde de la lista (el centro de control simplemente no lo muestra hasta que vuelva).
     lista = [t for t in leer_json(ruta, []) if isinstance(t, dict) and t.get("carpeta")]
     viejo = next((t for t in lista if t.get("carpeta") == carpeta), {})
     nuevo = {"carpeta": carpeta, "titulo": titulo or viejo.get("titulo") or Path(carpeta).name, "visto": time.time()}
-    if viejo.get("nombre"):  # el nombre que le puso la persona en la previsualización se conserva
+    if viejo.get("nombre"):  # el nombre que le puso la persona en el centro de control se conserva
         nuevo["nombre"] = viejo["nombre"]
     guardar_json(ruta, [nuevo] + [t for t in lista if t.get("carpeta") != carpeta][:59])
     acceso_directo(carpeta)
 
 
-ACCESO = "ABRIR PREVISUALIZACION.html"
+ACCESO = "ABRIR CENTRO DE CONTROL.html"
 
 
 def acceso_directo(carpeta):
-    """Un archivo en la carpeta del trabajo que, con doble clic, abre su previsualización (12-12 Jeis)."""
+    """Un archivo en la carpeta del trabajo que, con doble clic, abre su centro de control (12-12 Jeis)."""
     try:
         url = "http://localhost:%d/?t=%s" % (int(config()["puerto"]), clave(carpeta))
+        viejo = Path(carpeta) / "ABRIR PREVISUALIZACION.html"  # nombre hasta la 3.0.8
+        if viejo.exists():
+            viejo.unlink()
         f = Path(carpeta) / ACCESO
-        html = ('<!doctype html><meta charset="utf-8"><title>Previsualización</title>'
-                '<meta http-equiv="refresh" content="0;url=%s"><p style="font-family:sans-serif">Abriendo la previsualización… '
+        html = ('<!doctype html><meta charset="utf-8"><title>Centro de control</title>'
+                '<meta http-equiv="refresh" content="0;url=%s"><p style="font-family:sans-serif">Abriendo el centro de control… '
                 'Si no abre: <a href="%s">%s</a> (Claude la levanta sola cuando trabaja en esta carpeta).</p>' % (url, url, url))
         if not f.exists() or f.read_text(encoding="utf-8", errors="replace") != html:
             f.write_text(html, encoding="utf-8")

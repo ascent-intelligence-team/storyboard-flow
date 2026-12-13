@@ -27,7 +27,7 @@ conectó la cuenta del equipo: Configuración de Claude → Conectores → Higgs
 - Para forzar otro: `"motor": "pro"` (Nano Banana Pro, 2 créditos) en el prompt o en la tanda.
 - **Una imagen por prompt** (`count` 1) es lo normal: Higgsfield acierta mucho y cada variante cuesta. 2 solo en los planos dudosos.
 
-## El circuito (Claude hace todo; la persona solo mira la previsualización)
+## El circuito (Claude hace todo; la persona solo miral centro de control)
 
 1. Tanda igual que siempre (`tanda.json`, prompts en `"text"` con las plantillas de `plantillas.md`), más
    `"creadora": "creadora.jpg"` si hay creadora.
@@ -35,18 +35,18 @@ conectó la cuenta del equipo: Configuración de Claude → Conectores → Higgs
    - Si responde `subir_primero`: `media_upload` con esos archivos → por cada uno
      `"$PY" "$H/higgsfield.py" subir "<tanda>" <ref> <media_id> "<upload_url>"` → `media_confirm` con todos los
      media_id → volver a correr `plan`. (Los media_id quedan en `hf_refs.json`: no se vuelven a subir.)
-   - Si responde `LOTE 1: [...]`: ya abrió la previsualización (pasarle el link a la persona) y cada lote es el
+   - Si responde `LOTE 1: [...]`: ya abrió el centro de control (pasarle el link a la persona) y cada lote es el
      `requests` exacto para `generate_image_batch` (máximo 12 por llamada). Mandarlos tal cual.
 3. `jobs_wait` con los job_id (de a 12, hasta que `all_terminal`). Tarda 10 a 30 s.
 4. `"$PY" "$H/higgsfield.py" bajar "<tanda>" <index>=<result_url> ...` con cada resultado (el index del lote). Las
-   imágenes quedan en `sb/<ID>_<n>.jpg` y aparecen solas en la previsualización.
+   imágenes quedan en `sb/<ID>_<n>.jpg` y aparecen solas en el centro de control.
    Si un job vuelve `failed`/`nsfw`: `"$PY" "$H/higgsfield.py" fallo "<tanda>" <index> "<motivo>"` y reescribir ese prompt.
 5. `"$PY" "$H/higgsfield.py" fin "<tanda>"` y revisar con la hoja (`hoja.py "<trabajo>/sb" "<trabajo>/hoja.jpg"`)
    contra REGLAS.md. Lo que falla se repite ya: `plan "<tanda>" ID1 ID2`.
 
 ## Otra toma (T) y cambios (R)
 
-- **T en la previsualización** queda anotada en `otra_toma.json` del trabajo (con Higgsfield la toma la genera Claude).
+- **T en el centro de control** queda anotada en `otra_toma.json` del trabajo (con Higgsfield la toma la genera Claude).
 - Cuando la persona dice «listo»: `seleccion.py "<trabajo>" --aplicar` (elegidas y cambios R) y, si existe
   `otra_toma.json`, repetir esos ids con `plan "<tanda>" <ids>` y borrar el archivo.
 

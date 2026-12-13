@@ -34,10 +34,10 @@ Pedile lo que necesites, con tus palabras:
 - «Un antes y después de 10 hombres de más de 40.»
 - «De esta imagen cambiale solo la piel.»
 
-Claude te pide lo que falte, lanza todo junto y te pasa el link de la **Previsualización**: una página en tu
+Claude te pide lo que falte, lanza todo junto y te pasa el link de la **Centro de control**: una página en tu
 computadora donde aparece todo lo generado, ordenado por trabajo.
 
-En la Previsualización las imágenes aparecen solas. Sobre una imagen (o con la imagen abierta):
+En el Centro de control las imágenes aparecen solas. Sobre una imagen (o con la imagen abierta):
 
 | Tecla | Qué hace |
 |---|---|
@@ -56,7 +56,7 @@ En la Previsualización las imágenes aparecen solas. Sobre una imagen (o con la
 ## Los videos (se siguen generando a mano)
 
 Esta skill es solo de imágenes. Para los clips, pedile a Claude **«dame los prompts de los clips»**: te los deja en el
-**paso 2 · Videos** de la Previsualización (arriba de todo, al lado de «1 · Imágenes»), agrupados (hooks, cuerpo, producto), cada uno con su imagen.
+**paso 2 · Videos** de el Centro de control (arriba de todo, al lado de «1 · Imágenes»), agrupados (hooks, cuerpo, producto), cada uno con su imagen.
 
 - **Copiar imagen** y pegala (o subila) como primer cuadro donde generás.
 - **Copiar prompt** y pegalo. Arriba de cada uno dice el modelo y los segundos.

@@ -35,7 +35,7 @@ Con el guion en la mano, decidir cada plano:
 {"planos": [{"n": 1, "decision": "ADAPTAR: celulitis en vez de lipedema, dormitorio caro", "guion": "Si tenés celulitis…"}]}
 ```
 
-La previsualización muestra cada decisión al lado de su plano. Avisar lo delicado (antes/después, enfermedades, promesas).
+El centro de control muestra cada decisión al lado de su plano. Avisar lo delicado (antes/después, enfermedades, promesas).
 Para un storyboard grande, mostrarle el plan a la persona en cinco líneas antes de generar: corregir un plan es gratis.
 
 ## 3 · Los prompts
@@ -66,7 +66,7 @@ Para un storyboard grande, mostrarle el plan a la persona en cinco líneas antes
 
 ## 4 · Generar, revisar y elegir
 
-Circuito normal de SKILL.md. En la previsualización, la vista **«Plano por plano»** pone cada plano de la referencia al lado de sus
+Circuito normal de SKILL.md. En el centro de control, la vista **«Plano por plano»** pone cada plano de la referencia al lado de sus
 candidatas: la persona elige una por plano (E) y marca lo que hay que repetir (R, con la nota).
 
 Revisar además: que cada imagen cuente lo mismo que su plano, que el storyboard no repita la misma foto, y que el
@@ -76,4 +76,4 @@ producto aparezca donde el guion lo nombra.
 
 - `seleccion.py --aplicar` deja las elegidas en `aprobadas/`.
 - `"$PY" "$H/hoja.py" --elegidas "<trabajo>"` arma la hoja final del storyboard para mostrar o mandar.
-- Para animarlo: los clips se generan a mano. Dejarle a la persona los prompts de cada clip en el paso 2 · Videos de la previsualización (`prompts-video.md`).
+- Para animarlo: los clips se generan a mano. Dejarle a la persona los prompts de cada clip en el paso 2 · Videos del centro de control (`prompts-video.md`).

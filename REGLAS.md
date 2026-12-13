@@ -76,6 +76,7 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 | Planos de cuerpo sin cara (POV de piernas) salían «falsos»: piel lisa, brillosa, bronceada (12-12) | Esos planos van con **Soul sin referencias** (no hace falta la cara): piel mate con pecas y venitas, rodillas reales. Jeis: «esta está muy buena» |
 | Soul agregó la interfaz de una historia de Instagram (usuario, X) (12-12) | Nunca escribir «WhatsApp», «Instagram» ni «historia» en el prompt; decir «foto original de la cámara, tal cual salió de la galería» y prohibir «interfaz de app, usuario, íconos, barras». Si igual sale, recortar arriba y abajo manteniendo 9:16 |
 | Claude dijo «Higgsfield está desconectado» sin comprobarlo y generó con Flow (12-12) | Antes de usar Higgsfield, cargar sus herramientas (ToolSearch) y llamar a `balance`. Si falla de verdad, avisar y esperar la decisión: nunca cambiar de herramienta por cuenta propia |
+| Claude lanzó la generación y no pasó el link: hubo que pedírselo (12-12) | En el mismo mensaje en que se genera, se arman tarjetas o prompts, va `[Abrir el centro de control](…)` al paso que corresponde. Siempre |
 | La etiqueta del producto salió en blanco (12-12) | Nunca pedir el producto «desenfocado» o «atrás»: siempre «etiqueta nítida, legible y al derecho» |
 | La persona salió «cansada» y editar la foto no la arregló | Editar conserva la cara. Si la persona no gusta, se genera de nuevo con «fresca, descansada, maquillaje suave» desde el prompt; no se edita. |
 
@@ -111,7 +112,7 @@ ES el formato).
 
 ## Videos: se generan a mano, con prompts para copiar · ver recetas/prompts-video.md
 
-- **Esta skill no genera videos.** Cada persona genera sus clips a mano; Claude le deja los prompts en el paso 2 · Videos de la previsualización. Nunca veinte prompts pegados en el chat.
+- **Esta skill no genera videos.** Cada persona genera sus clips a mano; Claude le deja los prompts en el paso 2 · Videos del centro de control. Nunca veinte prompts pegados en el chat.
 - Se anima **la imagen aprobada** (va como primer cuadro): si la foto está bien, el clip falla mucho menos.
 - **La creadora habla en la generación.** El prompt lleva el diálogo exacto y un bloque de voz **idéntico en todos los clips** (edad, acento porteño, tono). Nunca se reemplaza su voz por otra.
 - **Una frase por clip**: 15 a 20 palabras para 8 segundos. Lo que se pasa, se parte en dos clips.

@@ -71,13 +71,13 @@ entran a Flow una vez en el perfil de la skill: `"<gflow>" auth login --profile 
 ## 4 · Probar (1 minuto)
 
 Una carpeta `Prueba Ascent` con una tanda de un solo prompt (una toma de producto cualquiera) y `manual.py prompts`:
-que la persona vea la tarjeta en la previsualización, la genere en Flow y la baje a `entrantes`. Con eso ya sabe usarla.
+que la persona vea la tarjeta en el centro de control, la genere en Flow y la baje a `entrantes`. Con eso ya sabe usarla.
 
 ## 5 · Contarle cómo se usa (cinco líneas)
 
 - «Pedime lo que necesites: una creadora, el storyboard de un video, escenas con el producto, un antes y después.»
 - «Yo te pido lo que falte (referencia, guion, foto del producto) y lanzo todo junto.»
-- «Las imágenes aparecen solas en la previsualización. Tocás ✓ en las que van y quedan guardadas solas en "aprobadas". Con X descartás, con T pedís otra toma igual.»
+- «Las imágenes aparecen solas en el centro de control. Tocás ✓ en las que van y quedan guardadas solas en "aprobadas". Con X descartás, con T pedís otra toma igual.»
 - «Si querés un cambio, apretás R y escribís qué cambiar. Cuando terminás me decís "listo" y lo hago.»
 - «Cuando tengas las elegidas, me pedís los prompts de los clips y te aparecen en el paso 2 · Videos para copiar y pegar en Flow.»
 

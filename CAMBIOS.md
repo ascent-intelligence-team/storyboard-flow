@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.0.3 · 12-12-2026
+
+- **El guion no se toca:** Claude copia el guion palabra por palabra en la ficha, los prompts y la voz. No agrega, no saca, no resume ni «mejora» nada. Si algo parece mal, te avisa y espera. Solo cambia lo que vos le pidas.
+
 ## 3.0.2 · 12-12-2026
 
 - **Nuevo nombre: Director Ascent.** Se llama escribiendo **/director-ascent** en el chat. (El nombre viejo también sigue andando.)

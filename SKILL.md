@@ -12,6 +12,10 @@ tiene que hacer ahora. Nunca pegar prompts largos en el chat: van a la previsual
 
 **Esta skill no genera videos.** Los clips los genera la persona a mano en Flow con los prompts que le deja la skill.
 
+**REGLA Nº 1: el guion no se toca.** Va palabra por palabra en la ficha, los prompts y la tarjeta de voz. Nunca
+agregar, sacar, resumir ni «mejorar» palabras; si algo parece mal, se le avisa al editor y se espera. Solo se cambia
+lo que el editor pida explícitamente (REGLAS.md, «Regla Nº 1»).
+
 ## 0 · Al empezar (cada sesión)
 
 ```bash

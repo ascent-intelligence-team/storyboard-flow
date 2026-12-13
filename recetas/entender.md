@@ -43,6 +43,9 @@ producto, oferta).
 La persona confirma la ficha («dale» o corrige). **Recién ahí** se pasa al paso 2 (imágenes). Corregir la ficha es
 gratis; corregir 30 imágenes no.
 
+**El texto del guion va en la ficha copiado palabra por palabra** (Regla Nº 1 de REGLAS.md). Si una línea parece un
+error o no se puede prometer, se marca en «Cuidado» y se le pregunta al editor: no se cambia por cuenta propia.
+
 ## 4 · Comprimir antes de generar
 
 - Si 2 o más líneas seguidas comparten persona y lugar y suman 10 s o menos, van en **un solo plano** (y después en un

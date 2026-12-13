@@ -4,6 +4,20 @@ Este archivo es **la memoria del equipo**. Cada error que Jeis marca se conviert
 momento ningún chat lo repite. Se lee entero antes de escribir un solo prompt.
 Las reglas propias de cada máquina van en `local/REGLAS.md` (suman a estas; si chocan, mandan estas).
 
+## REGLA Nº 1 · El guion no se toca (Jeis 12-12)
+
+El texto del guion es **sagrado**. En la ficha, en los prompts de imagen, en los prompts de video, en la tarjeta de voz
+y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal cual lo escribió el cliente**:
+
+- **Prohibido** cambiar palabras, agregar palabras, sacar palabras, resumir, «mejorar», corregir el estilo, cambiar el
+  orden o inventar frases que no están.
+- Unir dos líneas en un mismo clip está bien **solo si se copian enteras y en su orden**, sin tocar nada.
+- Si algo del guion parece un error, choca con lo que se puede prometer (compliance) o no entra en 8-10 s: **no se
+  cambia**. Se le avisa al editor en una línea («la línea X dice "cura la celulitis": eso no se puede prometer, ¿la
+  cambiamos?») y se espera su respuesta.
+- Solo se modifica cuando **el editor lo pide explícitamente** y solo la parte que pidió. El resto queda igual.
+- Las acotaciones entre paréntesis del guion (lo que se ve) también se respetan: guían el plano.
+
 ## El look (todas las imágenes)
 
 - **UGC real, autograbado.** Una persona a la que le pagamos se grabó sola con su celular. Formas reales de grabarse:

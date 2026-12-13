@@ -17,6 +17,8 @@ botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json`
   Nunca cuerpo congelado moviendo solo la boca.
 - **Mirada a cámara ~30%** del tiempo (el resto, abajo o al costado con sentido: pensando, recordando). En confesión o
   experto a cámara puede subir a 60-70%.
+- **El diálogo es el del guion palabra por palabra** (Regla Nº 1): ni una palabra agregada, sacada o cambiada. En el
+  AUDIO LOCK va siempre «Dice SOLO este texto, palabra por palabra, sin agregar ni sacar nada».
 - **Voz 100% argentina porteña** («ll»/«y» como «sh»), segura, nunca sumisa. Nunca neutro, mexicano, colombiano ni de España.
   El texto es el **exacto** del guion. Si la persona habla, su voz va dentro del clip.
 - **Si va voz en off aparte (ElevenLabs): prompt MUDO**, boca cerrada (reforzado en POSE, AUDIO y NEGATIVE), solo foley.
@@ -41,7 +43,7 @@ POSE LOCK — CUERPO EXPRESIVO BLINDADO: [gestos]. NOT a static frozen body, NOT
 MOVIMIENTO LOCK — UNA SOLA TOMA HANDHELD FIJA: una sola toma de principio a fin, leve tremor natural del pulso, sin zooms, sin cambios de ángulo, sin cortes.
 FRAMING LOCK: [plano], vertical 9:16, leve ladeo natural mantenido. El teléfono NO se ve.
 LUZ Y CALIDAD LOCK: la misma luz de la imagen, grano real de iPhone, colores naturales sin grading.
-AUDIO LOCK — LIP-SYNC 100% ARGENTINO PORTEÑO: voz [mujer/hombre de X años] de Buenos Aires con acento rioplatense marcado, tono [tono], segura. Dice con énfasis en [palabras clave]: "[TEXTO EXACTO DEL GUION]"
+AUDIO LOCK — LIP-SYNC 100% ARGENTINO PORTEÑO: voz [mujer/hombre de X años] de Buenos Aires con acento rioplatense marcado, tono [tono], segura. Dice SOLO este texto, palabra por palabra, sin agregar ni sacar nada, con énfasis en [palabras clave]: "[TEXTO EXACTO DEL GUION]"
 NEGATIVE: NO música; NO sparkle; NO estudio; NO filtro; NO otra persona; NO cuerpo congelado; NO multitoma; NO zooms; NO cortes; NO acento neutro, mexicano, colombiano ni de España; NO texto; NO subtítulos; NO marca de agua.
 ```
 

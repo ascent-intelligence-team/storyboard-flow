@@ -5,7 +5,9 @@ una creadora nueva y los planos de cuerpo sin cara (los más reales). El resto d
 máquina (manual o flow, SKILL.md §4). Si se quiere todo el storyboard por Higgsfield (Nano Banana 2, 1,5 créditos por
 imagen), el circuito de abajo sirve igual.
 
-**Antes de la primera tanda de la sesión:** `balance` del MCP. Si dice plan `free` o 0 créditos, la persona no
+**Antes de la primera tanda de la sesión:** `balance` del MCP, **siempre**, aunque sus herramientas no aparezcan
+cargadas (cargarlas con `ToolSearch` «higgsfield balance generate_image»): no estar cargadas no es estar desconectado.
+Si `balance` falla, avisar y esperar; nunca cambiar a Flow sin preguntar. Si dice plan `free` o 0 créditos, la persona no
 conectó la cuenta del equipo: Configuración de Claude → Conectores → Higgsfield → entrar con la cuenta de Ascent.
 
 ## Qué modelo usa cada imagen (lo decide la herramienta; medido el 12-12)

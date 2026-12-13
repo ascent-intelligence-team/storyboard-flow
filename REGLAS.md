@@ -75,6 +75,7 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 | Con Soul (Higgsfield) la creadora salió otra persona (12-12) | Soul toma la referencia como estilo, no como identidad. Con referencia de creadora o producto: Nano Banana 2, con la creadora como PRIMERA referencia |
 | Planos de cuerpo sin cara (POV de piernas) salían «falsos»: piel lisa, brillosa, bronceada (12-12) | Esos planos van con **Soul sin referencias** (no hace falta la cara): piel mate con pecas y venitas, rodillas reales. Jeis: «esta está muy buena» |
 | Soul agregó la interfaz de una historia de Instagram (usuario, X) (12-12) | Nunca escribir «WhatsApp», «Instagram» ni «historia» en el prompt; decir «foto original de la cámara, tal cual salió de la galería» y prohibir «interfaz de app, usuario, íconos, barras». Si igual sale, recortar arriba y abajo manteniendo 9:16 |
+| Claude dijo «Higgsfield está desconectado» sin comprobarlo y generó con Flow (12-12) | Antes de usar Higgsfield, cargar sus herramientas (ToolSearch) y llamar a `balance`. Si falla de verdad, avisar y esperar la decisión: nunca cambiar de herramienta por cuenta propia |
 | La etiqueta del producto salió en blanco (12-12) | Nunca pedir el producto «desenfocado» o «atrás»: siempre «etiqueta nítida, legible y al derecho» |
 | La persona salió «cansada» y editar la foto no la arregló | Editar conserva la cara. Si la persona no gusta, se genera de nuevo con «fresca, descansada, maquillaje suave» desde el prompt; no se edita. |
 

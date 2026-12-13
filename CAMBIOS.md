@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.0.7 · 12-12-2026
+
+- Claude ahora **comprueba** que Higgsfield esté conectado antes de hacer la creadora (antes podía darlo por desconectado sin probar y hacerla con Flow). Si de verdad no anda, te avisa y espera qué querés hacer.
+
 ## 3.0.6 · 12-12-2026
 
 - **Cuadrícula** en «Generar en Flow» y en «Videos»: tarjetas chicas, varias por fila, todo a la vista. Con «Ver en lista» volvés a la lista.

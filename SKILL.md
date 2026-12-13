@@ -85,9 +85,15 @@ algunos: `flow.py tanda.json H3 B2`. Códigos: 0 listo · 1 faltan · 2 sin sesi
 `gflow auth login --profile <perfil>`; **Claude nunca escribe una clave**) · 3 cuenta marcada (esperar 30-60 min, no
 insistir) · 5 tanda mal escrita · 6 falta instalar.
 
-**La POLA MADRE y los planos de cuerpo sin cara (POV de piernas):** si el MCP de Higgsfield está conectado (`balance`
-con plan pago), Claude los genera con **Soul** (0,12 créditos, el look más real) → [recetas/higgsfield.md](recetas/higgsfield.md).
-Si no está conectado, van como cualquier otra tarjeta del modo de la máquina.
+**La POLA MADRE y los planos de cuerpo sin cara (POV de piernas) van con Soul de Higgsfield** (0,12 créditos, el look
+más real) → [recetas/higgsfield.md](recetas/higgsfield.md). **Antes de generarlos, comprobar Higgsfield de verdad**
+(error del 12-12: Claude dijo «Higgsfield está desconectado» sin probar, y estaba conectado con 1.000 créditos):
+1. Si las herramientas de Higgsfield no están cargadas, cargarlas: `ToolSearch` con «higgsfield balance generate_image».
+   Que no estén cargadas **no** quiere decir que esté desconectado. El panel «Conectores por reconectar» tampoco.
+2. Llamar a `balance`. Plan pago y créditos → generar con Soul.
+3. Solo si `balance` falla de verdad (o dice `free` / 0 créditos): **frenar y avisarle a la persona antes de generar
+   nada** («Higgsfield no responde: ¿lo conectás o lo hago con Flow?») y esperar su respuesta. Nunca pasar a Flow por
+   cuenta propia ni dar por desconectado algo que no se probó.
 
 **Siempre, después de generar:** armar la hoja (`"$PY" "$H/hoja.py" "<trabajo>/sb" "<trabajo>/hoja.jpg"`), mirarla con
 REGLAS.md en la mano (manos, etiqueta legible y al derecho, lugar, luz, que no se vea el celular ni texto) y repetir lo que

@@ -115,6 +115,7 @@ ES el formato).
 - **Esta skill no genera videos.** Cada persona genera sus clips a mano; Claude le deja los prompts en el paso 2 · Videos del centro de control. Nunca veinte prompts pegados en el chat.
 - Se anima **la imagen aprobada** (va como primer cuadro): si la foto está bien, el clip falla mucho menos.
 - **La creadora habla en la generación.** El prompt lleva el diálogo exacto y la **FICHA DE VOZ FIJA** de la ficha, larga y concreta (nombre de la voz, edad, registro, timbre, fonética del acento, velocidad, actitud, sonido de la sala), **pegada idéntica en todos los clips**, con «NO cambiar de voz» en el NEGATIVE. Con una descripción corta, Omni cambia de voz de un clip a otro (G22: 4 de 6). Primero 2 clips de prueba; la persona escucha si es la misma voz. Nunca se reemplaza su voz por otra.
+- **Los clips hablados, en lenguaje natural y sin bloques LOCK**, con el bloque «CÓMO HABLA (lo más importante)»: arranca YA, ritmo de TikTok, sin pausas, nada de locutora. El formato LOCK en un clip hablado da voz lenta y robótica (G22). Plantilla en `recetas/prompts-video.md`.
 - **Duración = palabras ÷ 3,3 + 1,2 s** (mínimo 3, máximo 10). Si una frase no entra en 10 s, se parte en dos clips (sin cambiar palabras). Clip más largo que la frase = voz lenta con pausas.
 - Lo hablado con Omni; lo sin voz (macro, b-roll) con el modelo más barato. Cada prompt dice el modelo y los segundos.
 - Nunca se nombra en positivo el trípode, el celular o el soporte (Flow los dibuja): solo «NO se ve».

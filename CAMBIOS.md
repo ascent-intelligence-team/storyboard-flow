@@ -5,6 +5,7 @@ Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le a
 ## 3.1.1 · 13-12-2026
 
 - **La misma voz en todos los clips:** la ficha ahora tiene una «ficha de voz fija», un párrafo largo con cómo suena la creadora (registro, timbre, acento, velocidad, actitud). Va pegada idéntica en cada clip. Con la descripción corta, la voz cambiaba de un clip a otro.
+- **Que hable natural y rápido:** los prompts de los clips hablados ahora son iguales al que aprobó Jeis en MenLab G22. Van en lenguaje natural, sin bloques técnicos, con un bloque «CÓMO HABLA» y un NEGATIVE contra la voz lenta. Con el formato anterior la creadora hablaba lenta y como locutora.
 - Primero se prueban 2 clips y vos escuchás si es la misma voz; recién ahí el resto.
 - Si Flow frena un clip por «unsafe», se parte en dos clips con las mismas palabras.
 

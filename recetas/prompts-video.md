@@ -17,12 +17,13 @@ botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json`
   Nunca cuerpo congelado moviendo solo la boca.
 - **Mirada a cámara ~30%** del tiempo (el resto, abajo o al costado con sentido: pensando, recordando). En confesión o
   experto a cámara puede subir a 60-70%.
-- **El diálogo es el del guion palabra por palabra** (Regla Nº 1): ni una palabra agregada, sacada o cambiada. En el
-  AUDIO LOCK va siempre «Dice SOLO este texto, palabra por palabra, sin agregar ni sacar nada».
-- **La voz va en lenguaje natural, al principio del prompt** (reporte del 12-12, G22): el AUDIO en bloque técnico LOCK
+- **El diálogo es el del guion palabra por palabra** (Regla Nº 1): ni una palabra agregada, sacada o cambiada. Va siempre
+  «Dice SOLO este texto, palabra por palabra, sin agregar ni sacar nada».
+- **Los clips hablados van en lenguaje natural, sin bloques LOCK** (reporte del 12-12, G22): el formato LOCK
   da voz de locutora, robótica y lenta. Se describe **cómo habla**: «como una persona real contándole algo a un amigo,
   NO leyendo; arranca a hablar YA en el primer cuadro; ritmo rápido de TikTok, sin pausas largas; entonación que sube
-  y baja». Y en el NEGATIVE: «NO hablar lento, NO pausas largas, NO voz robótica».
+  y baja», todo eso en el bloque «CÓMO HABLA (lo más importante)». Y en el NEGATIVE: «NO hablar lento, NO pausas
+  largas, NO silencio al principio, NO voz robótica ni monótona, NO locutora». Los b-roll sin voz pueden seguir en LOCK.
 - **Duración según las palabras: segundos ≈ palabras ÷ 3,3 + 1,2** (mínimo 3, máximo 10; redondear para arriba).
   Si el clip dura más de lo que lleva decir la frase, Omni la estira con pausas. 17 palabras → 7 s, no 10.
 - **La FICHA DE VOZ FIJA, copiada palabra por palabra en TODOS los clips de esa persona** (reporte G22 del 12-12):
@@ -56,25 +57,35 @@ botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json`
 
 ## Plantillas (van en `"text"` de cada tarjeta, tal cual)
 
-### ESCENA (habla a cámara, lip-sync)
+### ESCENA (habla a cámara, lip-sync) · el formato que Jeis aprobó en MenLab G22
+
+**En lenguaje natural, en párrafos, SIN bloques LOCK.** El formato LOCK (STYLE/POSE/AUDIO LOCK…) en un clip hablado
+da voz de locutora, robótica y lenta: en G22 la primera prueba (10 s, 17 palabras) tuvo 1 s callada al arranque, dos
+pausas de casi 1 s y solo 6 s de voz. Con este formato y 7 s: habla de 0,4 s a 5,6 s, de corrido. Copiar la
+estructura tal cual, en este orden:
 
 ```
 ESCENA N
 
-Video vertical 9:16, X segundos (palabras ÷ 3,3 + 1,2), selfie real de iPhone UGC casero. Habla como una persona real contándole algo a un amigo, NO leyendo: arranca a hablar YA en el primer cuadro, ritmo rápido de TikTok sin pausas largas. Dice SOLO este texto, palabra por palabra, sin agregar ni sacar nada: "[TEXTO EXACTO DEL GUION]"
+UGC iPhone vlog casero: video vertical 9:16 de X segundos, [una mujer/un hombre] habla a cámara en [lugar], [grabado como selfie con el brazo / con el celular apoyado frente a ella].
+
+Mantener 10000% la imagen adjunta como primer cuadro: la misma [mujer/persona], la misma ropa, el mismo lugar y la misma luz. [Si sale el producto: el mismo producto de la imagen, etiqueta intacta, visible todo el clip.] [Si hay otra persona: queda callada, NO habla, NO mueve la boca, respira normal y parpadea.] Una sola toma fija, sin zooms ni cortes. El teléfono NO se ve.
+
+CÓMO HABLA (lo más importante): habla como una persona real contándole algo a un amigo, NO leyendo. Arranca a hablar YA en el primer cuadro, sin silencio inicial. Ritmo rápido y fluido de vídeo de TikTok, las palabras encadenadas, sin pausas largas; solo respiraciones naturales en las comas. Entonación viva que sube y baja, con énfasis natural en las palabras importantes. Nada monótono, nada de locutora, nada de robot.
 
 [FICHA DE VOZ FIJA de ficha.md, pegada entera e idéntica en todos los clips]
 
-STYLE LOCK: mantener 10000% el look de la imagen adjunta (primer cuadro).
-MUJER/HOMBRE LOCK + OUTFIT LOCK + SET LOCK: la misma persona, ropa y lugar de la imagen adjunta.
-PRODUCT LOCK: [si sale: el mismo producto de la imagen, etiqueta intacta, visible todo el clip].
-POSE LOCK — CUERPO EXPRESIVO BLINDADO: [gestos]. NOT a static frozen body, NOT only the mouth and eyes moving.
-MOVIMIENTO LOCK — UNA SOLA TOMA HANDHELD FIJA: una sola toma de principio a fin, leve tremor natural del pulso, sin zooms, sin cambios de ángulo, sin cortes.
-FRAMING LOCK: [plano], vertical 9:16, leve ladeo natural mantenido. El teléfono NO se ve.
-LUZ Y CALIDAD LOCK: la misma luz de la imagen, grano real de iPhone, colores naturales sin grading.
-AUDIO: solo su voz (lip-sync) y el ambiente suave del lugar; énfasis natural en [palabras clave].
-NEGATIVE: NO cambiar de voz; NO voz aguda ni chillona; NO voz de otra mujer/otro hombre; NO hablar lento; NO pausas largas; NO voz robótica ni de locutora; NO música; NO sparkle; NO estudio; NO filtro; NO otra persona; NO cuerpo congelado; NO multitoma; NO zooms; NO cortes; NO [acentos que no van]; NO texto; NO subtítulos; NO marca de agua.
+CUERPO: [gestos concretos: qué hace con las manos, la cabeza, a dónde mira]; parpadeo natural, mira a cámara [casi todo el tiempo / un 30%]. No cuerpo congelado.
+
+Dice SOLO este texto, palabra por palabra, sin agregar ni sacar nada: "[TEXTO EXACTO DEL GUION]"
+
+NEGATIVE: NO hablar lento; NO pausas largas; NO silencio al principio; NO voz robótica ni monótona; NO cambiar de voz; NO voz aguda ni chillona; NO voz de otra mujer/otro hombre; NO locutora; NO música; NO estudio; NO [acentos que no van, ej. España: NO acento argentino, latino, andaluz, gallego ni neutro; NO voseo]; NO texto; NO subtítulos; NO marca de agua; NO cortes; NO zooms.
 ```
+
+**Las tres cosas que hacen que hable natural** (si falta una, vuelve la voz lenta):
+1. **Los segundos justos:** palabras ÷ 3,3 + 1,2. Si el clip sobra, Omni llena el tiempo con pausas.
+2. **El bloque «CÓMO HABLA (lo más importante)»** completo, antes de la ficha de voz.
+3. **El NEGATIVE de la voz:** NO hablar lento, NO pausas largas, NO silencio al principio, NO robótica ni monótona, NO locutora.
 
 ### B-ROLL (sin diálogo, sin cara)
 
@@ -94,7 +105,7 @@ NEGATIVE: NO diálogo; NO voz; NO música; NO sparkle; NO cámara estática; NO 
 
 ### PIXAR / 3D
 
-Igual que ESCENA o B-ROLL con STYLE LOCK «animación 3D estilo Pixar, subsurface scattering, iluminación global»,
+Igual que ESCENA o B-ROLL, sumando «animación 3D estilo Pixar, subsurface scattering, iluminación global»,
 handheld con tremor aunque sea animado, planos distintos entre clips, NEGATIVE contra 2D/anime/cartoon plano.
 **Con narrador en off: BOCA CERRADA** en todos los personajes.
 

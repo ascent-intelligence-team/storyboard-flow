@@ -63,13 +63,53 @@ def cmd_prompts(t):
     return 0
 
 
+def carpeta_descargas():
+    """La carpeta Descargas de la persona (en Windows puede estar movida a otro disco)."""
+    import os
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+            class GUID(ctypes.Structure):
+                _fields_ = [("a", wintypes.DWORD), ("b", wintypes.WORD), ("c", wintypes.WORD), ("d", ctypes.c_ubyte * 8)]
+            g = GUID(0x374DE290, 0x123F, 0x4565, (ctypes.c_ubyte * 8)(0x91, 0x64, 0x39, 0xC4, 0x92, 0x5E, 0x46, 0x7B))
+            ruta = ctypes.c_wchar_p()
+            if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(g), 0, None, ctypes.byref(ruta)) == 0:
+                return Path(ruta.value)
+        except Exception:  # noqa: BLE001
+            pass
+    return Path.home() / "Downloads"
+
+
+def traer_de_descargas(base):
+    """Copia a entrantes/ las imágenes que la persona bajó a Descargas desde que se armaron las tarjetas.
+    Así no tiene que mover nada. Lo de Descargas no se toca; lo ya traído no se trae dos veces."""
+    import shutil, time as _t
+    desde = (base / "tarjetas.json").stat().st_mtime if (base / "tarjetas.json").exists() else _t.time() - 3 * 3600
+    reg = base / "entrantes" / "_traidas.json"
+    ya = set(comun.leer_json(reg, []))
+    nuevas = []
+    d = carpeta_descargas()
+    for f in sorted(d.glob("*")) if d.is_dir() else []:
+        if f.suffix.lower() in comun.IMAGEN and f.stat().st_mtime >= desde - 60 and str(f) not in ya:
+            shutil.copy2(f, base / "entrantes" / f.name)
+            ya.add(str(f)); nuevas.append(f.name)
+    if nuevas:
+        comun.guardar_json(reg, sorted(ya))
+    return nuevas, d
+
+
 def lista_entrantes(base):
-    return sorted([f for f in (base / "entrantes").glob("*") if f.suffix.lower() in comun.IMAGEN],
+    return sorted([f for f in (base / "entrantes").glob("*") if f.suffix.lower() in comun.IMAGEN and not f.name.startswith("_")],
                   key=lambda f: f.stat().st_mtime)
 
 
 def cmd_entrantes(t):
     t, base, cfg = cargar(t)
+    (base / "entrantes").mkdir(exist_ok=True)
+    nuevas, d = traer_de_descargas(base)
+    if nuevas:
+        print("traídas de %s: %d" % (d, len(nuevas)))
     fs = lista_entrantes(base)
     if not fs:
         print("No hay imágenes en %s" % (base / "entrantes")); return 1
@@ -104,7 +144,14 @@ def cmd_asignar(t, pares):
         dst = out / ("%s_%d.jpg" % (pid, k))
         Image.open(f).convert("RGB").save(dst, "JPEG", quality=92)
         f.unlink()
-        print("%s → %s" % (f.name, dst.name))
+        # En modo manual el editor ya eligió al bajarla: queda elegida (y en aprobadas/) y su tarjeta, hecha.
+        try:
+            import tablero
+            tablero.marcar(base, "%s/%s" % (cfg.get("out", "sb"), dst.name), "elegida", "")
+            tablero.marcar_prompt(base, pid, hecho=True, archivo="tarjetas.json")
+        except Exception as e:  # noqa: BLE001
+            print("  (no pude marcarla como elegida: %s)" % e)
+        print("%s → %s (elegida)" % (f.name, dst.name))
     comun.registrar_trabajo(base, cfg.get("titulo", ""))
     return 0
 

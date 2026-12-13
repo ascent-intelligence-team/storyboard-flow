@@ -2,6 +2,12 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.0.6 · 12-12-2026
+
+- **Cuadrícula** en «Generar en Flow» y en «Videos»: tarjetas chicas, varias por fila, todo a la vista. Con «Ver en lista» volvés a la lista.
+- **Modo manual sin vueltas:** descargás las imágenes de Flow normalmente (quedan en Descargas) y cuando decís «listo», Claude las trae solas, las ubica en su plano y quedan elegidas. No hace falta el paso «Elegir» ni mover archivos.
+- En cada tarjeta se ve la imagen que ya bajaste (marcada «bajada»).
+
 ## 3.0.5 · 12-12-2026
 
 - **La previsualización es más clara:** ahora tiene 3 pasos separados: **1 · Generar en Flow** (las imágenes para hacer a mano), **2 · Elegir** y **3 · Videos**. Antes las tarjetas de imágenes aparecían mezcladas con los videos.

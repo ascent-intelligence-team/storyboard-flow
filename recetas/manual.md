@@ -14,16 +14,20 @@ la persona solo copia, pega, genera y baja. Decirle **un paso por vez**.
    - «Abrí Flow (labs.google/flow), entrá a un proyecto y elegí generar imagen, vertical 9:16.»
    - «Por cada fila: tocá las miniaturas para copiar las referencias y pegalas en Flow, después "Copiar prompt",
      pegalo y generá.»
-   - «De lo que salga, bajá la que más te guste (o las dos) a la carpeta **entrantes** que te abrí. No hace falta
-     cambiarles el nombre.»
+   - «De lo que salga, descargá la que más te guste. Queda en tu carpeta Descargas: no la muevas, yo la traigo sola
+     (si preferís, arrastrala a «entrantes» con el botón de arriba). No hace falta cambiarle el nombre.»
    - «Tocá ✓ en cada una que ya hiciste. Cuando termines todas, decime "listo".»
-4. Con el «listo»: `"$PY" "$H/manual.py" entrantes "<tanda>"` → mirar `entrantes/_hoja.jpg` (cada imagen numerada),
+4. Con el «listo»: `"$PY" "$H/manual.py" entrantes "<tanda>"` → trae sola de Descargas lo que bajó desde que se
+   armaron las tarjetas, y arma `entrantes/_hoja.jpg` (cada imagen numerada). Mirarla (ignorar lo que no sea de este
+   trabajo),
    reconocer a qué tarjeta corresponde cada una y `"$PY" "$H/manual.py" asignar "<tanda>" 1=H1 2=B3 ...`.
-   Quedan en `sb/<ID>_<n>.jpg` y aparecen en la previsualización, cada una en su plano.
+   Quedan en `sb/<ID>_<n>.jpg`, **elegidas** (copiadas a `aprobadas/`) y con su tarjeta hecha: en modo manual no hay
+   paso «Elegir», el editor ya eligió al descargar. Si bajó dos de la misma tarjeta, las dos quedan elegidas: para el
+   video se usa la última, salvo que diga otra cosa.
 5. Revisarlas con REGLAS.md (manos, etiqueta legible, que no se vea el celular, lugar, luz). Si una falla, corregir el
    prompt de esa tarjeta (mismo id: la tarjeta se marca «Corregido · copialo de nuevo») y decirle cuál regenerar.
    Si en la previsualización tocó **T** (otra toma), está en `otra_toma.json`: decirle que genere esa tarjeta de nuevo y borrar el archivo.
-6. La persona elige con **E** una por plano. Después, paso 3: los prompts de video (`prompts-video.md`).
+6. Después, los prompts de video (`prompts-video.md`), con las imágenes de `aprobadas/`.
 
 ## La POLA MADRE (creadora nueva)
 

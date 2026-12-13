@@ -203,6 +203,9 @@ def prompts_copiar(base, resumen=False, archivo="prompts.json"):
                 item["imagen"], item["im"] = Path(img).as_posix(), int((base / img).stat().st_mtime)
             item["refs"] = [{"ruta": Path(x).as_posix(), "m": int((base / x).stat().st_mtime)}
                             for x in p.get("refs", []) if isinstance(x, str) and (base / x).is_file()]
+            if archivo == "tarjetas.json":  # lo que ya bajó el editor para esa tarjeta (modo manual)
+                item["fotos"] = [{"ruta": "sb/" + f.name, "m": int(f.stat().st_mtime)}
+                                 for f in sorted((base / "sb").glob(i + "_*.jpg")) if f.stem.rsplit("_", 1)[0] == i]
             lista.append(item)
         if not resumen:
             out["grupos"].append({"nombre": g.get("nombre", ""), "nota": g.get("nota", ""), "prompts": lista})

@@ -245,6 +245,34 @@ main{padding:26px 22px 140px;max-width:1900px;margin:0 auto}
 .tj[data-hecho] .ok{background:var(--ok);border-color:var(--ok);color:#06140c}
 .tj[data-hecho] .tx,.tj[data-hecho] .refs,.tj[data-hecho] .id{opacity:.45}
 @media (max-width:720px){.tjpasos{grid-template-columns:1fr}.tjpasos div{padding:8px 10px}.tj{grid-template-columns:36px auto minmax(0,1fr);row-gap:8px}.tj .ok{grid-row:2;grid-column:1;justify-self:center}.tj .cp{grid-row:2;grid-column:2 / 4;width:100%}}
+/* cuadrícula (por defecto) para Generar y Videos · 12-12 Jeis */
+.tjl.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;border:0;border-radius:0}
+.tjl.grid .tj{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.tjl.grid .tj .refs{order:1;gap:5px}
+.tjl.grid .tj .refs button{flex:1;width:auto;max-height:150px}
+.tjl.grid .tj .id{order:2;text-align:left;font-size:18px}
+.tjl.grid .tj .tx{order:3}
+.tjl.grid .tj .tx p{font-size:12.5px;-webkit-line-clamp:2}
+.tjl.grid .tj .fot{order:4}
+.tjl.grid .tj .cp{order:5;width:100%;padding:9px}
+.tjl.grid .tj .ok{order:2;position:absolute;right:10px;width:30px;height:30px;font-size:13px}
+.tjl.grid .tj{position:relative}
+.tjl.grid .tj .id{padding-right:36px}
+.tj .fot{display:flex;gap:5px;align-items:center;font:500 10px/1 var(--mono);color:var(--ok);text-transform:uppercase;letter-spacing:.06em}
+.tj .fot img{width:30px;aspect-ratio:9/16;object-fit:cover;border-radius:5px;outline:2px solid var(--ok)}
+.pgrid .grupo{border:0;overflow:visible}
+.pgrid .grupo>summary{border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.pgrid .grupo>div.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px;margin-bottom:6px}
+.pgrid .pr{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.pgrid .pr .pimg{width:100%;max-height:220px}
+.pgrid .pr h3{font-size:13px;margin:0}
+.pgrid .pr h3 span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pgrid .pr pre,.pgrid .pr .dial{display:none}
+.pgrid .pr .chips2{margin:0}
+.pgrid .pr .chips2 span{padding:3px 6px;font-size:9px}
+.pgrid .pr .pa{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-width:0}
+.pgrid .pr .pa .btn:first-child{grid-column:1 / -1}
+.pgrid .pr .pa .btn,.pgrid .pr .pa .btn2{padding:8px 4px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* vista compacta (12-12 Jeis: generar rápido sin bajar) */
 .vbtn{border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:11px;padding:8px 12px;font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 .vbtn:hover{border-color:var(--ink2)}
@@ -649,13 +677,14 @@ function pintarTarjetas() {
       <span class="id">${esc(p.id)}</span>
       <div class="refs">${(p.refs || []).length ? p.refs.map(x => `<button data-ref2="${esc(x.ruta)}" title="Copiar ${esc(x.ruta)} (pegala en Flow con Ctrl+V)"><img loading="lazy" alt="" src="/m/${S.t}/${ruta(x.ruta)}?w=120&m=${x.m}"></button>`).join('') : '<span class="sin">sin<br>refs</span>'}</div>
       <div class="tx"><p>${esc(p.titulo)}</p><small class="${p.corregido ? 'corr' : ''}">${p.corregido ? 'Corregido · copialo de nuevo' : p.copiado && !p.hecho ? 'Prompt copiado' : esc(p.nota || '')}</small></div>
+      ${(p.fotos || []).length ? `<div class="fot">${p.fotos.slice(-2).map(x => `<img alt="" src="/m/${S.t}/${ruta(x.ruta)}?w=80&m=${x.m}">`).join('')}bajada</div>` : ''}
       <button class="btn cp" data-tjc="1">Copiar prompt</button>
       <button class="ok" data-tjh="1" title="${p.hecho ? 'Hecha' : 'Marcar como hecha'}">✓</button></div>`;
   v.innerHTML = `<div class="tjcab"><div class="fila1"><b>${d.hechos}/${d.total}</b><strong>Generá estas imágenes en Flow</strong>
-      <div class="acc"><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">Abrir Flow ↗</a><button data-carpeta="entrantes">Abrir carpeta «entrantes»</button></div></div>
-      <div class="tjpasos"><div><i>1</i>Tocá las referencias para copiarlas y pegalas en Flow (Ctrl+V).</div><div><i>2</i>«Copiar prompt», pegalo y generá en vertical 9:16.</div><div><i>3</i>Bajá la que te guste a «entrantes» y tocá ✓. Al terminar, decile «listo» a Claude.</div></div>
+      <div class="acc"><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">Abrir Flow ↗</a><button data-carpeta="entrantes">Abrir carpeta «entrantes»</button><button data-grilla="1">${enGrilla() ? 'Ver en lista' : 'Ver en cuadrícula'}</button></div></div>
+      <div class="tjpasos"><div><i>1</i>Tocá las referencias para copiarlas y pegalas en Flow (Ctrl+V).</div><div><i>2</i>«Copiar prompt», pegalo y generá en vertical 9:16.</div><div><i>3</i>Descargá la que te guste (queda en Descargas: Claude la trae sola) y tocá ✓. Al terminar, decile «listo» a Claude.</div></div>
       <div class="barra"><i style="width:${d.total ? 100 * d.hechos / d.total : 0}%"></i></div></div>
-    <div class="tjl">${ps.map(fila).join('')}</div>`;
+    <div class="tjl${enGrilla() ? ' grid' : ''}">${ps.map(fila).join('')}</div>`;
   S.lista = [];
 }
 async function accionTarjeta(id, ev) {
@@ -699,12 +728,14 @@ function pintarPrompts() {
         <button class="btn2" data-p="hecho">${p.hecho ? 'Hecho ✓' : 'Marcar hecho'}</button></div></article>`;
   const primero = (pc.grupos.flatMap(g => g.prompts)[0] || {}).id || 'H1';
   const corr = g => { const n = g.prompts.filter(p => p.corregido).length; return n ? ` · <b class="corr">${n} corregido${n > 1 ? 's' : ''}</b>` : ''; };
-  v.innerHTML = `<div class="pcab"><b>${pc.hechos}/${pc.total}</b><div class="tx"><strong>${esc(pc.titulo || 'Prompts para copiar')}</strong>${esc(pc.nota || 'Copiá cada prompt y pegalo donde generás. Marcá «hecho» cuando ya lo tengas.')}<span class="ayuda">¿Uno salió mal o lo querés distinto? Decile a Claude cuál y qué cambiar (por ejemplo: «el ${esc(primero)}, que no sonría tanto»): te lo corrige acá mismo.</span></div><div class="barra"><i style="width:${pc.total ? 100 * pc.hechos / pc.total : 0}%"></i></div><button class="vbtn" data-compacta="1">${compacta() ? 'Vista completa' : 'Vista compacta'}</button></div>` +
-    pc.grupos.map((g, i) => `<details class="grupo" data-g="${i}"${abiertos.has(String(i)) ? '' : ' open'}><summary><svg class="fl" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><strong>${esc(g.nombre || 'Prompts')}</strong><em>${esc(g.nota || '')}</em><span class="mono">${g.prompts.filter(p => p.hecho).length} de ${g.prompts.length} hechos${corr(g)}</span></summary>${g.prompts.map(fila).join('')}</details>`).join('');
-  v.classList.toggle('compacta', compacta());
+  v.innerHTML = `<div class="pcab"><b>${pc.hechos}/${pc.total}</b><div class="tx"><strong>${esc(pc.titulo || 'Prompts para copiar')}</strong>${esc(pc.nota || 'Copiá cada prompt y pegalo donde generás. Marcá «hecho» cuando ya lo tengas.')}<span class="ayuda">¿Uno salió mal o lo querés distinto? Decile a Claude cuál y qué cambiar (por ejemplo: «el ${esc(primero)}, que no sonría tanto»): te lo corrige acá mismo.</span></div><div class="barra"><i style="width:${pc.total ? 100 * pc.hechos / pc.total : 0}%"></i></div><button class="vbtn" data-grilla="1">${enGrilla() ? 'Ver en lista' : 'Ver en cuadrícula'}</button></div>` +
+    pc.grupos.map((g, i) => `<details class="grupo" data-g="${i}"${abiertos.has(String(i)) ? '' : ' open'}><summary><svg class="fl" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><strong>${esc(g.nombre || 'Prompts')}</strong><em>${esc(g.nota || '')}</em><span class="mono">${g.prompts.filter(p => p.hecho).length} de ${g.prompts.length} hechos${corr(g)}</span></summary><div class="gl">${g.prompts.map(fila).join('')}</div></details>`).join('');
+  v.classList.toggle('pgrid', enGrilla());
   S.lista = [];
 }
-function compacta() { try { return localStorage.sfCompacta === '1'; } catch (e) { return false; } }
+function compacta() { return false; }
+function enGrilla() { try { return localStorage.sfGrilla !== '0'; } catch (e) { return true; } }
+function alternarGrilla() { try { localStorage.sfGrilla = enGrilla() ? '0' : '1'; } catch (e) {} }
 const promptDe = id => S.pc.grupos.flatMap(g => g.prompts).find(p => p.id === id);
 async function copiarTexto(t) {
   try { await navigator.clipboard.writeText(t); return true; }
@@ -748,7 +779,7 @@ async function accionPrompt(id, cual, boton) {
 function pintarVista() {
   const d = S.d, v = $('#vista'), pend = S.filtro === 'todo' || S.filtro.startsWith('c:') ? pendientes() : [];
   const lista = [];
-  if (v.dataset.modo !== S.vista) { v.innerHTML = ''; v.dataset.modo = S.vista; v.classList.remove('compacta'); }
+  if (v.dataset.modo !== S.vista) { v.innerHTML = ''; v.dataset.modo = S.vista; v.classList.remove('compacta', 'pgrid'); }
   if (S.vista === 'prompts') { if (S.pc) pintarPrompts(); cargarPrompts(); return; }
   if (S.vista === 'tarjetas') { if (S.tj) pintarTarjetas(); cargarTarjetas(); return; }
   if (S.vista === 'storyboard' && d.ref) {
@@ -819,14 +850,14 @@ function pintarPasos() {
   const d = S.d, c = d.copiar, tj = d.tarjetas, n = todos().length, eleg = ((d.seleccion || {}).elegidas || []).length;
   const paso = (cual, num, tit, sub, cuenta, clases) =>
     `<button class="paso ${clases}" data-paso="${cual}"><span class="n">${num}</span><span class="t"><strong>${tit}</strong><small>${sub}</small></span>${cuenta ? '<em>' + cuenta + '</em>' : ''}</button>`;
-  const k = tj ? 1 : 0;
-  $('#pasos').classList.toggle('tres', !!tj);
+  const k = tj ? 1 : 0, elegir = !(tj && d.modo === 'manual');  // modo manual: el editor ya elige al descargar
+  $('#pasos').classList.toggle('tres', !!tj && elegir);
   $('#pasos').innerHTML =
     (tj ? paso('generar', 1, 'Generar en Flow', 'Copiá cada prompt, generalo en Flow y bajá la imagen a «entrantes».', tj.hechos + ' de ' + tj.total + ' hechas',
                (S.vista === 'tarjetas' ? 'on' : '') + (tj.total && tj.hechos === tj.total ? ' listo' : '')) : '') +
-    paso('imagenes', 1 + k, tj ? 'Elegir' : 'Imágenes', 'Tocá ✓ en las que van: se guardan solas en «aprobadas».', eleg ? eleg + ' elegidas' : n ? n + ' imágenes' : '',
-         (S.vista === 'galeria' || S.vista === 'storyboard' ? 'on' : '') + (eleg ? ' listo' : '')) +
-    paso('videos', 2 + k, 'Videos', c ? 'Copiá cada prompt con su imagen y pegalo en Flow.' : PISTA_VIDEOS,
+    (elegir ? paso('imagenes', 1 + k, tj ? 'Elegir' : 'Imágenes', 'Tocá ✓ en las que van: se guardan solas en «aprobadas».', eleg ? eleg + ' elegidas' : n ? n + ' imágenes' : '',
+         (S.vista === 'galeria' || S.vista === 'storyboard' ? 'on' : '') + (eleg ? ' listo' : '')) : '') +
+    paso('videos', (elegir ? 2 : 1) + k, 'Videos', c ? 'Copiá cada prompt con su imagen y pegalo en Flow.' : PISTA_VIDEOS,
          c ? c.hechos + ' de ' + c.total + ' hechos' : '', (S.vista === 'prompts' ? 'on' : '') + (c ? (c.total && c.hechos === c.total ? ' listo' : '') : ' vacio'));
 }
 $('#pasos').addEventListener('click', ev => {
@@ -914,8 +945,7 @@ function pintarLb(soloEstado) {
 
 /* ---------- eventos */
 $('#vista').addEventListener('click', async ev => {
-  const vc = ev.target.closest('[data-compacta]');
-  if (vc) { try { localStorage.sfCompacta = compacta() ? '0' : '1'; } catch (e) {} pintarPrompts(); return; }
+  if (ev.target.closest('[data-grilla]')) { alternarGrilla(); if (S.vista === 'tarjetas') pintarTarjetas(); else pintarPrompts(); return; }
   const b = ev.target.closest('button');
   if (!S.t) {  /* inicio */
     const jc = ev.target.closest('.jc');

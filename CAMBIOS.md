@@ -2,6 +2,11 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.3.2 · 14-12-2026
+
+- **La skill se actualiza y se acuerda sola en cada chat** (`gancho.py`): un gancho de Claude Code que `actualizar.py` deja puesto en cada máquina. En cada mensaje busca versión nueva; si la skill cambió desde que ese chat la leyó (aunque esté abierto desde ayer), el chat relee SKILL.md y REGLAS.md antes de responder. Cuando el chat se resume, le llegan las notas del trabajo (`notas.md`). Nadie tiene que pedirle nada al chat.
+- **Cuentas: «iniciar sesión» lo abre Claude** (`cuentas.py entrar <cuenta>`): se abre Chrome, la persona entra con su cuenta y listo; `agregar` ya abre el inicio de sesión solo. Los avisos dicen «no tiene la sesión iniciada» en vez de «estrenar».
+
 ## 3.3.1 · 14-12-2026
 
 - **La memoria del trabajo (`notas.md`)**: cada corrección o decisión se anota en la carpeta del trabajo y se vuelve a leer antes de cada paso y después de que el chat se resume. Así no se «olvida» lo que ya se habló.

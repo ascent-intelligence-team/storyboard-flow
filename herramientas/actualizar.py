@@ -130,4 +130,9 @@ def main():
 
 
 if __name__ == "__main__":
+    try:  # 3.3.2: el gancho de Claude Code (que cada chat se actualice y se acuerde solo) queda puesto en cada máquina
+        import gancho
+        gancho.instalar()
+    except Exception:  # noqa: BLE001
+        pass
     sys.exit(main())

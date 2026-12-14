@@ -56,6 +56,10 @@ solo en el chat**:
   las notas.
 - Si el chat ya es muy largo (muchas tandas o varios trabajos), sugerirle a la persona seguir en un chat nuevo: con
   la carpeta y `notas.md`, el chat nuevo arranca sabiendo todo.
+- **El gancho lo hace solo** (`herramientas/gancho.py`, lo instala `actualizar.py` en `~/.claude/settings.json`): en
+  cada mensaje busca versión nueva y, si la skill cambió desde que ese chat la leyó, le llega al chat el aviso de
+  releer SKILL.md y REGLAS.md; cuando el chat se resume, le llegan las notas del trabajo. **Cuando llegue ese aviso,
+  hacerlo antes de responder**, sin que nadie lo pida. Nadie tiene que decirle nada al chat.
 
 ## 1 · El proceso (siempre en este orden, con una aprobación en cada paso)
 
@@ -142,30 +146,30 @@ Una página en su computadora: **http://localhost:8794**. Arriba de cada trabajo
 Solo si la persona lo pide o ya hizo un par de trabajos a mano sin problemas:
 
 1. `"$PY" "$H/modo.py" automatico`
-2. `"$PY" "$H/doctor.py" --sesion` → si falta entrar, da el comando `gflow auth login --profile <perfil>`: lo corre
-   **la persona** y entra con **su** cuenta de Google hasta ver sus proyectos de Flow. Claude nunca escribe una clave.
+2. `"$PY" "$H/doctor.py" --sesion` → si falta iniciar sesión: `"$PY" "$H/cuentas.py" entrar <perfil>` en segundo
+   plano; se abre Chrome y la persona entra con **su** cuenta de Google. Claude nunca escribe una clave.
 3. Desde ahí, las tandas de imágenes van con `"$PY" "$H/flow.py" "<trabajo>/tanda.json"` en segundo plano (abre Flow
    visible una vez; que no cierre esa ventana). Códigos: 0 listo · 1 faltan (repetir esos) · 2 sin sesión · 3 cuenta
-   marcada (esperar 30-60 min, no insistir) · 7 y 8 no generó nada · 9 ninguna cuenta libre · 10 la cuenta nunca
-   entró a Flow (`cuentas.py abrir <cuenta>` y repetir).
+   marcada (esperar 30-60 min, no insistir) · 7 y 8 no generó nada · 9 ninguna cuenta libre · 10 la cuenta no tiene
+   la sesión de Flow iniciada (`cuentas.py entrar <cuenta>` y repetir).
 4. **Si sale 7 (gflow quedó viejo), primero se actualiza gflow:** decirle «Flow cambió; actualizo la herramienta, es
    un minuto», correr `"$PY" "$H/gflow_actualizar.py"` y repetir la tanda. **Solo si con la nueva tampoco genera** (o
    sale 8): `gflow_actualizar.py --volver`, decirle «seguimos a mano mientras Jeis lo arregla», correr
    `manual.py prompts` con esa misma tanda y pedirle que le avise a Jeis. Para dejarlo en manual: `modo.py manual`.
 5. La POLA MADRE sigue yendo por Higgsfield (§4), y los videos siempre con tarjetas.
-6. Antes de la primera tanda: `"$PY" "$H/cuentas.py" abrir <cuenta>` para estrenarla (ver abajo).
 
 **Varias cuentas a la vez (14-12 Jeis):** con más de una cuenta de Google conectada, cada tanda se reparte entre las
 cuentas libres y se generan en simultáneo (una ventana de Chrome por cuenta): con 4 cuentas salen 2 storyboards a la
 vez. Una cuenta nunca hace dos tandas al mismo tiempo, y si una falla, lo suyo pasa solo a las que andan.
-- `"$PY" "$H/cuentas.py"` lista las cuentas y cómo está cada una (lista / falta entrar / generando / descansando).
-- `cuentas.py agregar <nombre>` suma una y da el comando de entrar (`gflow auth login --profile <nombre>`): **lo corre
-  la persona** y entra con esa cuenta de Google. Después, **una sola vez**, `cuentas.py abrir <nombre>`: la persona
-  toca «Crear con Google Flow», acepta lo que pida, sube una imagen cualquiera, acepta el aviso de derechos de uso y
-  cierra la ventana. Una cuenta que nunca entró a Flow sale con código 10 hasta que se estrena.
+- `"$PY" "$H/cuentas.py"` lista las cuentas y cómo está cada una (lista / falta iniciar sesión / generando / descansando).
+- **Sumar una cuenta** («sumá esta otra cuenta», «quiero usar 4 cuentas»): `cuentas.py agregar <nombre>` en segundo plano.
+  **Iniciar sesión** en una cuenta que ya está (no tiene sesión, se desconectó, Flow no la deja entrar):
+  `cuentas.py entrar <nombre>` en segundo plano. Los dos abren Chrome solos: a la persona solo se le dice «se abrió
+  Chrome, entrá con tu cuenta de Google» (la clave la escribe ella, Claude nunca); si Flow muestra «Crear con Google
+  Flow», lo toca ella y acepta. Cuando termina, la cuenta queda lista y la tanda se repite.
 - `cuentas.py usar <N>`: cuántas cuentas usa como mucho cada tanda (0 = todas). `flow.py ... --cuentas N` para una sola tanda.
 - **Si `flow.py` termina con «AVISAR A LA PERSONA»** (aunque haya salido LISTO): decírselo siempre, en una línea por
-  cuenta, con lo que hay que hacer («la cuenta maria se desconectó: te abro Google para que vuelvas a entrar»). Si
+  cuenta, con lo que hay que hacer («la cuenta maria no tiene la sesión iniciada: te abrí Chrome, entrá con esa cuenta»). Si
   hay que volver a conectarla, Claude corre el comando que indica y la persona entra con su cuenta.
 - «Ver todas» muestra la cuadrícula de tarjetas.
 

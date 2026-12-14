@@ -3,7 +3,10 @@
 generan a la vez; con 4 cuentas salen 2 storyboards en paralelo). Las imágenes con Nano Banana no gastan créditos.
 
   <py> cuentas.py                  lista las cuentas y cómo está cada una
-  <py> cuentas.py agregar <nombre> suma una cuenta (nombre corto: cuenta2, maria…) y dice el comando para entrar
+  <py> cuentas.py agregar <nombre> suma una cuenta (nombre corto: cuenta2, maria…) y abre el inicio de sesión
+  <py> cuentas.py entrar <nombre>  INICIAR SESIÓN: abre Chrome para que la persona entre con esa cuenta de Google y
+                                   después abre Flow con ella (si pide «Crear con Google Flow», lo toca la persona).
+                                   Claude lo corre en segundo plano y espera; la persona solo entra con su cuenta.
   <py> cuentas.py quitar <nombre>  la saca de la lista (no borra nada)
   <py> cuentas.py usar <N>         cuántas usa como mucho cada tanda (0 = todas las libres)
   <py> cuentas.py abrir <nombre>   abre Flow con esa cuenta, visible, para estrenarla: la PRIMERA vez que una cuenta usa
@@ -32,7 +35,7 @@ def listar():
         "como mucho %d" % int(c["cuentas"]) if int(c.get("cuentas", 0) or 0) else "todas las libres"))
     for p in comun.perfiles():
         if not flow.cuenta_lista(p):
-            estado = "FALTA ENTRAR → la persona corre:  %s auth login --profile %s" % (gflow(), p)
+            estado = "FALTA INICIAR SESIÓN → Claude corre  cuentas.py entrar %s" % p
         elif flow.ocupada(p):
             estado = "generando una tanda ahora"
         elif p in descansan:
@@ -56,12 +59,32 @@ def abrir(p):
     except Exception as e:  # noqa: BLE001
         print("No pude abrir el Chrome de la skill (%s)." % str(e)[:120]); return 1
     if not Path(pdir).exists():
-        print("La cuenta «%s» todavía no entró. Primero:  %s auth login --profile %s" % (p, gflow(), p)); return 2
+        print("La cuenta «%s» todavía no inició sesión. Primero:  cuentas.py entrar %s" % (p, p)); return 2
     subprocess.Popen([chrome, "--user-data-dir=%s" % pdir, "--profile-directory=Default", "--window-size=1280,900",
                       "https://flow.google.com/"])
     print("Abrí Flow con la cuenta «%s». La persona: 1) toca «Crear con Google Flow» y acepta lo que pida; 2) entra a un "
           "proyecto, sube una imagen cualquiera y acepta el aviso de derechos de uso (sale una sola vez); 3) cierra la "
           "ventana con la X. Después se repite la tanda." % p)
+    return 0
+
+
+def entrar(p):
+    """Inicio de sesión de una cuenta: gflow abre Chrome, la persona entra con su cuenta (la clave la escribe ella)."""
+    import subprocess
+    if flow.ocupada(p):
+        print("La cuenta «%s» está generando una tanda: esperar a que termine." % p); return 4
+    print("Abrí Chrome para iniciar sesión con la cuenta «%s». La persona entra con esa cuenta de Google (la clave la "
+          "escribe ella) hasta ver Flow. Espero…" % p, flush=True)
+    try:
+        r = subprocess.run([flow.gflow_exe() or "gflow", "auth", "login", "--profile", p], timeout=15 * 60)
+    except subprocess.TimeoutExpired:
+        print("Pasaron 15 minutos sin que terminara de entrar. Se puede volver a correr cuando la persona esté."); return 2
+    if r.returncode != 0 or not flow.cuenta_lista(p):
+        print("La cuenta «%s» no terminó de entrar. Volver a correr  cuentas.py entrar %s  cuando la persona esté." % (p, p))
+        return 2
+    print("La cuenta «%s» ya inició sesión." % p, flush=True)
+    time.sleep(2)
+    abrir(p)
     return 0
 
 
@@ -84,9 +107,10 @@ if __name__ == "__main__":
         lista = comun.perfiles()
         if n not in lista:
             lista.append(n); guardar(lista)
-        print("Cuenta «%s» sumada. Falta que la persona entre a Flow con esa cuenta de Google:" % n)
-        print("  %s auth login --profile %s" % (gflow(), n))
-        print("Se abre Chrome: entra con la cuenta (la clave la escribe ella) hasta ver sus proyectos de Flow. Después:  cuentas.py")
+        print("Cuenta «%s» sumada." % n, flush=True)
+        sys.exit(entrar(n))
+    elif a[0] == "entrar" and len(a) > 1:
+        sys.exit(entrar(a[1]))
     elif a[0] == "abrir" and len(a) > 1:
         sys.exit(abrir(a[1]))
     elif a[0] == "quitar" and len(a) > 1:

@@ -15,7 +15,7 @@ reparten las cuentas solas: una cuenta nunca genera dos tandas a la vez. --cuent
 
 Códigos: 0 listo · 1 faltan · 2 sin sesión · 3 cuenta marcada · 5 tanda mal escrita · 6 falta instalar · 7 no generó nada y gflow está viejo (actualizarlo) · 8 no generó nada (seguir a mano)
 · 9 ninguna cuenta libre (todas generando otra tanda o descansando)
-· 10 Flow no abrió el inicio (cuenta sin estrenar: cuentas.py abrir <cuenta>)
+· 10 Flow no abrió el inicio (la cuenta no tiene la sesión de Flow iniciada: cuentas.py entrar <cuenta>)
 """
 import json, os, shutil, subprocess, sys, time
 from pathlib import Path
@@ -104,11 +104,12 @@ def motivo_cuenta(log, p):
     if "UNUSUAL_ACTIVITY" in log:
         return "Flow la frenó por actividad inusual. No hay que hacer nada: descansa 30-60 min y vuelve sola"
     if "not signed in" in log.lower() or "auth login" in log.lower():
-        return ("se desconectó de Google. Hay que volver a conectarla: Claude corre  %s auth login --profile %s  y la "
-                "persona entra con esa cuenta (la clave la escribe ella)" % (gflow_exe() or "gflow", p))
+        return ("no tiene la sesión iniciada. Hay que iniciar sesión: Claude corre (en segundo plano)  cuentas.py entrar %s  "
+                "y la persona entra con esa cuenta de Google en la ventana que se abre" % p)
     if landing(log) or "new-project button" in log:
-        return ("Flow no la deja entrar (nunca entró a Flow, o perdió el acceso). Claude corre  cuentas.py abrir %s ; la "
-                "persona toca «Crear con Google Flow», acepta lo que pida y cierra la ventana" % p)
+        return ("no tiene la sesión de Flow iniciada. Hay que iniciar sesión: Claude corre (en segundo plano)  cuentas.py "
+                "entrar %s ; la persona entra con esa cuenta de Google y, si Flow muestra «Crear con Google Flow», lo toca "
+                "y acepta" % p)
     return "falló por otra cosa (log-%s.txt). Claude corre  cuentas.py abrir %s  para ver qué muestra Flow con esa cuenta" % (p, p)
 
 
@@ -160,8 +161,8 @@ def main(a):
         filas.append(fila)
     perfiles = elegir_perfiles(perfil, cuentas, len(filas))
     if not perfiles and not perfil and not any(cuenta_lista(p) for p in comun.perfiles()):
-        print("SIN SESIÓN: ninguna cuenta entró a Flow todavía (%s). La persona corre  %s auth login --profile %s"
-              % (", ".join(comun.perfiles()), G, comun.perfiles()[0])); return 2
+        print("SIN SESIÓN: ninguna cuenta inició sesión en Flow todavía (%s). Claude corre en segundo plano  cuentas.py entrar %s"
+              "  y la persona entra con su cuenta de Google" % (", ".join(comun.perfiles()), comun.perfiles()[0])); return 2
     if not perfiles:
         libres = comun.descanso()
         print("SIN CUENTA LIBRE: todas las cuentas de Flow están generando otra tanda o descansando%s. Esperar o seguir a mano."
@@ -284,15 +285,15 @@ def main(a):
             if marcadas and len(marcadas) == len(perfiles):
                 print("CUENTA MARCADA por Flow (%s): esperar 30-60 min y repetir %s" % (", ".join(marcadas), " ".join(faltan))); return 3
             if sin_sesion and len(sin_sesion) == len(perfiles):
-                print("SIN SESIÓN en %s: la persona corre  %s auth login --profile <cuenta>" % (", ".join(sin_sesion), G)); return 2
+                print("SIN SESIÓN en %s: iniciar sesión → Claude corre en segundo plano  cuentas.py entrar <cuenta>  y la persona entra con esa cuenta" % ", ".join(sin_sesion)); return 2
             tiene, ultima = comun.gflow_novedad(forzar=True)
             viejo = bool(tiene and ultima and comun.version_tupla(ultima) > comun.version_tupla(tiene))
             sin_estrenar = [p for p in salidas if landing(salidas[p]) or "new-project button" in salidas[p]]
             seguro = all(landing(salidas[p]) for p in sin_estrenar)
             if sin_estrenar and len(sin_estrenar) == len(salidas) and (seguro or not viejo):
                 # o la cuenta nunca entró a Flow (lo más común en una cuenta nueva) o Flow cambió su pantalla de inicio
-                print("FLOW NO ABRIÓ EL INICIO en %s. Si es una cuenta nueva o que nunca generó: la persona corre\n"
-                      "  cuentas.py abrir <cuenta>   toca «Crear con Google Flow», acepta lo que pida, cierra la ventana y se repite.\n"
+                print("FLOW NO ABRIÓ EL INICIO en %s: la cuenta no tiene la sesión de Flow iniciada. Claude corre en segundo plano\n"
+                      "  cuentas.py entrar <cuenta>   la persona entra con esa cuenta de Google (y toca «Crear con Google Flow» si sale) y se repite.\n"
                       "Si esa cuenta ya generaba antes: Flow cambió. Seguir A MANO →  manual.py prompts \"%s\"   y avisar a Jeis."
                       % (", ".join(sin_estrenar), tanda))
                 return 10
@@ -308,7 +309,7 @@ def main(a):
         if marcadas:
             print("CUENTA MARCADA por Flow: %s (descansa 30-60 min; las otras siguen)." % ", ".join(marcadas))
         if sin_sesion:
-            print("SIN SESIÓN en %s: la persona corre  %s auth login --profile <cuenta>" % (", ".join(sin_sesion), G))
+            print("SIN SESIÓN en %s: iniciar sesión → Claude corre en segundo plano  cuentas.py entrar <cuenta>  y la persona entra con esa cuenta" % ", ".join(sin_sesion))
         if faltan:
             print("FALTAN %s · llegaron %d imágenes en %.0fs. Repetir:  flow.py tanda.json %s" % (" ".join(faltan), total, time.time() - t0, " ".join(faltan))); return 1
         print("LISTO: %d imágenes de %d prompts en %.0fs%s" % (total, len(prompts), time.time() - t0,

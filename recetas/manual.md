@@ -1,37 +1,57 @@
-# Receta · Modo manual (la persona genera las imágenes a mano en Flow)
+# Receta · Modo manual (la persona genera a mano y el centro de control le da todo listo)
 
-Es el modo por defecto (`"modo": "manual"` en `local/config.json`). La calidad la ponen la ficha y las plantillas LOCK:
-la persona solo copia, pega, genera y baja. Decirle **un paso por vez**.
+Es el modo por defecto (`"modo": "manual"` en `local/config.json`), y el único en Director Ascent Manual. La calidad
+la ponen la ficha y las plantillas LOCK: la persona hace solo lo que hacía gflow — **copiar, pegar, generar y traer**.
+Decirle **un paso por vez**.
+
+## Cómo lo ve la persona (paso «1 · Generar», vista «Una por una», 13-12)
+
+Una tarjeta por vez, con los pasos en orden y **un solo botón grande que avanza solo** (o la barra espaciadora):
+
+1. **Copiar «creadora»** → la pega en Flow con Ctrl+V (una por cada referencia: creadora, producto…).
+2. **Copiar el prompt** → lo pega y genera en vertical 9:16.
+3. **Traé la que te gustó** → en Flow, clic derecho sobre la imagen → «Copiar imagen», y en el centro de control
+   **Ctrl+V**. O la descarga y la **arrastra** a la página. Se guarda sola como `sb/<ID>_<n>.jpg`, **queda elegida**
+   (copia en `aprobadas/`) y la tarjeta se marca hecha. Pasa sola a la siguiente.
+
+Arriba: **«Abrir Flow al costado»** abre Flow en una ventana a la derecha, para copiar de un lado y pegar del otro
+sin cambiar de ventana. «Ver todas» muestra la cuadrícula (ahí se arrastra cada imagen sobre su tarjeta).
+El paso **«Videos»** funciona igual: copiar la imagen (primer cuadro), copiar el prompt, generar, y si quiere
+arrastra el .mp4 → queda en `videos/<ID>.mp4`.
+
+**Ya no hace falta Descargas ni `entrantes/`**: lo que la persona pega o arrastra llega directo a su tarjeta.
 
 ## Circuito
 
 1. Paso 1 (`entender.md`) confirmado y tanda escrita con las plantillas de `plantillas.md`.
-2. `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"`
-   → el centro de control muestra el paso **«1 · Generar en Flow»** (aparte de «Elegir» y «Videos»): una fila por
-   imagen con las miniaturas de las referencias (un toque las copia), qué pasa en la escena, «Copiar prompt» y ✓.
-   Arriba tiene «Abrir Flow» y «Abrir carpeta entrantes». Crea también la carpeta `entrantes/`.
-3. Pasarle el link (`&vista=tarjetas`) y decirle, tal cual:
-   - «Abrí Flow (labs.google/flow), entrá a un proyecto y elegí generar imagen, vertical 9:16.»
-   - «Por cada fila: tocá las miniaturas para copiar las referencias y pegalas en Flow, después "Copiar prompt",
-     pegalo y generá.»
-   - «De lo que salga, descargá la que más te guste. Queda en tu carpeta Descargas: no la muevas, yo la traigo sola
-     (si preferís, arrastrala a «entrantes» con el botón de arriba). No hace falta cambiarle el nombre.»
-   - «Tocá ✓ en cada una que ya hiciste. Cuando termines todas, decime "listo".»
-4. Con el «listo»: `"$PY" "$H/manual.py" entrantes "<tanda>"` → trae sola de Descargas lo que bajó desde que se
-   armaron las tarjetas, y arma `entrantes/_hoja.jpg` (cada imagen numerada). Mirarla (ignorar lo que no sea de este
-   trabajo),
-   reconocer a qué tarjeta corresponde cada una y `"$PY" "$H/manual.py" asignar "<tanda>" 1=H1 2=B3 ...`.
-   Quedan en `sb/<ID>_<n>.jpg`, **elegidas** (copiadas a `aprobadas/`) y con su tarjeta hecha: en modo manual no hay
-   paso «Elegir», el editor ya eligió al descargar. Si bajó dos de la misma tarjeta, las dos quedan elegidas: para el
-   video se usa la última, salvo que diga otra cosa.
-5. Revisarlas con REGLAS.md (manos, etiqueta legible, que no se vea el celular, lugar, luz). Si una falla, corregir el
-   prompt de esa tarjeta (mismo id: la tarjeta se marca «Corregido · copialo de nuevo») y decirle cuál regenerar.
-   Si en el centro de control tocó **T** (otra toma), está en `otra_toma.json`: decirle que genere esa tarjeta de nuevo y borrar el archivo.
-6. Después, los prompts de video (`prompts-video.md`), con las imágenes de `aprobadas/`.
+2. `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"` → arma `tarjetas.json` e imprime el link (`&vista=tarjetas`).
+3. Pasarle el link y decirle, tal cual (corto):
+   - «Abrí el centro de control y tocá "Abrir Flow al costado". En Flow, entrá a un proyecto y elegí imagen, vertical 9:16.»
+   - «Apretá el botón grande (o la barra espaciadora): copia lo que hay que pegar en Flow, en orden. Pegás con Ctrl+V.»
+   - «Cuando sale la que te gusta: clic derecho → "Copiar imagen", y en el centro de control Ctrl+V. Pasa sola a la siguiente.»
+   - «Cuando termines todas, decime "listo".»
+4. Con el «listo»: armar la hoja (`hoja.py` sobre `sb/`) y revisar con REGLAS.md (manos, etiqueta legible, que no se
+   vea el celular, lugar, luz). Si una falla, corregir el prompt de esa tarjeta (mismo id: se marca «Corregido ·
+   copialo de nuevo») y decirle cuál regenerar. Si tocó **T** (otra toma), está en `otra_toma.json`.
+5. Después, los prompts de video (`prompts-video.md`), con las imágenes de `aprobadas/`. Si de una tarjeta trajo dos,
+   para el video se usa la última, salvo que diga otra cosa.
 
-## La POLA MADRE (creadora nueva)
+Si alguna imagen llegó por otro lado (la bajó a Descargas o a `entrantes/`), sigue andando lo de antes:
+`manual.py entrantes "<tanda>"` (la trae de Descargas y arma `entrantes/_hoja.jpg`) y
+`manual.py asignar "<tanda>" 1=H1 2=B3`.
 
-Si el MCP de Higgsfield está conectado, la genera Claude con Soul (`higgsfield.md`): 4 opciones y la persona elige.
-Si no, es la primera tarjeta (plantilla A de `plantillas.md`, sin referencias) y la persona genera 4 en Flow y baja la
-que más le guste a `entrantes`. La elegida se guarda como `creadora.jpg` en la carpeta del trabajo **antes** de escribir
-el resto de la tanda.
+## La POLA MADRE (creadora nueva) · con Higgsfield
+
+Mirar `"$PY" "$H/modo.py"` → la línea «Higgsfield»:
+
+- **`manual`** (por defecto en Director Ascent Manual): la POLA MADRE es una tarjeta para **Higgsfield → Soul**.
+  En la tanda, ese prompt lleva `"donde": "higgsfield"` y ninguna referencia (plantilla A de `plantillas.md`).
+  La tarjeta muestra «Abrir Higgsfield al costado»; la persona pega el prompt en Soul (vertical 9:16, 4 imágenes),
+  copia la que le gusta y la pega en la tarjeta. Esa imagen se copia como `creadora.jpg` en la carpeta del trabajo
+  **antes** de escribir el resto de la tanda.
+- **`conectado`**: la genera Claude con el conector (`higgsfield.md`), con la comprobación de `balance` de SKILL.md.
+  Si el conector no responde: frenar y preguntar, nunca pasar solo a otra cosa.
+
+Para cambiarlo: «conectá Higgsfield» → `modo.py higgsfield conectado` (antes, la persona conecta el conector en
+Configuración → Conectores → Higgsfield); «Higgsfield a mano» → `modo.py higgsfield manual`.
+Los planos de cuerpo sin cara (POV de piernas) también pueden ir a Higgsfield con `"donde": "higgsfield"`.

@@ -12,10 +12,19 @@ solo **bajan** versiones (el doctor les traba el envío). Esta máquina tiene `"
 4. Agregar arriba de todo en `CAMBIOS.md` un bloque `## <versión> · <dd-mm-aaaa>` con dos a cinco líneas en criollo: es lo que cada editor ve cuando se le actualiza.
 5. `git add -A && git commit -m "<versión>: <qué cambió>" && git push`.
 
+6. **Publicar también Director Ascent Manual** (la versión solo manual, para los que recién empiezan):
+   `python publicar-manual.py --push`. Arma la manual a partir de esta, sin el modo automático, y la sube a
+   `github.com/ascent-intelligence-team/director-ascent-manual`. Lo propio de la manual (su SKILL.md, INSTALAR.md
+   y guía) está en `variante-manual/`: se edita ahí, nunca en la copia armada.
+
 Cada editor recibe la versión sola al arrancar su próxima sesión (como mucho 12 horas después) o al toque con
 `actualizar.ps1`.
 
 ## Sumar un editor
+
+**¿Cuál le toca?** Los que recién empiezan: **Director Ascent Manual** (mensaje de `variante-manual/PARA-EL-EQUIPO.md`):
+genera todo a mano, no puede gastar créditos solo. Cuando ya lo hace bien: Director Ascent (la completa). Para pasar a
+alguien de una a otra, instala la nueva (se pueden tener las dos) y deja de usar la vieja.
 
 Desde el 05-12 el repositorio es público: **no hay que invitar a nadie ni pedirle su GitHub.**
 

@@ -53,6 +53,14 @@ def guardar_json(ruta, datos):
     os.replace(tmp, ruta)
 
 
+def variante():
+    """«manual» en Director Ascent Manual (13-12 Jeis: sin gflow, para los que recién empiezan); «completa» si no."""
+    try:
+        return (SKILL / "VARIANTE").read_text(encoding="utf-8").strip() or "completa"
+    except OSError:
+        return "completa"
+
+
 def config():
     """local/config.json con lo de esta máquina (perfil de Flow, puerto del tablero...)."""
     # "pausa": segundos al azar entre un prompt y el siguiente (ritmo de persona; ver SKILL.md §7). [0, 0] la apaga.
@@ -66,13 +74,17 @@ def config():
             guardar_json(LOCAL / "config.json", dict(propio, modo=c["modo"]))
         except OSError:
             pass
+    if variante() == "manual":
+        c["modo"] = "manual"              # la versión manual nunca genera sola en Flow
+    # Higgsfield: «conectado» = Claude genera la POLA MADRE con el MCP; «manual» = tarjeta para Soul en la web
+    c.setdefault("higgsfield", "manual" if variante() == "manual" else "conectado")
     return c
 
 
-def cambiar_modo(modo):
+def cambiar_modo(modo, clave="modo"):
     """«pasame a modo manual / automático»: lo deja anotado en local/config.json."""
     propio = leer_json(LOCAL / "config.json")
-    propio["modo"] = modo
+    propio[clave] = modo
     guardar_json(LOCAL / "config.json", propio)
     return modo
 

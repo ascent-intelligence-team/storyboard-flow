@@ -79,9 +79,10 @@ referencia, `producto.png` (foto real), `creadora.jpg` (la POLA MADRE elegida), 
 
 ## 4 · Generar las imágenes según el modo
 
-**Modo `manual` (por defecto):** `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"` → el paso «1 · Generar en
-Flow» del centro de control (link con `&vista=tarjetas`); la persona genera en Flow y baja a `entrantes/`; con su «listo», `manual.py entrantes` y `asignar`.
-Todo el detalle y lo que se le dice: [recetas/manual.md](recetas/manual.md).
+**Modo `manual` (por defecto):** `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"` → el paso «1 · Generar» del
+centro de control (link con `&vista=tarjetas`), vista «Una por una»: un botón copia en orden las referencias y el
+prompt, la persona genera en Flow y **pega (Ctrl+V) o arrastra** la que le gustó en la tarjeta: queda guardada y
+elegida sola. Todo el detalle y lo que se le dice: [recetas/manual.md](recetas/manual.md).
 
 **Modo `flow` (automático):** `"$PY" "$H/flow.py" "<trabajo>/tanda.json"` en segundo plano. Abre Flow **visible** una
 sola vez (que la persona no cierre esa ventana) y genera toda la tanda; ~45 s por plano, 2 variantes, gratis. Repetir
@@ -90,7 +91,8 @@ algunos: `flow.py tanda.json H3 B2`. Códigos: 0 listo · 1 faltan · 2 sin sesi
 insistir) · 5 tanda mal escrita · 6 falta instalar.
 
 **La POLA MADRE y los planos de cuerpo sin cara (POV de piernas) van con Soul de Higgsfield** (0,12 créditos, el look
-más real) → [recetas/higgsfield.md](recetas/higgsfield.md). **Antes de generarlos, comprobar Higgsfield de verdad**
+más real) → [recetas/higgsfield.md](recetas/higgsfield.md). Si `modo.py` dice «Higgsfield: a mano», van como tarjeta
+con `"donde": "higgsfield"` (ver [recetas/manual.md](recetas/manual.md)). Si dice «conectado», **antes de generarlos, comprobar Higgsfield de verdad**
 (error del 12-12: Claude dijo «Higgsfield está desconectado» sin probar, y estaba conectado con 1.000 créditos):
 1. Si las herramientas de Higgsfield no están cargadas, cargarlas: `ToolSearch` con «higgsfield balance generate_image».
    Que no estén cargadas **no** quiere decir que esté desconectado. El panel «Conectores por reconectar» tampoco.

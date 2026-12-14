@@ -1,0 +1,142 @@
+---
+name: director-ascent-manual
+description: Director Ascent Manual - el proceso estándar de Ascent para pasar de un guion a imágenes y prompts de video con la misma calidad en todo el equipo (método de Alfred), TODO A MANO, para los editores que recién empiezan - 1) entender el guion, el pedido y la referencia en una ficha, 2) el storyboard (POLA MADRE de la creadora en Higgsfield Soul, escenas UGC con el producto, b-roll, producto, antes y después, 3D, pizarra) con plantillas LOCK fijas, que el editor genera en Flow copiando y pegando desde el Centro de control, 3) los prompts de video formato ESCENA/B-ROLL/CTA listos para copiar en Flow. Claude nunca genera solo: da todo listo para copiar y pegar. Se instala sola en Windows y Mac y se actualiza sola. Usar cuando llegue un guion, una referencia o un pedido de imágenes, storyboard, creadora, polaroid, escenas, producto, antes y después, prompts de video o de clips, el centro de control, Flow, Higgsfield, o instalar y actualizar estas herramientas.
+---
+
+# Director Ascent Manual · el proceso de Ascent, a mano
+
+Se llama con **`/director-ascent-manual`** (o sola, cuando la persona pasa un guion, una referencia o pide imágenes).
+
+Es la versión para los que recién empiezan: **Claude no genera nada solo**. Escribe todo (ficha, prompts de imagen,
+prompts de video) y lo deja en el **centro de control**, donde la persona copia, pega en Flow (o en Higgsfield),
+genera y trae lo que le gustó con Ctrl+V. Cuando el editor agarra práctica, Jeis lo pasa a Director Ascent (la
+completa, con generación automática).
+
+Responder en español, corto y simple: la persona es editor, no programador. **Una cosa por vez**: decirle solo lo que
+tiene que hacer ahora. Nunca pegar prompts largos en el chat: van al centro de control con un botón Copiar.
+
+**Esta skill no genera ni imágenes ni videos.** Si la persona pide «generalo vos» o «en automático»: «Esta versión es
+a mano. El modo automático lo habilita Jeis en Director Ascent». No usar gflow ni ninguna herramienta que genere en
+Flow. Higgsfield, solo si la persona lo conectó y pidió usarlo (ver §4).
+
+**REGLA Nº 1: el guion no se toca.** Va palabra por palabra en la ficha, los prompts y la tarjeta de voz. Nunca
+agregar, sacar, resumir ni «mejorar» palabras; si algo parece mal, se le avisa al editor y se espera. Solo se cambia
+lo que el editor pida explícitamente (REGLAS.md, «Regla Nº 1»).
+
+## 0 · Al empezar (cada sesión, cada trabajo nuevo y cada paso)
+
+```bash
+SF="$HOME/.claude/skills/director-ascent-manual"; H="$SF/herramientas"; PY="$(cat "$SF/local/python.txt" 2>/dev/null)"
+"$PY" "$H/actualizar.py" --rapido
+```
+
+- Si `local/python.txt` no existe o el comando falla: la skill no está instalada. Seguir [INSTALAR.md](INSTALAR.md).
+- Correr `actualizar.py --rapido` **también al arrancar cada trabajo nuevo y antes de cada paso** (ficha, imágenes,
+  videos): tarda un segundo y busca como mucho cada 10 minutos.
+- Si dice `ACTUALIZADA`: volver a leer este archivo y REGLAS.md **antes de seguir**, y contarle en una línea qué cambió.
+- Si dice `REINSTALAR`: correr el instalador que indica y seguir.
+- Leer entero [REGLAS.md](REGLAS.md) y `local/REGLAS.md` antes de escribir un solo prompt.
+- `"$PY" "$H/modo.py"` dice cómo va Higgsfield en esta máquina: **a mano** (por defecto) o **conectado**.
+
+## 1 · El proceso (siempre en este orden, con una aprobación en cada paso)
+
+| Paso | Qué hace Claude | Qué hace la persona | Receta |
+|---|---|---|---|
+| **1 · Entender** | Lee guion, pedido y referencia; arma la **ficha** (formato, persona, producto, planos, ficha de voz) | La confirma o corrige | [entender.md](recetas/entender.md) |
+| **2a · La creadora** | Si es nueva: el prompt de la POLA MADRE, como tarjeta para Higgsfield Soul | La genera, pega la elegida en la tarjeta | [plantillas.md](recetas/plantillas.md) §A · [manual.md](recetas/manual.md) |
+| **2b · Storyboard** | Un prompt por plano con las plantillas LOCK, como tarjetas | Genera en Flow y pega la que le gustó en cada tarjeta | [manual.md](recetas/manual.md) |
+| **3 · Videos** | Los prompts de cada clip con su imagen | Los genera en Flow | [prompts-video.md](recetas/prompts-video.md) |
+| **4 · Montaje** | — | Edita con la skill de edición de Ascent | — |
+
+Nunca saltear el paso 1. Nunca pasar al siguiente sin la aprobación del anterior.
+
+Otras recetas, para pedidos sueltos: [polaroid.md](recetas/polaroid.md) (creadoras) · [ugc.md](recetas/ugc.md) ·
+[producto.md](recetas/producto.md) · [antes-despues.md](recetas/antes-despues.md) · [edicion.md](recetas/edicion.md)
+(«cambiale solo esto») · [storyboard.md](recetas/storyboard.md) (análisis plano por plano de una referencia).
+Si hay recetas propias en `local/recetas/`, mirarlas primero. Donde una receta diga «modo flow», «flow.py» o
+«pegador», no aplica en esta versión: siempre se hace con tarjetas.
+
+## 2 · La carpeta del trabajo
+
+La que diga la persona; si no dice, una nueva `<cliente> <G#> <dd-mm>` donde esté trabajando. Ahí van: el guion, la
+referencia, `producto.png` (foto real), `creadora.jpg` (la POLA MADRE elegida), `ficha.md`, `tanda.json`, y salen
+`sb/` (lo que la persona trajo), `aprobadas/` (lo elegido), `tarjetas.json` (imágenes para generar), `prompts.json`
+(prompts de video), `videos/` (los clips que soltó) y **«ABRIR CENTRO DE CONTROL.html»**: con doble clic abre el
+centro de control de ese trabajo.
+
+## 3 · La tanda (`tanda.json`)
+
+```json
+{"titulo": "MenLab G12 · storyboard", "out": "sb", "aspecto": "9:16", "creadora": "creadora.jpg",
+ "prompts": [
+  {"id": "H1", "plano": 1, "refs": ["creadora.jpg"], "text": "POLA H1 — …plantilla B de plantillas.md…"},
+  {"id": "B1", "plano": 5, "refs": ["producto.png"], "text": "B-ROLL B1 — …plantilla C…"}
+ ]}
+```
+
+- Un prompt por plano de la ficha, `id` = el del plano (H1, C1, B1, CTA) y `"plano": n` en el orden de la ficha.
+- Los prompts van en `"text"` con las **plantillas LOCK** de `plantillas.md`, sin reescribir las partes fijas.
+- **Cada prompt lleva solo sus referencias**: la creadora primero, el producto después; nada que no salga en cuadro.
+- La POLA MADRE (y los planos de cuerpo sin cara) llevan `"donde": "higgsfield"` y ninguna referencia.
+
+## 4 · Las tarjetas (siempre a mano)
+
+`"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"` → el paso «1 · Generar» del centro de control. Todo el
+detalle y lo que se le dice a la persona: [recetas/manual.md](recetas/manual.md).
+
+**La creadora nueva va primero y sola**: una tanda con solo la POLA MADRE (`"donde": "higgsfield"`), la persona la
+genera en Higgsfield → Soul y pega la elegida en la tarjeta; esa imagen se copia como `creadora.jpg` y **recién
+ahí** se escribe el resto de la tanda.
+
+**Higgsfield conectado (opcional):** si la persona conectó el conector de Higgsfield y pide que Claude genere la
+creadora, `modo.py higgsfield conectado` y seguir [recetas/higgsfield.md](recetas/higgsfield.md). Antes de generar,
+comprobarlo de verdad: cargar las herramientas (`ToolSearch` «higgsfield balance generate_image») y llamar a
+`balance`. Si falla, frenar y preguntarle; nunca darlo por desconectado sin probar. **Nunca generar videos con
+Higgsfield.**
+
+**El link al centro de control va SIEMPRE, sin que lo pidan.** En el mismo mensaje en que se arman tarjetas o
+prompts de video, va el link directo a ese paso, con nombre:
+`[Abrir el centro de control](http://localhost:8794/?t=…&vista=tarjetas|prompts)` (la herramienta lo imprime; si no,
+`"$PY" "$H/tablero.py" "<trabajo>"`). Se llama «el centro de control», nunca «localhost», «tablero» ni «previsualización».
+Recordarle también que en la carpeta del trabajo tiene «ABRIR CENTRO DE CONTROL.html».
+
+**Cuando la persona dice «listo»:** armar la hoja (`"$PY" "$H/hoja.py" "<trabajo>/sb" "<trabajo>/hoja.jpg"`), mirarla con
+REGLAS.md en la mano (manos, etiqueta legible y al derecho, lugar, luz, que no se vea el celular ni texto) y, si algo
+falla, corregir ese prompt y decirle cuál regenerar.
+
+## 5 · El centro de control (lo que usa la persona)
+
+Una página en su computadora: **http://localhost:8794**. Arriba de cada trabajo, dos pasos: **1 · Generar** y
+**2 · Videos**. Los dos con la vista **«Una por una»**:
+
+- Un botón grande (o la barra espaciadora) copia en orden lo que hay que pegar: las referencias, después el prompt.
+- «Abrir Flow al costado» deja Flow en una ventana a la derecha: se copia de un lado y se pega del otro.
+- La imagen que le gustó: clic derecho en Flow → «Copiar imagen», y Ctrl+V en el centro de control (o la arrastra).
+  Queda guardada en `sb/`, **elegida** (copia en `aprobadas/`), y pasa sola a la siguiente tarjeta.
+- En Videos, si arrastra el .mp4 queda en `videos/<ID>.mp4`.
+- «Ver todas» muestra la cuadrícula de tarjetas.
+
+Si un prompt sale mal o la persona lo quiere distinto, lo dice en el chat («el H2, más seria»): se corrige **solo ese
+prompt** con el mismo `id` y la tarjeta se marca sola «Corregido · copialo de nuevo».
+
+Los prompts de video: cuando la persona tiene las imágenes y pide «los prompts de los clips», se arma `prompts.json`
+**solo con las de `aprobadas/`** (ver `recetas/prompts-video.md`). Primero **2 clips de prueba**; si la voz suena
+igual en los dos, recién ahí el resto.
+
+## 6 · Si algo falla
+
+| Síntoma | Qué hacer |
+|---|---|
+| El botón no copia la imagen | El centro de control abre la carpeta con la imagen: que la arrastre a Flow |
+| Ctrl+V no trae nada | En Flow, clic derecho sobre la imagen → «Copiar imagen» (no «copiar dirección»). O descargarla y arrastrarla |
+| Una imagen sale con el producto de otro o con la persona de la referencia | Aclarar «copiá SOLO el encuadre y la pose» o recortar el cuadro guía |
+| Sale con franjas arriba y abajo | Una referencia no es 9:16: recortarla a 9:16 antes |
+| Sale con una interfaz de app (usuario, íconos) | Recortar arriba y abajo manteniendo 9:16 y sacar del prompt palabras como WhatsApp, Instagram o historia |
+| Cambió algo de Flow y nada anda | Avisarle a Jeis con el mensaje exacto |
+
+## 7 · Adaptar la skill a cada uno
+
+- **Lo propio va en `local/`** y una actualización nunca lo toca: `local/REGLAS.md`, `local/recetas/*.md`, `local/config.json`.
+- Si la persona marca un error («salió con tres brazos», «se ve pobre»): sumarlo como fila en `local/REGLAS.md` en ese momento.
+- Si esa regla le sirve a todo el equipo: decirle que se la pase a Jeis. Las reglas de la casa las publica solo Jeis.
+- **No editar los archivos de la skill ni hacer commit en esta carpeta.**

@@ -43,8 +43,11 @@ def cmd_prompts(t):
     tarjetas = []
     for p in cfg["prompts"]:
         refs = list(p.get("refs", cfg.get("refs", [])))
+        donde = p.get("donde", "flow")  # flow | higgsfield (la POLA MADRE con Soul a mano)
         tarjetas.append({"id": p["id"], "titulo": p.get("titulo") or resumen(texto(p)), "text": texto(p), "refs": refs,
-                         "nota": ("Subí: " + " + ".join(Path(r).stem for r in refs)) if refs else "Sin referencias"})
+                         "donde": donde,
+                         "nota": ("Subí: " + " + ".join(Path(r).stem for r in refs)) if refs
+                         else ("Higgsfield → Soul, vertical 9:16" if donde == "higgsfield" else "Sin referencias")})
         if refs:
             tarjetas[-1]["imagen"] = refs[0]
     comun.guardar_json(base / "tarjetas.json", {"titulo": cfg.get("titulo", ""), "grupos": [{"nombre": "Imágenes", "prompts": tarjetas}]})

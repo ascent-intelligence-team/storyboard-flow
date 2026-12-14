@@ -245,6 +245,67 @@ main{padding:26px 22px 140px;max-width:1900px;margin:0 auto}
 .tj[data-hecho] .ok{background:var(--ok);border-color:var(--ok);color:#06140c}
 .tj[data-hecho] .tx,.tj[data-hecho] .refs,.tj[data-hecho] .id{opacity:.45}
 @media (max-width:720px){.tjpasos{grid-template-columns:1fr}.tjpasos div{padding:8px 10px}.tj{grid-template-columns:36px auto minmax(0,1fr);row-gap:8px}.tj .ok{grid-row:2;grid-column:1;justify-self:center}.tj .cp{grid-row:2;grid-column:2 / 4;width:100%}}
+/* ---------- «Una por una» (13-12 Jeis): copiar → pegar → generar → traer, lo más rápido posible */
+.fc-cab{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+.fc-cab>b{font:900 34px/.9 var(--disp);font-stretch:80%}
+.fc-tit{flex:1 1 240px;min-width:0}
+.fc-tit strong{display:block;font-size:16px;font-weight:600}
+.fc-tit small{color:var(--mute);font-size:12.5px}
+.fc-b{border:1px solid var(--line2);background:var(--panel);color:var(--ink);border-radius:11px;padding:10px 14px;font:600 13px/1 var(--body);white-space:nowrap}
+.fc-b:hover{border-color:var(--ink2)}
+.fc-b.sec{background:transparent;border-color:var(--line)}
+.fc-barra{height:4px;border-radius:9px;background:var(--line);overflow:hidden;margin:0 0 12px}
+.fc-barra i{display:block;height:100%;background:var(--ok);border-radius:9px;transition:width .4s}
+.fc-tira{display:flex;gap:6px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:thin}
+.fc-tira button{flex:none;padding:7px 11px;border-radius:99px;border:1px solid var(--line);font:700 12px/1 var(--mono);color:var(--ink2);background:var(--bg2)}
+.fc-tira button.ok{color:var(--ok);border-color:rgba(95,211,154,.35)}
+.fc-tira button.corr{color:var(--warn);border-color:rgba(238,201,126,.5)}
+.fc-tira button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(220px,.85fr);gap:18px;align-items:start}
+.fc-izq{background:var(--panel);border-radius:18px;padding:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05);min-width:0}
+.fc-id{display:flex;gap:10px;align-items:baseline;color:var(--mute);font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.fc-id span{font:900 30px/1 var(--disp);font-stretch:80%;color:var(--ink);letter-spacing:0}
+.fc-titulo{margin:8px 0 4px;font-size:15px;color:var(--ink)}
+.fc-dial{margin:4px 0;color:var(--ink2);font-size:14px}
+.fc-corr{margin:6px 0 0;color:var(--warn);font:600 12px/1.3 var(--mono)}
+.fc-pasos{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px}
+.fc-pasos li>button,.fc-soltar{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:13px;border:1px solid var(--line);background:var(--bg2)}
+.fc-pasos li>button:hover{border-color:var(--line2)}
+.fc-pasos i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);font:800 13px/1 var(--mono);font-style:normal;color:var(--ink2)}
+.fc-pasos img{flex:none;width:38px;height:54px;object-fit:contain;background:#fff;border-radius:7px}
+.fc-pasos strong{display:block;font-weight:600;color:var(--ink)}
+.fc-pasos small{display:block;color:var(--mute);font-size:12.5px;line-height:1.3}
+.fc-pasos li.ahora>button,.fc-pasos li.ahora .fc-soltar{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.fc-pasos li.ahora i{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fc-pasos li.hecho i{background:var(--ok);border-color:var(--ok);color:#06140c}
+.fc-pasos li.hecho strong{color:var(--ink2)}
+.fc-soltar{border-style:dashed}
+.fc-acc{display:flex;gap:8px;align-items:stretch}
+.fc-sig{flex:1;border-radius:13px;padding:15px 16px;font-size:15px;font-weight:600;display:flex;justify-content:center;align-items:center;gap:10px}
+.fc-sig kbd{font:600 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid currentColor;border-radius:5px;padding:3px 5px;opacity:.6}
+.fc-prompt{margin-top:12px}
+.fc-prompt summary{cursor:pointer;color:var(--mute);font:600 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.fc-prompt pre{margin:10px 0 0;padding:10px 12px;background:var(--bg2);border-radius:10px;font:12px/1.5 var(--mono);color:var(--ink2);white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto}
+.fc-der{position:sticky;top:76px;display:grid;gap:10px}
+.fc-zona{position:relative;border:2px dashed var(--line2);border-radius:18px;background:var(--bg2);aspect-ratio:9/16;width:min(100%,calc((100vh - 150px) * 9 / 16));justify-self:center;display:grid;place-items:center;overflow:hidden;text-align:center;color:var(--mute);padding:16px}
+.fc-zona img,.fc-zona video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.fc-zona .vacia strong{display:block;color:var(--ink);font-size:15px;margin-bottom:6px}
+.fc-zona .marca{position:absolute;left:10px;top:10px;z-index:2;background:var(--ok);color:#06140c;font:700 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-radius:7px}
+.fc-zona.primer .marca{background:var(--panel2);color:var(--ink2)}
+.fc-mas{display:flex;gap:6px;flex-wrap:wrap;color:var(--mute);font:500 11px/1.3 var(--mono)}
+.fc-mas img{width:44px;height:78px;object-fit:cover;border-radius:6px}
+body.soltando #vista::after{content:"Soltala acá: va a la tarjeta " attr(data-destino);position:fixed;inset:12px;z-index:60;border:3px dashed var(--ok);border-radius:22px;background:rgba(7,7,8,.82);display:grid;place-items:center;font:700 22px/1.2 var(--body);color:var(--ok);pointer-events:none}
+.subiendo{opacity:.55;pointer-events:none}
+@media (max-width:1000px){.fc{grid-template-columns:minmax(0,1fr) minmax(150px,36%);gap:12px}.fc-izq{padding:14px}.fc-pasos small{font-size:12px}}
+@media (max-width:620px){.fc{grid-template-columns:1fr}.fc-der{position:static}.fc-zona{width:min(100%,calc(52vh * 9 / 16))}}
+@media (max-width:1000px){body.enpaso .paso em{display:none}body.enpaso .paso .n{width:28px;height:28px;font-size:13px}}
+/* en Generar y Videos el título del trabajo se achica: lo importante es la tarjeta */
+body.enpaso .hero{margin-bottom:12px}
+body.enpaso .hero h1{font-size:clamp(20px,2.2vw,28px)}
+body.enpaso .hero .h1w{margin:2px 0 4px}
+body.enpaso .pasos{margin-bottom:14px}
+body.enpaso .paso{padding:9px 14px}
+body.enpaso .paso small{display:none}
 /* cuadrícula (por defecto) para Generar y Videos · 12-12 Jeis */
 .tjl.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px;border:0;border-radius:0}
 .tjl.grid .tj{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
@@ -670,6 +731,7 @@ async function cargarTarjetas() {
   if (S.vista === 'tarjetas') pintarTarjetas();
 }
 function pintarTarjetas() {
+  if (enFoco()) return pintarFoco('tarjetas');
   const v = $('#vista'), d = S.tj;
   if (!d) { v.innerHTML = '<div class="nada"><p>Cargando…</p></div>'; return; }
   const ps = d.grupos.flatMap(g => g.prompts);
@@ -681,8 +743,8 @@ function pintarTarjetas() {
       <button class="btn cp" data-tjc="1">Copiar prompt</button>
       <button class="ok" data-tjh="1" title="${p.hecho ? 'Hecha' : 'Marcar como hecha'}">✓</button></div>`;
   v.innerHTML = `<div class="tjcab"><div class="fila1"><b>${d.hechos}/${d.total}</b><strong>Generá estas imágenes en Flow</strong>
-      <div class="acc"><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">Abrir Flow ↗</a><button data-carpeta="entrantes">Abrir carpeta «entrantes»</button><button data-grilla="1">${enGrilla() ? 'Ver en lista' : 'Ver en cuadrícula'}</button></div></div>
-      <div class="tjpasos"><div><i>1</i>Tocá las referencias para copiarlas y pegalas en Flow (Ctrl+V).</div><div><i>2</i>«Copiar prompt», pegalo y generá en vertical 9:16.</div><div><i>3</i>Descargá la que te guste (queda en Descargas: Claude la trae sola) y tocá ✓. Al terminar, decile «listo» a Claude.</div></div>
+      <div class="acc"><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener">Abrir Flow ↗</a><button data-carpeta="entrantes">Abrir carpeta «entrantes»</button><button data-foco="1">Una por una</button><button data-grilla="1">${enGrilla() ? 'Ver en lista' : 'Ver en cuadrícula'}</button></div></div>
+      <div class="tjpasos"><div><i>1</i>Tocá las referencias para copiarlas y pegalas en Flow (Ctrl+V).</div><div><i>2</i>«Copiar prompt», pegalo y generá en vertical 9:16.</div><div><i>3</i>Traé la que te guste: arrastrala sobre su tarjeta (queda elegida sola). Al terminar, decile «listo» a Claude.</div></div>
       <div class="barra"><i style="width:${d.total ? 100 * d.hechos / d.total : 0}%"></i></div></div>
     <div class="tjl${enGrilla() ? ' grid' : ''}">${ps.map(fila).join('')}</div>`;
   S.lista = [];
@@ -713,6 +775,7 @@ async function cargarPrompts() {
   if (S.vista === 'prompts') pintarPrompts();
 }
 function pintarPrompts() {
+  if (enFoco()) { $('#vista').classList.remove('pgrid'); return pintarFoco('prompts'); }
   const v = $('#vista'), pc = S.pc;
   if (!pc) { v.innerHTML = '<div class="nada"><p>Cargando los prompts…</p></div>'; return; }
   const abiertos = new Set([...v.querySelectorAll('.grupo')].filter(g => !g.open).map(g => g.dataset.g));
@@ -728,7 +791,7 @@ function pintarPrompts() {
         <button class="btn2" data-p="hecho">${p.hecho ? 'Hecho ✓' : 'Marcar hecho'}</button></div></article>`;
   const primero = (pc.grupos.flatMap(g => g.prompts)[0] || {}).id || 'H1';
   const corr = g => { const n = g.prompts.filter(p => p.corregido).length; return n ? ` · <b class="corr">${n} corregido${n > 1 ? 's' : ''}</b>` : ''; };
-  v.innerHTML = `<div class="pcab"><b>${pc.hechos}/${pc.total}</b><div class="tx"><strong>${esc(pc.titulo || 'Prompts para copiar')}</strong>${esc(pc.nota || 'Copiá cada prompt y pegalo donde generás. Marcá «hecho» cuando ya lo tengas.')}<span class="ayuda">¿Uno salió mal o lo querés distinto? Decile a Claude cuál y qué cambiar (por ejemplo: «el ${esc(primero)}, que no sonría tanto»): te lo corrige acá mismo.</span></div><div class="barra"><i style="width:${pc.total ? 100 * pc.hechos / pc.total : 0}%"></i></div><button class="vbtn" data-grilla="1">${enGrilla() ? 'Ver en lista' : 'Ver en cuadrícula'}</button></div>` +
+  v.innerHTML = `<div class="pcab"><b>${pc.hechos}/${pc.total}</b><div class="tx"><strong>${esc(pc.titulo || 'Prompts para copiar')}</strong>${esc(pc.nota || 'Copiá cada prompt y pegalo donde generás. Marcá «hecho» cuando ya lo tengas.')}<span class="ayuda">¿Uno salió mal o lo querés distinto? Decile a Claude cuál y qué cambiar (por ejemplo: «el ${esc(primero)}, que no sonría tanto»): te lo corrige acá mismo.</span></div><div class="barra"><i style="width:${pc.total ? 100 * pc.hechos / pc.total : 0}%"></i></div><button class="vbtn" data-foco="1">Una por una</button><button class="vbtn" data-grilla="1">${enGrilla() ? 'Ver en lista' : 'Ver en cuadrícula'}</button></div>` +
     pc.grupos.map((g, i) => `<details class="grupo" data-g="${i}"${abiertos.has(String(i)) ? '' : ' open'}><summary><svg class="fl" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg><strong>${esc(g.nombre || 'Prompts')}</strong><em>${esc(g.nota || '')}</em><span class="mono">${g.prompts.filter(p => p.hecho).length} de ${g.prompts.length} hechos${corr(g)}</span></summary><div class="gl">${g.prompts.map(fila).join('')}</div></details>`).join('');
   v.classList.toggle('pgrid', enGrilla());
   S.lista = [];
@@ -776,7 +839,177 @@ async function accionPrompt(id, cual, boton) {
   }
 }
 
+/* ---------- «Una por una» (13-12 Jeis): la persona hace lo que hacía gflow — copiar, pegar, generar, traer —
+   con un solo botón que avanza solo (o Espacio). Lo que trae (Ctrl+V o arrastrar) se guarda en su tarjeta. */
+const FLOW_URL = 'https://labs.google/fx/tools/flow', HIGGS_URL = 'https://higgsfield.ai/image/soul';
+function enFoco() { try { return localStorage.sfFoco !== '0'; } catch (e) { return true; } }
+function alternarFoco() { try { localStorage.sfFoco = enFoco() ? '0' : '1'; } catch (e) {} }
+S.foco = {tarjetas: null, prompts: null}; S.paso = 0; S.verPrompt = false;
+const datosDe = tipo => tipo === 'tarjetas' ? S.tj : S.pc;
+const listaDe = tipo => { const d = datosDe(tipo); return d ? d.grupos.flatMap(g => g.prompts.map(p => (p.grupo = g.nombre, p))) : []; };
+const nombreRef = r => r.split('/').pop().replace(/\.[a-z0-9]+$/i, '');
+function actual(tipo) {
+  const ps = listaDe(tipo); if (!ps.length) return null;
+  let p = ps.find(x => x.id === S.foco[tipo]);
+  if (!p) { p = ps.find(x => !x.hecho) || ps[0]; S.foco[tipo] = p.id; S.paso = 0; }
+  return p;
+}
+function pasosDe(tipo, p) {
+  const out = [], donde = p.donde === 'higgsfield' ? 'Higgsfield' : 'Flow';
+  if (tipo === 'tarjetas') for (const r of p.refs || []) out.push({k: 'img', ruta: r.ruta, m: r.m, txt: 'Copiar «' + nombreRef(r.ruta) + '»', ayuda: 'Pegala en ' + donde + ' con Ctrl+V'});
+  else if (p.imagen) out.push({k: 'img', ruta: p.imagen, m: p.im, txt: 'Copiar la imagen', ayuda: 'En Flow pegala como primer cuadro (Ctrl+V)'});
+  out.push({k: 'txt', txt: 'Copiar el prompt', ayuda: tipo === 'tarjetas' ? 'Pegalo en ' + donde + ' y generá en vertical 9:16'
+    : 'Pegalo, elegí ' + (p.modelo || 'el modelo') + (p.duracion ? ' · ' + p.duracion + ' s' : '') + ' · vertical 9:16, y generá'});
+  return out;
+}
+function pintarFoco(tipo) {
+  const v = $('#vista'), d = datosDe(tipo);
+  if (!d) { v.innerHTML = '<div class="nada"><p>Cargando…</p></div>'; return; }
+  const ps = listaDe(tipo), p = actual(tipo);
+  if (!p) { v.innerHTML = '<div class="nada"><h2>Todavía no hay nada para generar</h2><p>Claude lo arma y aparece acá solo.</p></div>'; return; }
+  const pasos = pasosDe(tipo, p); S.paso = Math.min(S.paso, pasos.length);
+  const higgs = p.donde === 'higgsfield', donde = higgs ? 'Higgsfield' : 'Flow', img = tipo === 'tarjetas';
+  const fotos = img ? (p.fotos || []) : [], clips = img ? [] : (p.clips || []), ultima = fotos[fotos.length - 1];
+  let zona;
+  if (ultima) zona = `<span class="marca">Guardada · ${esc(nombreRef(ultima.ruta))}</span><img alt="" src="/m/${S.t}/${ruta(ultima.ruta)}?w=900&m=${ultima.m}">`;
+  else if (clips.length) zona = `<span class="marca">Guardado · videos/${esc(clips[clips.length - 1])}</span><video src="/f/${S.t}/videos/${encodeURIComponent(clips[clips.length - 1])}" muted loop autoplay playsinline></video>`;
+  else if (!img && p.imagen) zona = `<span class="marca">Primer cuadro</span><img alt="" src="/m/${S.t}/${ruta(p.imagen)}?w=900&m=${p.im}">`;
+  else zona = `<div class="vacia"><strong>${img ? 'Pegá acá la que te gustó' : 'Soltá acá el clip'}</strong>${img ? 'Ctrl+V o arrastrala' : 'arrastrá el .mp4 que bajaste'}</div>`;
+  const cuenta = n => n > 1 ? `<div class="fc-mas">${img ? fotos.slice(0, -1).map(x => `<img alt="" src="/m/${S.t}/${ruta(x.ruta)}?w=120&m=${x.m}">`).join('') : ''} ${n} guardad${img ? 'as' : 'os'} para ${esc(p.id)}</div>` : '';
+  const sig = S.paso < pasos.length ? esc(pasos[S.paso].txt) + ' <kbd>Espacio</kbd>' : (p.hecho ? 'Siguiente →' : (img ? 'Hecha, siguiente →' : 'Hecho, siguiente →')) + ' <kbd>Espacio</kbd>';
+  v.innerHTML = `<div class="fc-cab"><b>${d.hechos}/${d.total}</b>
+      <div class="fc-tit"><strong>${img ? 'Generá cada imagen' : 'Generá cada clip'}</strong><small>Abrí ${donde} al costado: así copiás de acá y pegás allá sin cambiar de ventana.</small></div>
+      <button class="fc-b" data-abrir="${higgs ? 'higgs' : 'flow'}">Abrir ${donde} al costado ↗</button>
+      <button class="fc-b sec" data-foco="0">Ver todas</button></div>
+    <div class="fc-barra"><i style="width:${d.total ? 100 * d.hechos / d.total : 0}%"></i></div>
+    <div class="fc-tira">${ps.map(x => `<button data-ir="${esc(x.id)}" class="${x === p ? 'on' : ''}${x.hecho ? ' ok' : ''}${x.corregido ? ' corr' : ''}">${x.hecho ? '✓ ' : ''}${esc(x.id)}</button>`).join('')}</div>
+    <section class="fc">
+      <div class="fc-izq">
+        <div class="fc-id"><span>${esc(p.id)}</span>${ps.indexOf(p) + 1} de ${ps.length}${p.grupo ? ' · ' + esc(p.grupo) : ''}${higgs ? ' · Higgsfield Soul' : ''}</div>
+        <p class="fc-titulo">${esc(p.titulo)}</p>
+        ${p.dialogo ? `<p class="fc-dial">«${esc(p.dialogo)}»</p>` : ''}
+        ${p.corregido ? '<p class="fc-corr">Claude lo corrigió: copiá el prompt de nuevo</p>' : ''}
+        <ol class="fc-pasos">${pasos.map((x, i) => `<li class="${i < S.paso ? 'hecho' : ''}${i === S.paso ? ' ahora' : ''}"><button data-hacer="${i}"><i>${i < S.paso ? '✓' : i + 1}</i>${x.k === 'img' ? `<img alt="" src="/m/${S.t}/${ruta(x.ruta)}?w=120&m=${x.m}">` : ''}<span><strong>${x.txt}</strong><small>${x.ayuda}</small></span></button></li>`).join('')}
+          <li class="${S.paso >= pasos.length ? 'ahora' : ''}${(fotos.length || clips.length) ? ' hecho' : ''}"><div class="fc-soltar"><i>${(fotos.length || clips.length) ? '✓' : pasos.length + 1}</i><span><strong>${img ? 'Traé la que te gustó' : 'Traé el clip (si querés)'}</strong><small>${img
+            ? 'En ' + donde + ': clic derecho sobre la imagen → «Copiar imagen» y acá Ctrl+V. O descargala y arrastrala acá.'
+            : 'Bajalo de Flow y arrastralo acá: queda en la carpeta «videos» como ' + esc(p.id) + '.mp4.'}</small></span></div></li></ol>
+        <div class="fc-acc"><button class="btn fc-sig" data-sig="1">${sig}</button><button class="fc-b sec" data-mover="-1" title="Anterior (←)">←</button><button class="fc-b sec" data-mover="1" title="Siguiente (→)">→</button></div>
+        <details class="fc-prompt"${S.verPrompt ? ' open' : ''}><summary>Ver el prompt</summary><pre>${esc(p.bonito || p.texto)}</pre></details>
+      </div>
+      <div class="fc-der"><div class="fc-zona${!ultima && !clips.length && !img ? ' primer' : ''}" data-zona="1">${zona}</div>${cuenta(img ? fotos.length : clips.length)}</div>
+    </section>`;
+  v.dataset.destino = p.id;
+  S.lista = [];
+}
+async function hacerPaso(tipo, i) {
+  const p = actual(tipo); if (!p) return;
+  const x = pasosDe(tipo, p)[i]; if (!x) return;
+  if (x.k === 'img') {
+    try { await copiarImagen(x.ruta); aviso('Imagen copiada: pegala con Ctrl+V.'); }
+    catch (e) { await api('/api/mostrar?t=' + S.t, {archivo: x.ruta}); aviso('No se pudo copiar: te la abrí en la carpeta para arrastrarla.'); }
+  } else {
+    if (!await copiarTexto(p.texto)) return aviso('No se pudo copiar: probá de nuevo.');
+    p.copiado = true; p.corregido = false;
+    api('/api/prompt_marca?t=' + S.t, Object.assign({id: p.id, copiado: true}, tipo === 'tarjetas' ? {archivo: 'tarjetas'} : {}));
+    aviso('Prompt ' + p.id + ' copiado: pegalo y generá.');
+  }
+  S.paso = i + 1; pintarFoco(tipo);
+}
+function irA(tipo, id) { S.foco[tipo] = id; S.paso = 0; pintarFoco(tipo); scrollTo({top: 0}); }
+function moverFoco(tipo, n) {
+  const ps = listaDe(tipo), i = ps.findIndex(x => x.id === S.foco[tipo]);
+  if (ps.length) irA(tipo, ps[(i + n + ps.length) % ps.length].id);
+}
+function siguientePendiente(tipo) {
+  const ps = listaDe(tipo), i = ps.findIndex(x => x.id === S.foco[tipo]);
+  for (let k = 1; k <= ps.length; k++) { const x = ps[(i + k) % ps.length]; if (!x.hecho) return irA(tipo, x.id); }
+  aviso(tipo === 'tarjetas' ? '¡Listas todas! Decile «listo» a Claude.' : '¡Listos todos los clips!');
+  pintarFoco(tipo);
+}
+async function botonSiguiente(tipo) {
+  const p = actual(tipo); if (!p) return;
+  const n = pasosDe(tipo, p).length;
+  if (S.paso < n) return hacerPaso(tipo, S.paso);
+  if (!p.hecho) {
+    p.hecho = true; datosDe(tipo).hechos++;
+    await api('/api/prompt_marca?t=' + S.t, Object.assign({id: p.id, hecho: true}, tipo === 'tarjetas' ? {archivo: 'tarjetas'} : {}));
+    S.firma = '';
+  }
+  siguientePendiente(tipo);
+}
+async function recargar(tipo) {
+  if (tipo === 'tarjetas') { S.tjFirma = '-'; S.tj = await api('/api/prompts?archivo=tarjetas&t=' + S.t); }
+  else { S.pcFirma = '-'; S.pc = await api('/api/prompts?t=' + S.t); }
+  S.firma = '';
+}
+async function subirA(tipo, id, archivo) {
+  if (!archivo || !id) return;
+  const img = tipo === 'tarjetas';
+  if (img && !/^image\//.test(archivo.type)) return aviso('Eso no es una imagen.');
+  if (!img && !/^video\//.test(archivo.type) && !/\.(mp4|mov|webm|m4v)$/i.test(archivo.name || '')) return aviso('Acá van los videos (.mp4).');
+  $('#vista').classList.add('subiendo'); aviso('Guardando en ' + id + '…');
+  try {
+    const nombre = archivo.name || (img ? 'pegada.png' : 'clip.mp4');
+    const r = await fetch(`/api/subir?t=${S.t}&archivo=${tipo}&id=${encodeURIComponent(id)}&nombre=${encodeURIComponent(nombre)}`, {method: 'POST', body: archivo}).then(x => x.json());
+    if (r.error) return aviso('No se pudo guardar: ' + r.error);
+    await recargar(tipo);
+    aviso('Guardada en ' + id + ' ✓' + (img ? ' (ya queda elegida)' : ''));
+    const enEste = enFoco() && S.foco[tipo] === id;
+    if (enEste) { S.paso = 99; pintarFoco(tipo); setTimeout(() => { if (S.foco[tipo] === id) siguientePendiente(tipo); }, 1100); }
+    else if (S.vista === 'tarjetas') pintarTarjetas(); else pintarPrompts();
+    pintarPasos();
+  } catch (e) { aviso('No se pudo guardar: ¿se cerró el centro de control?'); }
+  finally { $('#vista').classList.remove('subiendo'); }
+}
+function abrirAlCostado(cual) {
+  const w = Math.round(screen.availWidth / 2), x = (screen.availLeft || 0) + screen.availWidth - w;
+  const win = window.open(cual === 'higgs' ? HIGGS_URL : FLOW_URL, 'ascent_' + cual, `popup=yes,left=${x},top=${screen.availTop || 0},width=${w},height=${screen.availHeight}`);
+  if (!win) window.open(cual === 'higgs' ? HIGGS_URL : FLOW_URL, '_blank');
+  aviso('Dejá esta ventana a la izquierda (Windows + ←) y ' + (cual === 'higgs' ? 'Higgsfield' : 'Flow') + ' a la derecha.');
+}
+const tipoVista = () => S.vista === 'tarjetas' ? 'tarjetas' : S.vista === 'prompts' ? 'prompts' : null;
+document.addEventListener('paste', ev => {
+  const tipo = tipoVista(); if (tipo !== 'tarjetas' || !enFoco() || /INPUT|TEXTAREA/.test(ev.target.tagName)) return;
+  const f = [...(ev.clipboardData?.files || [])].find(x => /^image\//.test(x.type));
+  if (!f) return aviso('En lo copiado no hay una imagen: en ' + 'Flow, clic derecho sobre la imagen → «Copiar imagen».');
+  ev.preventDefault(); subirA(tipo, S.foco.tarjetas, f);
+});
+let tSoltar;
+const destinoDe = ev => { const tipo = tipoVista(); if (!tipo) return null; if (enFoco()) return S.foco[tipo];
+  const c = ev.target.closest && (ev.target.closest('.tj') || ev.target.closest('.pr')); return c ? (c.dataset.tj || c.dataset.id) : null; };
+document.addEventListener('dragover', ev => {
+  if (!tipoVista() || ![...(ev.dataTransfer?.types || [])].includes('Files')) return;
+  ev.preventDefault(); const d = destinoDe(ev);
+  $('#vista').dataset.destino = d || '(soltala sobre una tarjeta)'; document.body.classList.add('soltando');
+  clearTimeout(tSoltar); tSoltar = setTimeout(() => document.body.classList.remove('soltando'), 250);
+});
+document.addEventListener('drop', ev => {
+  const tipo = tipoVista(); if (!tipo || !ev.dataTransfer?.files?.length) return;
+  ev.preventDefault(); document.body.classList.remove('soltando');
+  const d = destinoDe(ev); if (!d) return aviso('Soltala sobre la tarjeta que corresponde.');
+  subirA(tipo, d, ev.dataTransfer.files[0]);
+});
+$('#vista').addEventListener('click', ev => {
+  const tipo = tipoVista(); if (!tipo) return;
+  const b = ev.target.closest('[data-foco],[data-abrir],[data-ir],[data-hacer],[data-sig],[data-mover]'); if (!b) return;
+  ev.stopImmediatePropagation();
+  if (b.dataset.foco !== undefined) { alternarFoco(); S.vista === 'tarjetas' ? pintarTarjetas() : pintarPrompts(); scrollTo({top: 0}); }
+  else if (b.dataset.abrir) abrirAlCostado(b.dataset.abrir);
+  else if (b.dataset.ir) irA(tipo, b.dataset.ir);
+  else if (b.dataset.hacer) hacerPaso(tipo, +b.dataset.hacer);
+  else if (b.dataset.sig) botonSiguiente(tipo);
+  else if (b.dataset.mover) moverFoco(tipo, +b.dataset.mover);
+}, true);
+$('#vista').addEventListener('toggle', ev => { if (ev.target.classList?.contains('fc-prompt')) S.verPrompt = ev.target.open; }, true);
+document.addEventListener('keydown', ev => {
+  const tipo = tipoVista(); if (!tipo || !enFoco() || S.lb || /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName) || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); botonSiguiente(tipo); }
+  else if (ev.key === 'ArrowRight') { ev.preventDefault(); moverFoco(tipo, 1); }
+  else if (ev.key === 'ArrowLeft') { ev.preventDefault(); moverFoco(tipo, -1); }
+});
+
 function pintarVista() {
+  document.body.classList.toggle('enpaso', S.vista === 'tarjetas' || S.vista === 'prompts');
   const d = S.d, v = $('#vista'), pend = S.filtro === 'todo' || S.filtro.startsWith('c:') ? pendientes() : [];
   const lista = [];
   if (v.dataset.modo !== S.vista) { v.innerHTML = ''; v.dataset.modo = S.vista; v.classList.remove('compacta', 'pgrid'); }
@@ -853,7 +1086,7 @@ function pintarPasos() {
   const k = tj ? 1 : 0, elegir = !(tj && d.modo === 'manual');  // modo manual: el editor ya elige al descargar
   $('#pasos').classList.toggle('tres', !!tj && elegir);
   $('#pasos').innerHTML =
-    (tj ? paso('generar', 1, 'Generar en Flow', 'Copiá cada prompt, generalo en Flow y bajá la imagen a «entrantes».', tj.hechos + ' de ' + tj.total + ' hechas',
+    (tj ? paso('generar', 1, 'Generar', 'Copiá, generá en Flow y pegá acá la que te guste.', tj.hechos + ' de ' + tj.total + ' hechas',
                (S.vista === 'tarjetas' ? 'on' : '') + (tj.total && tj.hechos === tj.total ? ' listo' : '')) : '') +
     (elegir ? paso('imagenes', 1 + k, tj ? 'Elegir' : 'Imágenes', 'Tocá ✓ en las que van: se guardan solas en «aprobadas».', eleg ? eleg + ' elegidas' : n ? n + ' imágenes' : '',
          (S.vista === 'galeria' || S.vista === 'storyboard' ? 'on' : '') + (eleg ? ' listo' : '')) : '') +

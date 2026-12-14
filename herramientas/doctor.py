@@ -94,19 +94,22 @@ def basico(perfil):
         ok("faster-whisper (transcribir la referencia)")
     except ImportError:
         aviso("sin faster-whisper: la referencia se analiza sin transcripción (el resto anda)")
-    try:
-        from gflow_cli import auth
-        pdir = auth.profile_dir(perfil)
-        if pdir.exists():
-            ok("perfil de Flow «%s»" % perfil)
-            for otro in comun.config().get("perfiles") or []:
-                if otro != perfil:
-                    ok("perfil de repuesto «%s»" % otro) if auth.profile_dir(otro).exists() else aviso(
-                        "el perfil de repuesto «%s» todavía no entró a Flow (auth login --profile %s)" % (otro, otro))
-        else:
-            falta("el perfil «%s» todavía no entró a Flow" % perfil, "la persona corre:  %s auth login --profile %s   (ver INSTALAR.md, paso 3)" % (gflow_exe(), perfil))
-    except Exception as e:  # noqa: BLE001
-        aviso("no pude mirar el perfil (%s)" % str(e)[:80])
+    if comun.variante() == "manual" or comun.config().get("modo") == "manual":
+        ok("modo manual: las imágenes y los videos se generan en Flow, en el navegador")
+    else:
+        try:
+            from gflow_cli import auth
+            pdir = auth.profile_dir(perfil)
+            if pdir.exists():
+                ok("perfil de Flow «%s»" % perfil)
+                for otro in comun.config().get("perfiles") or []:
+                    if otro != perfil:
+                        ok("perfil de repuesto «%s»" % otro) if auth.profile_dir(otro).exists() else aviso(
+                            "el perfil de repuesto «%s» todavía no entró a Flow (auth login --profile %s)" % (otro, otro))
+            else:
+                falta("el perfil «%s» todavía no entró a Flow" % perfil, "la persona corre:  %s auth login --profile %s   (ver INSTALAR.md, paso 3)" % (gflow_exe(), perfil))
+        except Exception as e:  # noqa: BLE001
+            aviso("no pude mirar el perfil (%s)" % str(e)[:80])
     vivo = comun.tablero_vivo()
     ok("centro de control abierto en http://localhost:%d" % comun.config()["puerto"]) if vivo else ok("centro de control: se abre solo con la primera tanda")
     anotar_entorno()
@@ -185,6 +188,8 @@ if __name__ == "__main__":
     forzado = args[args.index("--perfil") + 1] if "--perfil" in args else None
     perfil = forzado or comun.config()["perfil"]
     basico(perfil)
+    if comun.variante() == "manual":
+        args = [x for x in args if x not in ("--sesion", "--prueba")]
     if ("--sesion" in args or "--prueba" in args) and not faltan:
         asyncio.run(sesion(perfil))
     if "--prueba" in args and not faltan:

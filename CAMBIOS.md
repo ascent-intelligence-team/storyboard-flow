@@ -2,6 +2,14 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.2.0 · 13-12-2026
+
+- **Generar a mano es mucho más rápido: vista «Una por una».** Un botón grande (o la barra espaciadora) te copia en orden lo que hay que pegar en Flow: las referencias y después el prompt.
+- **La imagen que te gustó se pega en la tarjeta:** en Flow, clic derecho → «Copiar imagen», y en el centro de control Ctrl+V (o arrastrala). Queda guardada y elegida, y pasa sola a la siguiente. Ya no hace falta ir a Descargas.
+- **«Abrir Flow al costado»:** Flow queda a la derecha y el centro de control a la izquierda, para no cambiar de ventana.
+- En **Videos** también: copiás la imagen y el prompt, y si arrastrás el clip queda guardado en la carpeta «videos» con su nombre.
+- Nueva **Director Ascent Manual**, para los que recién empiezan: lo mismo, todo a mano y sin modo automático.
+
 ## 3.1.1 · 13-12-2026
 
 - **La misma voz en todos los clips:** la ficha ahora tiene una «ficha de voz fija», un párrafo largo con cómo suena la creadora (registro, timbre, acento, velocidad, actitud). Va pegada idéntica en cada clip. Con la descripción corta, la voz cambiaba de un clip a otro.

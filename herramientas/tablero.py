@@ -203,9 +203,13 @@ def prompts_copiar(base, resumen=False, archivo="prompts.json"):
                 item["imagen"], item["im"] = Path(img).as_posix(), int((base / img).stat().st_mtime)
             item["refs"] = [{"ruta": Path(x).as_posix(), "m": int((base / x).stat().st_mtime)}
                             for x in p.get("refs", []) if isinstance(x, str) and (base / x).is_file()]
+            item["donde"] = p.get("donde", "flow")  # flow | higgsfield (dónde se genera a mano)
             if archivo == "tarjetas.json":  # lo que ya bajó el editor para esa tarjeta (modo manual)
                 item["fotos"] = [{"ruta": "sb/" + f.name, "m": int(f.stat().st_mtime)}
                                  for f in sorted((base / "sb").glob(i + "_*.jpg")) if f.stem.rsplit("_", 1)[0] == i]
+            else:  # los clips que el editor ya soltó en el centro de control (videos/<id>.mp4)
+                item["clips"] = [f.name for f in sorted((base / "videos").glob(i + "*"))
+                                 if f.suffix.lower() in VIDEO and (f.stem == i or f.stem.rsplit("_", 1)[0] == i)]
             lista.append(item)
         if not resumen:
             out["grupos"].append({"nombre": g.get("nombre", ""), "nota": g.get("nota", ""), "prompts": lista})
@@ -264,6 +268,58 @@ def revisar_prompts(base):
     if not total:
         avisos.append("prompts.json no tiene ningún prompt")
     return total, avisos
+
+
+VIDEO = {".mp4", ".mov", ".webm", ".m4v"}
+
+
+def subir(base, i, archivo, nombre, flujo, largo):
+    """La persona pegó o soltó en el centro de control lo que generó a mano (13-12 Jeis: sin pasar por Descargas).
+    Tarjeta de imagen → <sb>/<ID>_<n>.jpg, elegida (copia en aprobadas/) y tarjeta hecha.
+    Prompt de video → videos/<ID>.mp4 (o <ID>_2.mp4…) y prompt hecho."""
+    import io
+    i = re.sub(r"[^\w\-]", "", str(i))[:40]
+    if not i:
+        return {"error": "falta la tarjeta"}
+    ext = Path(nombre or "").suffix.lower()
+    if archivo == "tarjetas.json":
+        if largo > 60_000_000:
+            return {"error": "la imagen es demasiado grande"}
+        try:
+            from PIL import Image
+            im = Image.open(io.BytesIO(flujo.read(largo)))
+            im = im.convert("RGB")
+        except Exception:  # noqa: BLE001
+            return {"error": "eso no es una imagen"}
+        out_rel = (comun.leer_json(base / "tanda.json", {}) or {}).get("out", "sb")
+        out = base / out_rel
+        out.mkdir(exist_ok=True)
+        k = 1
+        while (out / ("%s_%d.jpg" % (i, k))).exists() or (base / "aprobadas" / ("%s_%d.jpg" % (i, k))).exists():
+            k += 1  # tampoco pisa una aprobada con el mismo nombre
+        dst = out / ("%s_%d.jpg" % (i, k))
+        im.save(dst, "JPEG", quality=92)
+        rel = "%s/%s" % (out_rel, dst.name)
+        marcar(base, rel, "elegida", "")
+        marcar_prompt(base, i, hecho=True, archivo="tarjetas.json")
+        return {"ok": True, "ruta": rel, "nombre": dst.stem}
+    if ext not in VIDEO:
+        return {"error": "acá van los videos (.mp4)"}
+    d = base / "videos"
+    d.mkdir(exist_ok=True)
+    dst, k = d / (i + ext), 2
+    while dst.exists():
+        dst, k = d / ("%s_%d%s" % (i, k, ext)), k + 1
+    falta = largo
+    with open(dst, "wb") as f:
+        while falta > 0:
+            b = flujo.read(min(1 << 20, falta))
+            if not b:
+                break
+            f.write(b)
+            falta -= len(b)
+    marcar_prompt(base, i, hecho=True, archivo="prompts.json")
+    return {"ok": True, "ruta": "videos/" + dst.name, "nombre": dst.stem}
 
 
 def marcar_prompt(base, i, copiado=None, hecho=None, archivo="prompts.json"):
@@ -618,6 +674,15 @@ class Tablero(http.server.BaseHTTPRequestHandler):
             if self.headers.get("Origin") and not (origen in ("localhost", "127.0.0.1") or origen.endswith(".localhost")):
                 return self._json({"error": "origen no permitido"}, 403)
             largo = int(self.headers.get("Content-Length", "0") or 0)
+            if u.path == "/api/subir":  # el cuerpo es el archivo crudo, no JSON
+                base = self._trabajo(q)
+                if base is None:
+                    return None
+                if largo <= 0 or largo > 2_000_000_000:
+                    return self._json({"error": "archivo vacío o enorme"}, 400)
+                r = subir(base, q.get("id", [""])[0], ARCHIVOS.get(q.get("archivo", ["tarjetas"])[0], "tarjetas.json"),
+                          q.get("nombre", [""])[0], self.rfile, largo)
+                return self._json(r, 400 if "error" in r else 200)
             cuerpo = json.loads(self.rfile.read(largo).decode("utf-8") or "{}") if 0 < largo < 100_000 else {}
             if u.path == "/api/salir":  # la versión nueva le pide a la vieja que se cierre
                 self._json({"ok": True})

@@ -1,0 +1,10 @@
+# Director Ascent Manual
+
+Skill de Claude Code del equipo de Ascent Intelligence: el proceso de guion → ficha → storyboard → prompts de video,
+**todo a mano** (para los editores que recién empiezan). Claude escribe todo y lo deja en el centro de control para
+copiar y pegar en Flow y en Higgsfield; no genera nada solo.
+
+Se genera automáticamente desde la skill completa (Director Ascent). No se edita acá: los cambios se hacen en la
+completa y se publican con `publicar-manual.py`.
+
+Instalar: ver [PARA-EL-EQUIPO.md](PARA-EL-EQUIPO.md).

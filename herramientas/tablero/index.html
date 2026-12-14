@@ -1059,15 +1059,15 @@ function pintarMini() {
 }
 /* ---------- Descargas (14-12 Jeis): en Flow no hay «copiar imagen», hay que tocar Descargar. Mientras está abierta la
    vista «Una por una», lo que se baja (imagen en Generar, video en Videos) entra SOLO a la tarjeta abierta. */
-S.dl = {desde: null, carpeta: '', ultima: null, ocupado: false, on: localStorage.sfDescargas !== '0'};
+S.dl = {desde: null, carpeta: '', ultima: null, ocupado: false, mover: false, on: localStorage.sfDescargas !== '0'};
 async function mirarDescargas() {
   const tipo = tipoVista();
   if (!tipo || !enFoco() || !S.dl.on || S.dl.ocupado || !S.foco[tipo]) { if (!tipo || !enFoco()) S.dl.desde = null; return; }
   S.dl.ocupado = true;
   try {
     const d = await api('/api/descargas?t=' + S.t + (S.dl.desde ? '&desde=' + S.dl.desde : ''));
-    const antes = S.dl.carpeta; S.dl.carpeta = d.carpeta;
-    if (!S.dl.desde) { S.dl.desde = d.ahora; if (antes !== d.carpeta) pintarFoco(tipo); return; }
+    const antes = S.dl.carpeta + S.dl.mover; S.dl.carpeta = d.carpeta; S.dl.mover = !!d.mover;
+    if (!S.dl.desde) { S.dl.desde = d.ahora; if (antes !== d.carpeta + S.dl.mover) pintarFoco(tipo); return; }
     const quiero = tipo === 'tarjetas' ? 'imagen' : 'video';
     for (const f of d.archivos) {
       S.dl.desde = Math.max(S.dl.desde, f.m);
@@ -1097,10 +1097,16 @@ async function cambiarCarpeta() {
   if (r.error) return aviso(r.error);
   S.dl.carpeta = r.carpeta; S.dl.desde = null; const t = tipoVista(); if (t) pintarFoco(t); aviso('Listo: miro ' + r.carpeta);
 }
+async function alternarMover() {
+  const r = await api('/api/carpeta_descargas?t=' + S.t, {mover: !S.dl.mover});
+  if (r.error) return aviso(r.error);
+  S.dl.mover = r.mover; const t = tipoVista(); if (t) pintarFoco(t);
+  aviso(r.mover ? 'Listo: lo que tomo lo saco de la carpeta de descargas.' : 'Listo: dejo una copia en la carpeta de descargas.');
+}
 function barraDescargas() {
   if (!S.dl.on) return `<div class="fc-dl off"><span>No estoy mirando las descargas.</span><button data-dl="on">Tomar sola lo que bajo</button></div>`;
   return `<div class="fc-dl"><i></i><span>Lo que <b>descargues</b> entra solo a esta tarjeta · miro <b title="${esc(S.dl.carpeta)}">${esc((S.dl.carpeta || 'Descargas').split(/[\\/]/).pop())}</b></span>
-    ${S.dl.ultima ? '<button data-dl="quitar">Quitar la última</button>' : ''}<button data-dl="carpeta">Cambiar carpeta</button><button data-dl="off">Apagar</button></div>`;
+    ${S.dl.ultima ? '<button data-dl="quitar">Quitar la última</button>' : ''}<button data-dl="carpeta">Cambiar carpeta</button><button data-dl="mover" title="Mover: lo que entra a la tarjeta se saca de la carpeta de descargas, así no se llena. Copiar: queda también ahí.">${S.dl.mover ? 'Mueve (no deja copia)' : 'Copia (deja el original)'}</button><button data-dl="off">Apagar</button></div>`;
 }
 const tipoVista = () => S.vista === 'tarjetas' ? 'tarjetas' : S.vista === 'prompts' ? 'prompts' : null;
 function pegar(ev) {
@@ -1133,6 +1139,7 @@ $('#vista').addEventListener('click', ev => {
   else if (b.dataset.mini) abrirMini(b.dataset.mini);
   else if (b.dataset.dl === 'quitar') quitarUltima();
   else if (b.dataset.dl === 'carpeta') cambiarCarpeta();
+  else if (b.dataset.dl === 'mover') alternarMover();
   else if (b.dataset.dl) { S.dl.on = b.dataset.dl === 'on'; localStorage.sfDescargas = S.dl.on ? '1' : '0'; S.dl.desde = null; pintarFoco(tipo); }
   else if (b.dataset.abrir) abrirAlCostado(b.dataset.abrir);
   else if (b.dataset.ir) irA(tipo, b.dataset.ir);

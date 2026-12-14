@@ -347,7 +347,8 @@ def descargas_nuevas(desde):
             m = max(st.st_mtime, st.st_ctime)   # en Windows ctime = cuándo se creó (cuándo se bajó)
             if m > desde and ahora - st.st_mtime > 0.7 and st.st_size > 0:
                 out.append({"nombre": f.name, "m": m, "tipo": "imagen" if ext in comun.IMAGEN else "video"})
-    return {"carpeta": str(d), "ahora": ahora, "archivos": sorted(out, key=lambda x: x["m"])}
+    return {"carpeta": str(d), "ahora": ahora, "mover": bool(comun.config().get("descargas_mover")),
+            "archivos": sorted(out, key=lambda x: x["m"])}
 
 
 def tomar_descarga(base, nombre, i, archivo):
@@ -355,7 +356,13 @@ def tomar_descarga(base, nombre, i, archivo):
     if not f.is_file():
         return {"error": "ese archivo ya no está en la carpeta de descargas"}
     with open(f, "rb") as flujo:
-        return subir(base, i, archivo, f.name, flujo, f.stat().st_size)
+        r = subir(base, i, archivo, f.name, flujo, f.stat().st_size)
+    if "error" not in r and comun.config().get("descargas_mover"):   # «mover»: Descargas no se llena con cientos de archivos
+        try:
+            f.unlink()
+        except OSError:
+            pass
+    return r
 
 
 def quitar_traida(base, rel):
@@ -820,6 +827,9 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                 r = quitar_traida(base, str(cuerpo.get("ruta", "")))
                 return self._json(r, 400 if "error" in r else 200)
             if u.path == "/api/carpeta_descargas":
+                if "mover" in cuerpo:
+                    comun.cambiar_modo(bool(cuerpo["mover"]), "descargas_mover")
+                    return self._json({"ok": True, "mover": bool(cuerpo["mover"])})
                 ruta = str(cuerpo.get("ruta", "")).strip().strip('"')
                 if ruta and not os.path.isdir(ruta):
                     return self._json({"error": "Esa carpeta no existe en esta computadora."}, 400)

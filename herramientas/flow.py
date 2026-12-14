@@ -9,7 +9,7 @@ imagen con todas una al lado de la otra (_refs/) y el prompt lo aclara.
 
   <py> flow.py <tanda.json> [IDS...] [--perfil X]
 
-Códigos: 0 listo · 1 faltan · 2 sin sesión · 3 cuenta marcada · 5 tanda mal escrita · 6 falta instalar · 7 Flow no generó nada (seguir a mano)
+Códigos: 0 listo · 1 faltan · 2 sin sesión · 3 cuenta marcada · 5 tanda mal escrita · 6 falta instalar · 7 no generó nada y gflow está viejo (actualizarlo) · 8 no generó nada (seguir a mano)
 """
 import json, os, shutil, subprocess, sys, time
 from pathlib import Path
@@ -156,9 +156,15 @@ def main(a):
     if faltan and not total:
         tiene, ultima = comun.gflow_novedad(forzar=True)
         viejo = bool(tiene and ultima and comun.version_tupla(ultima) > comun.version_tupla(tiene))
-        print("FLOW NO GENERÓ NADA%s. No insistir: seguir A MANO con las tarjetas →  manual.py \"%s\" %s   y avisar a Jeis."
-              % (" · gflow quedó viejo (está %s, salió %s): Flow cambió" % (tiene, ultima) if viejo else "", tanda, " ".join(faltan)))
-        return 7
+        if viejo:
+            print("FLOW NO GENERÓ NADA · gflow quedó viejo (está %s, salió %s): Flow cambió.\n"
+                  "  1º ACTUALIZAR gflow:  gflow_actualizar.py   y repetir esta tanda.\n"
+                  "  2º Solo si con la nueva tampoco genera:  gflow_actualizar.py --volver  y seguir A MANO →  manual.py prompts \"%s\"\n"
+                  "  Avisar a Jeis cómo salió." % (tiene, ultima, tanda))
+            return 7
+        print("FLOW NO GENERÓ NADA y gflow %s es la última. No insistir: seguir A MANO →  manual.py prompts \"%s\"   y avisar a Jeis."
+              % (tiene, tanda))
+        return 8
     if faltan:
         print("FALTAN %s · llegaron %d imágenes en %.0fs. Repetir:  flow.py tanda.json %s" % (" ".join(faltan), total, time.time() - t0, " ".join(faltan))); return 1
     print("LISTO: %d imágenes de %d prompts en %.0fs" % (total, len(prompts), time.time() - t0)); return 0

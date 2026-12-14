@@ -45,7 +45,7 @@ def novedades(desde):
 
 def pin():
     """¿El gflow instalado es el que pide la skill?"""
-    pide = comun.leer_json(H / "requisitos.json").get("gflow")
+    pide = comun.gflow_pedido()
     try:
         tiene = importlib.metadata.version("gflow-cli")
     except importlib.metadata.PackageNotFoundError:

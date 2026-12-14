@@ -70,8 +70,11 @@ def basico(perfil):
     cuidar_git()
     try:
         v = importlib.metadata.version("gflow-cli")
-        if req.get("gflow") and v != req["gflow"]:
-            falta("gflow-cli %s (la skill está probada con %s)" % (v, req["gflow"]), "correr el instalador de la skill")
+        pide = comun.gflow_pedido()
+        if pide and v != pide:
+            falta("gflow-cli %s (la skill está probada con %s)" % (v, pide), "correr el instalador de la skill")
+        elif pide != req.get("gflow"):
+            ok("gflow-cli %s (actualizado en esta máquina; la skill está probada con %s)" % (v, req.get("gflow")))
         else:
             ok("gflow-cli %s" % v)
     except importlib.metadata.PackageNotFoundError:
@@ -191,8 +194,8 @@ if __name__ == "__main__":
     if comun.config().get("modo") != "manual":
         tiene, ultima = comun.gflow_novedad()
         if tiene and ultima and comun.version_tupla(ultima) > comun.version_tupla(tiene):
-            aviso("salió gflow %s y acá está %s. Si las imágenes automáticas fallan, seguir a mano (manual.py) y avisar "
-                  "a Jeis: la skill se actualiza sola cuando esté probada la nueva." % (ultima, tiene))
+            aviso("salió gflow %s y acá está %s. Si las imágenes automáticas fallan: 1º gflow_actualizar.py y repetir; "
+                  "2º si tampoco, seguir a mano (manual.py). Avisar a Jeis." % (ultima, tiene))
     if ("--sesion" in args or "--prueba" in args) and not faltan:
         asyncio.run(sesion(perfil))
     if "--prueba" in args and not faltan:

@@ -21,7 +21,8 @@ El paso **«Videos»** funciona igual: copiar la imagen (primer cuadro), copiar 
 clip queda solo en `videos/<ID>.mp4`. Para videos conviene el control flotante: copia y pega sin salir de Flow.
 
 **No hay que mover nada a mano**: lo que la persona descarga mientras tiene abierta la vista «Una por una» llega directo
-a la tarjeta abierta (imágenes en Generar, videos en Videos). El original queda en Descargas.
+a la tarjeta abierta (imágenes en Generar, videos en Videos). El original queda en Descargas; con el botón «Copia / Mueve» se elige que lo saque de ahí (para quien hace muchos
+packs y no quiere Descargas llena). «Cambiar carpeta» elige otra carpeta y «Apagar» vuelve a arrastrar a mano.
 
 ## Circuito
 

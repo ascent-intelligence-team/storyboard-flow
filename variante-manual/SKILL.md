@@ -128,10 +128,11 @@ Solo si la persona lo pide o ya hizo un par de trabajos a mano sin problemas:
    **la persona** y entra con **su** cuenta de Google hasta ver sus proyectos de Flow. Claude nunca escribe una clave.
 3. Desde ahí, las tandas de imágenes van con `"$PY" "$H/flow.py" "<trabajo>/tanda.json"` en segundo plano (abre Flow
    visible una vez; que no cierre esa ventana). Códigos: 0 listo · 1 faltan (repetir esos) · 2 sin sesión · 3 cuenta
-   marcada (esperar 30-60 min, no insistir) · **7 Flow no generó nada**.
-4. **Si sale 7 o falla dos veces seguidas: no insistir.** Decirle «Flow cambió y el automático no está andando;
-   seguimos a mano», correr `manual.py prompts` con esa misma tanda y pedirle que le avise a Jeis. La skill se
-   actualiza sola cuando Jeis publique la versión arreglada. Para dejarlo en manual: `modo.py manual`.
+   marcada (esperar 30-60 min, no insistir) · 7 y 8 no generó nada.
+4. **Si sale 7 (gflow quedó viejo), primero se actualiza gflow:** decirle «Flow cambió; actualizo la herramienta, es
+   un minuto», correr `"$PY" "$H/gflow_actualizar.py"` y repetir la tanda. **Solo si con la nueva tampoco genera** (o
+   sale 8): `gflow_actualizar.py --volver`, decirle «seguimos a mano mientras Jeis lo arregla», correr
+   `manual.py prompts` con esa misma tanda y pedirle que le avise a Jeis. Para dejarlo en manual: `modo.py manual`.
 5. La POLA MADRE sigue yendo por Higgsfield (§4), y los videos siempre con tarjetas.
 - «Ver todas» muestra la cuadrícula de tarjetas.
 
@@ -149,7 +150,8 @@ igual en los dos, recién ahí el resto.
 | El botón no copia la imagen | El centro de control abre la carpeta con la imagen: que la arrastre a Flow |
 | Descargó y no entró a la tarjeta | Mirar abajo de la zona qué carpeta está mirando («Cambiar carpeta») y que diga «Lo que descargues entra solo». O arrastrarla |
 | Entró una imagen que no era | «Quitar la última» |
-| El automático no genera (código 7) | Seguir a mano con `manual.py prompts` y avisar a Jeis |
+| El automático no genera (código 7) | 1º `gflow_actualizar.py` y repetir. 2º si tampoco: `--volver`, a mano con `manual.py prompts`, avisar a Jeis |
+| Descargas se llena de archivos | En la barra de descargas, pasar de «Copia» a «Mueve» |
 | Una imagen sale con el producto de otro o con la persona de la referencia | Aclarar «copiá SOLO el encuadre y la pose» o recortar el cuadro guía |
 | Sale con franjas arriba y abajo | Una referencia no es 9:16: recortarla a 9:16 antes |
 | Sale con una interfaz de app (usuario, íconos) | Recortar arriba y abajo manteniendo 9:16 y sacar del prompt palabras como WhatsApp, Instagram o historia |

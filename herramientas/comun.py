@@ -102,6 +102,14 @@ def gflow_novedad(forzar=False):
     return tiene, memo.get("ultima")
 
 
+def gflow_pedido():
+    """La versión de gflow que tiene que haber acá: la probada con la skill (requisitos.json), o una MÁS NUEVA que esta
+    máquina instaló con gflow_actualizar.py porque Flow cambió. Cuando la skill alcanza esa versión, lo local se olvida."""
+    probada = leer_json(SKILL / "herramientas" / "requisitos.json").get("gflow")
+    propia = leer_json(LOCAL / "config.json").get("gflow")
+    return propia if propia and version_tupla(propia) > version_tupla(probada) else probada
+
+
 def version_tupla(v):
     return tuple(int(x) for x in re.findall(r"\d+", v or "")[:3])
 

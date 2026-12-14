@@ -653,6 +653,14 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                 pass
         return None
 
+    def _propio(self):
+        """Solo se atiende si piden a localhost/127.0.0.1 (corta el DNS rebinding: otra web apuntando su dominio acá)."""
+        h = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]").lower()
+        if h in ("localhost", "127.0.0.1", "::1"):
+            return True
+        self._json({"error": "pedido de otro sitio"}, 403)
+        return False
+
     def _trabajo(self, q):
         base = carpeta_de(q.get("t", [""])[0])
         if base is None:
@@ -670,6 +678,8 @@ class Tablero(http.server.BaseHTTPRequestHandler):
         return p if (p.is_dir() if carpeta else p.is_file()) else None
 
     def do_GET(self):
+        if not self._propio():
+            return
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         try:
@@ -696,6 +706,8 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                 arch = ARCHIVOS.get(q.get("archivo", ["prompts"])[0], "prompts.json")
                 return self._json(prompts_copiar(base, archivo=arch) or {"grupos": [], "total": 0, "hechos": 0})
             if u.path == "/api/descargas":
+                if self._trabajo(q) is None:
+                    return
                 v = q.get("desde", [""])[0]
                 return self._json(descargas_nuevas(float(v) if v else None))
             if u.path == "/api/prompt":
@@ -723,6 +735,8 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                 return None
 
     def do_POST(self):
+        if not self._propio():
+            return
         u = urllib.parse.urlparse(self.path)
         q = urllib.parse.parse_qs(u.query)
         try:

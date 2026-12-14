@@ -62,20 +62,21 @@ Si Jeis le dio acceso y la persona quiere que Claude genere la creadora solo:
 2. Confirmar con la herramienta `balance` del conector (plan pago y créditos) y correr
    `"$PY" "$H/modo.py" higgsfield conectado`.
 
-**Flow no se conecta**: las imágenes y los videos los genera la persona en Flow, en su navegador, con su cuenta de
-Google. Esta versión no tiene modo automático.
+**Flow, por defecto, no se conecta**: las imágenes y los videos los genera la persona en Flow, en su navegador, con su
+cuenta de Google. Más adelante puede pasar **las imágenes** a automático con su propia cuenta (SKILL.md §4b); no hace
+falta en la instalación.
 
 ## 4 · Probar (1 minuto)
 
 Una carpeta `Prueba Ascent` con una tanda de un solo prompt (una toma de producto cualquiera) y `manual.py prompts`:
 que la persona abra el centro de control, toque «Abrir Flow con el control flotante», copie el prompt con el botón grande, genere,
-y pegue la imagen en la tarjeta con Ctrl+V. Con eso ya sabe usarla.
+y toque Descargar en Flow: la imagen entra sola a la tarjeta. Con eso ya sabe usarla.
 
 ## 5 · Contarle cómo se usa (cuatro líneas)
 
 - «Escribí /director-ascent-manual y pasame el guion, la referencia y la foto del producto.»
 - «Yo armo la ficha y todos los prompts, y te los dejo en el centro de control.»
-- «Ahí apretás el botón grande: te copia lo que hay que pegar en Flow, en orden. La que te gusta, la copiás en Flow y la pegás en la tarjeta con Ctrl+V.»
+- «Ahí apretás el botón grande: te copia lo que hay que pegar en Flow, en orden. La que te gusta, la descargás en Flow y entra sola a la tarjeta.»
 - «Cuando terminás me decís "listo" y seguimos con los videos.»
 
 Si en esta misma sesión la skill todavía no figura entre las disponibles, no hace falta reiniciar nada: se trabaja

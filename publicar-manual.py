@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """Arma y publica Director Ascent Manual (13-12 Jeis) a partir de esta skill (Director Ascent, la completa).
 
-La manual es la MISMA skill sin el modo automático: sin gflow para generar (flow.py, pegador.py), con su propio
+La manual es la MISMA skill para todo el equipo: arranca a mano, las imágenes pueden ir en automático con la cuenta
+de cada editor (flow.py) y los videos son siempre a mano (sin pegador.py). Lleva su propio
 SKILL.md, INSTALAR.md y guía (carpeta variante-manual/), y con el archivo VARIANTE = manual, que las herramientas
-leen para no ofrecer nunca la generación automática. Así hay un solo lugar donde se mantiene todo.
+leen para arrancar en manual y usar su propio centro de control. Así hay un solo lugar donde se mantiene todo.
 
 Uso (solo Jeis, desde la copia de mantenimiento, con los cambios de la completa ya commiteados):
 
@@ -16,7 +17,7 @@ from pathlib import Path
 AQUI = Path(__file__).resolve().parent
 DESTINO = Path.home() / ".claude" / "director-ascent-manual-RESPALDO"
 REMOTO = "https://github.com/ascent-intelligence-team/director-ascent-manual.git"
-FUERA = {"herramientas/flow.py", "herramientas/pegador.py", "publicar-manual.py", "MANTENER.md"}
+FUERA = {"herramientas/pegador.py", "publicar-manual.py", "MANTENER.md"}
 TEXTO = {".md", ".py", ".ps1", ".sh", ".json", ".html", ".txt", ""}
 CAMBIOS = [("github.com/ascent-intelligence-team/storyboard-flow", "github.com/ascent-intelligence-team/director-ascent-manual"),
            ("skills/storyboard-flow", "skills/director-ascent-manual"),

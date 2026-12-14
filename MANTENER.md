@@ -22,8 +22,9 @@ Cada editor recibe la versión sola al arrancar su próxima sesión (como mucho 
 
 ## Sumar un editor
 
-**¿Cuál le toca?** Los que recién empiezan: **Director Ascent Manual** (mensaje de `variante-manual/PARA-EL-EQUIPO.md`):
-genera todo a mano, no puede gastar créditos solo. Cuando ya lo hace bien: Director Ascent (la completa). Para pasar a
+**¿Cuál le toca?** Todo el equipo: **Director Ascent Manual** (mensaje de `variante-manual/PARA-EL-EQUIPO.md`):
+arranca a mano, puede pasar las imágenes a automático con SU cuenta de Google (gratis) y nunca genera videos ni usa
+cuentas de Ascent, así que no puede gastar créditos. Director Ascent (la completa) es para Jeis y los avanzados. Para pasar a
 alguien de una a otra, instala la nueva (se pueden tener las dos) y deja de usar la vieja.
 
 Desde el 05-12 el repositorio es público: **no hay que invitar a nadie ni pedirle su GitHub.**

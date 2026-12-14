@@ -322,6 +322,60 @@ def subir(base, i, archivo, nombre, flujo, largo):
     return {"ok": True, "ruta": "videos/" + dst.name, "nombre": dst.stem}
 
 
+def carpeta_descargas():
+    """La carpeta que mira el centro de control: la que eligió la persona (local/config.json «descargas») o Descargas."""
+    c = comun.config().get("descargas")
+    if c and os.path.isdir(c):
+        return Path(c)
+    import manual
+    return manual.carpeta_descargas()
+
+
+def descargas_nuevas(desde):
+    """Imágenes y videos que aparecieron en la carpeta de descargas después de `desde` (14-12 Jeis: en Flow no se
+    puede «copiar imagen», hay que descargar; el centro de control toma sola cada descarga para la tarjeta abierta)."""
+    d, ahora, out = carpeta_descargas(), time.time(), []
+    if desde is not None and d.is_dir():
+        for f in d.iterdir():
+            ext = f.suffix.lower()
+            if ext not in comun.IMAGEN and ext not in VIDEO:
+                continue
+            try:
+                st = f.stat()
+            except OSError:
+                continue
+            m = max(st.st_mtime, st.st_ctime)   # en Windows ctime = cuándo se creó (cuándo se bajó)
+            if m > desde and ahora - st.st_mtime > 0.7 and st.st_size > 0:
+                out.append({"nombre": f.name, "m": m, "tipo": "imagen" if ext in comun.IMAGEN else "video"})
+    return {"carpeta": str(d), "ahora": ahora, "archivos": sorted(out, key=lambda x: x["m"])}
+
+
+def tomar_descarga(base, nombre, i, archivo):
+    f = carpeta_descargas() / Path(str(nombre)).name
+    if not f.is_file():
+        return {"error": "ese archivo ya no está en la carpeta de descargas"}
+    with open(f, "rb") as flujo:
+        return subir(base, i, archivo, f.name, flujo, f.stat().st_size)
+
+
+def quitar_traida(base, rel):
+    """Saca una imagen o un clip que entró a la tarjeta equivocada (lo de Descargas no se toca)."""
+    p = (base / rel).resolve()
+    if p.parent.name not in ("sb", "videos") or base.resolve() not in p.parents or not p.is_file():
+        return {"error": "no se puede quitar eso"}
+    i = p.stem.rsplit("_", 1)[0] if p.parent.name == "sb" or "_" in p.stem else p.stem
+    if p.parent.name == "sb":
+        marcar(base, "sb/" + p.name, "", "")
+        p.unlink()
+        if not list((base / "sb").glob(i + "_*.jpg")):
+            marcar_prompt(base, i, hecho=False, archivo="tarjetas.json")
+    else:
+        p.unlink()
+        if not [x for x in (base / "videos").glob(i + "*") if x.suffix.lower() in VIDEO]:
+            marcar_prompt(base, i, hecho=False, archivo="prompts.json")
+    return {"ok": True}
+
+
 def marcar_prompt(base, i, copiado=None, hecho=None, archivo="prompts.json"):
     """Anota que un prompt se copió o que su clip ya está hecho, con la huella del texto en ese momento: si después
     Claude lo corrige, la huella deja de coincidir y el prompt vuelve a quedar pendiente (ver prompts_copiar)."""
@@ -641,6 +695,9 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                     return None
                 arch = ARCHIVOS.get(q.get("archivo", ["prompts"])[0], "prompts.json")
                 return self._json(prompts_copiar(base, archivo=arch) or {"grupos": [], "total": 0, "hechos": 0})
+            if u.path == "/api/descargas":
+                v = q.get("desde", [""])[0]
+                return self._json(descargas_nuevas(float(v) if v else None))
             if u.path == "/api/prompt":
                 base = self._trabajo(q)
                 if base is None:
@@ -741,6 +798,19 @@ class Tablero(http.server.BaseHTTPRequestHandler):
             if u.path == "/api/ocultar":  # saca el trabajo de la lista; la carpeta y sus archivos no se tocan
                 guardar_trabajos([t for t in anotados() if comun.clave(t["carpeta"]) != k])
                 return self._json({"ok": True})
+            if u.path == "/api/tomar":
+                r = tomar_descarga(base, cuerpo.get("nombre", ""), cuerpo.get("id", ""),
+                                   ARCHIVOS.get(str(cuerpo.get("archivo", "tarjetas")), "tarjetas.json"))
+                return self._json(r, 400 if "error" in r else 200)
+            if u.path == "/api/quitar_traida":
+                r = quitar_traida(base, str(cuerpo.get("ruta", "")))
+                return self._json(r, 400 if "error" in r else 200)
+            if u.path == "/api/carpeta_descargas":
+                ruta = str(cuerpo.get("ruta", "")).strip().strip('"')
+                if ruta and not os.path.isdir(ruta):
+                    return self._json({"error": "Esa carpeta no existe en esta computadora."}, 400)
+                comun.cambiar_modo(ruta, "descargas")
+                return self._json({"ok": True, "carpeta": str(carpeta_descargas())})
             if u.path == "/api/prompt_marca":
                 arch = ARCHIVOS.get(str(cuerpo.get("archivo", "prompts")), "prompts.json")
                 return self._json(dict(marcar_prompt(base, cuerpo.get("id", ""), cuerpo.get("copiado"), cuerpo.get("hecho"), arch), ok=True))

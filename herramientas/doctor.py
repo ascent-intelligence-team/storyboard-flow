@@ -94,7 +94,7 @@ def basico(perfil):
         ok("faster-whisper (transcribir la referencia)")
     except ImportError:
         aviso("sin faster-whisper: la referencia se analiza sin transcripción (el resto anda)")
-    if comun.variante() == "manual" or comun.config().get("modo") == "manual":
+    if comun.config().get("modo") == "manual":
         ok("modo manual: las imágenes y los videos se generan en Flow, en el navegador")
     else:
         try:
@@ -188,8 +188,11 @@ if __name__ == "__main__":
     forzado = args[args.index("--perfil") + 1] if "--perfil" in args else None
     perfil = forzado or comun.config()["perfil"]
     basico(perfil)
-    if comun.variante() == "manual":
-        args = [x for x in args if x not in ("--sesion", "--prueba")]
+    if comun.config().get("modo") != "manual":
+        tiene, ultima = comun.gflow_novedad()
+        if tiene and ultima and comun.version_tupla(ultima) > comun.version_tupla(tiene):
+            aviso("salió gflow %s y acá está %s. Si las imágenes automáticas fallan, seguir a mano (manual.py) y avisar "
+                  "a Jeis: la skill se actualiza sola cuando esté probada la nueva." % (ultima, tiene))
     if ("--sesion" in args or "--prueba" in args) and not faltan:
         asyncio.run(sesion(perfil))
     if "--prueba" in args and not faltan:

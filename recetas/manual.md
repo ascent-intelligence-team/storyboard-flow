@@ -10,16 +10,18 @@ Una tarjeta por vez, con los pasos en orden y **un solo botón grande que avanza
 
 1. **Copiar «creadora»** → la pega en Flow con Ctrl+V (una por cada referencia: creadora, producto…).
 2. **Copiar el prompt** → lo pega y genera en vertical 9:16.
-3. **Traé la que te gustó** → en Flow, clic derecho sobre la imagen → «Copiar imagen», y en el centro de control
-   **Ctrl+V**. O la descarga y la **arrastra** a la página. Se guarda sola como `sb/<ID>_<n>.jpg`, **queda elegida**
-   (copia en `aprobadas/`) y la tarjeta se marca hecha. Pasa sola a la siguiente.
+3. **Traé la que te gustó** → en Flow toca **«Descargar»** en la imagen y **entra sola a la tarjeta abierta** (el centro de control mira la carpeta Descargas; se cambia con «Cambiar carpeta»). También puede arrastrarla
+   a la página. (En Flow no existe «copiar imagen»: por eso se descarga.) Si entró una que no era: «Quitar la última».
+   Se guarda sola como `sb/<ID>_<n>.jpg`, **queda elegida**
+   (copia en `aprobadas/`) y la tarjeta se marca hecha. Puede bajar más de una; pasa a la siguiente con el botón grande.
 
 Arriba: **«Abrir Flow con el control flotante»** abre Flow y deja un panel chico **siempre encima** (el control flotante), con el botón
 de copiar y la zona para pegar: la persona trabaja en Flow y no cambia de ventana. «Ver todas» muestra la cuadrícula (ahí se arrastra cada imagen sobre su tarjeta).
-El paso **«Videos»** funciona igual: copiar la imagen (primer cuadro), copiar el prompt, generar, y si quiere
-arrastra el .mp4 → queda en `videos/<ID>.mp4`.
+El paso **«Videos»** funciona igual: copiar la imagen (primer cuadro), copiar el prompt, generar, y al descargar el
+clip queda solo en `videos/<ID>.mp4`. Para videos conviene el control flotante: copia y pega sin salir de Flow.
 
-**Ya no hace falta Descargas ni `entrantes/`**: lo que la persona pega o arrastra llega directo a su tarjeta.
+**No hay que mover nada a mano**: lo que la persona descarga mientras tiene abierta la vista «Una por una» llega directo
+a la tarjeta abierta (imágenes en Generar, videos en Videos). El original queda en Descargas.
 
 ## Circuito
 
@@ -28,7 +30,7 @@ arrastra el .mp4 → queda en `videos/<ID>.mp4`.
 3. Pasarle el link y decirle, tal cual (corto):
    - «Abrí el centro de control y tocá "Abrir Flow con el control flotante". En Flow, entrá a un proyecto y elegí imagen, vertical 9:16.»
    - «Apretá el botón grande (o la barra espaciadora): copia lo que hay que pegar en Flow, en orden. Pegás con Ctrl+V.»
-   - «Cuando sale la que te gusta: clic derecho → "Copiar imagen", y en el centro de control Ctrl+V. Pasa sola a la siguiente.»
+   - «Cuando sale la que te gusta, tocá Descargar en Flow: entra sola a la tarjeta. Después apretá el botón grande para la siguiente.»
    - «Cuando termines todas, decime "listo".»
 4. Con el «listo»: armar la hoja (`hoja.py` sobre `sb/`) y revisar con REGLAS.md (manos, etiqueta legible, que no se
    vea el celular, lugar, luz). Si una falla, corregir el prompt de esa tarjeta (mismo id: se marca «Corregido ·

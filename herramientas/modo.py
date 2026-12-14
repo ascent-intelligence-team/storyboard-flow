@@ -3,7 +3,7 @@
 
   <py> modo.py                        dice el modo actual (imágenes y Higgsfield)
   <py> modo.py manual                 la persona genera las imágenes a mano en Flow (tarjetas para copiar)
-  <py> modo.py automatico             Claude genera las imágenes solo en Flow (solo en Director Ascent, la completa)
+  <py> modo.py automatico             Claude genera las IMÁGENES solo en Flow, con la cuenta de Google de la persona
   <py> modo.py higgsfield manual      la POLA MADRE es una tarjeta para generar a mano en Higgsfield (Soul)
   <py> modo.py higgsfield conectado   Claude la genera con el conector de Higgsfield
 """
@@ -30,15 +30,16 @@ if __name__ == "__main__":
         m = {"manual": "manual", "automatico": "flow", "automático": "flow", "auto": "flow", "flow": "flow"}.get(a[0])
         if not m:
             print(__doc__); sys.exit(5)
-        if m == "flow" and comun.variante() == "manual":
-            print("NO DISPONIBLE: esta es Director Ascent Manual, que genera todo a mano. El modo automático está en "
-                  "Director Ascent (la completa) y lo habilita Jeis.")
-            sys.exit(4)
         comun.cambiar_modo(m)
         print("Modo cambiado: %s" % NOMBRE[m])
+        if m == "flow":
+            print("Solo las IMÁGENES son automáticas; los videos se siguen generando a mano con las tarjetas.")
+            print("Falta un paso: que la persona entre a Flow con SU cuenta de Google en el perfil de la skill.")
+            print("Correr  doctor.py --sesion  : dice si ya entró o el comando que tiene que correr ella.")
+            print("Si un día Flow cambia y deja de generar, la skill avisa y se sigue a mano (modo.py manual).")
     else:
         c = comun.config()
         print("Modo actual: %s" % NOMBRE[c["modo"]])
         print("Higgsfield: %s" % HIGGS.get(c.get("higgsfield"), c.get("higgsfield")))
         if comun.variante() == "manual":
-            print("(Director Ascent Manual: sin modo automático)")
+            print("(Director Ascent Manual: los videos siempre a mano; las imágenes pueden pasar a automático con «modo.py automatico»)")

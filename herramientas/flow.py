@@ -9,7 +9,7 @@ imagen con todas una al lado de la otra (_refs/) y el prompt lo aclara.
 
   <py> flow.py <tanda.json> [IDS...] [--perfil X]
 
-Códigos: 0 listo · 1 faltan · 2 sin sesión · 3 cuenta marcada · 5 tanda mal escrita · 6 falta instalar
+Códigos: 0 listo · 1 faltan · 2 sin sesión · 3 cuenta marcada · 5 tanda mal escrita · 6 falta instalar · 7 Flow no generó nada (seguir a mano)
 """
 import json, os, shutil, subprocess, sys, time
 from pathlib import Path
@@ -153,6 +153,12 @@ def main(a):
         print("CUENTA MARCADA por Flow (perfil %s): esperar 30-60 min y repetir %s" % (perfil, " ".join(faltan))); return 3
     if faltan and ("not signed in" in salida.lower() or "auth login" in salida.lower()):
         print("SIN SESIÓN en «%s»: la persona corre  %s auth login --profile %s" % (perfil, G, perfil)); return 2
+    if faltan and not total:
+        tiene, ultima = comun.gflow_novedad(forzar=True)
+        viejo = bool(tiene and ultima and comun.version_tupla(ultima) > comun.version_tupla(tiene))
+        print("FLOW NO GENERÓ NADA%s. No insistir: seguir A MANO con las tarjetas →  manual.py \"%s\" %s   y avisar a Jeis."
+              % (" · gflow quedó viejo (está %s, salió %s): Flow cambió" % (tiene, ultima) if viejo else "", tanda, " ".join(faltan)))
+        return 7
     if faltan:
         print("FALTAN %s · llegaron %d imágenes en %.0fs. Repetir:  flow.py tanda.json %s" % (" ".join(faltan), total, time.time() - t0, " ".join(faltan))); return 1
     print("LISTO: %d imágenes de %d prompts en %.0fs" % (total, len(prompts), time.time() - t0)); return 0

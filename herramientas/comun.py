@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Piezas compartidas por las herramientas de storyboard-flow. Solo biblioteca estándar."""
-import hashlib, json, os, sys, time, urllib.request
+import hashlib, json, os, re, sys, time, urllib.request
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
@@ -69,17 +69,41 @@ def config():
     c.update(propio)
     if "modo" not in propio:
         # 3.0: quien ya generaba en automático (tiene trabajos hechos) sigue en automático; una instalación nueva, manual.
-        c["modo"] = "flow" if (LOCAL / "trabajos.json").exists() else "manual"
+        c["modo"] = "flow" if (LOCAL / "trabajos.json").exists() and variante() != "manual" else "manual"
         try:
             guardar_json(LOCAL / "config.json", dict(propio, modo=c["modo"]))
         except OSError:
             pass
     if variante() == "manual":
-        c["modo"] = "manual"              # la versión manual nunca genera sola en Flow
+        # 14-12 Jeis: arranca en manual, pero puede pasar las IMÁGENES a automático con SU cuenta de Google
+        # (Nano Banana es gratis). Los videos, siempre a mano.
         c["puerto"] = PUERTO + 1          # su propio centro de control: así conviven las dos en una máquina
     # Higgsfield: «conectado» = Claude genera la POLA MADRE con el MCP; «manual» = tarjeta para Soul en la web
     c.setdefault("higgsfield", "manual" if variante() == "manual" else "conectado")
     return c
+
+
+def gflow_novedad(forzar=False):
+    """(instalada, última publicada) de gflow. La última se pregunta a PyPI como mucho una vez cada 6 horas; si no hay
+    internet devuelve la última que se supo. Sirve para avisar cuando Flow cambió y gflow quedó viejo (14-12 Jeis)."""
+    import importlib.metadata
+    try:
+        tiene = importlib.metadata.version("gflow-cli")
+    except Exception:  # noqa: BLE001
+        tiene = None
+    memo = leer_json(LOCAL / "gflow-ultima.json")
+    if forzar or time.time() - memo.get("cuando", 0) > 6 * 3600:
+        try:
+            with urllib.request.urlopen("https://pypi.org/pypi/gflow-cli/json", timeout=6) as r:
+                memo = {"cuando": time.time(), "ultima": json.loads(r.read().decode("utf-8"))["info"]["version"]}
+            guardar_json(LOCAL / "gflow-ultima.json", memo)
+        except Exception:  # noqa: BLE001
+            pass
+    return tiene, memo.get("ultima")
+
+
+def version_tupla(v):
+    return tuple(int(x) for x in re.findall(r"\d+", v or "")[:3])
 
 
 def cambiar_modo(modo, clave="modo"):

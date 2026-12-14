@@ -30,12 +30,16 @@ En el centro de control, paso **1 · Generar**:
 1. Tocá **«Abrir Flow con el control flotante»**: se abre Flow y queda un panel chico flotando siempre encima, con el botón de copiar.
 2. Apretá el **botón grande** (o la barra espaciadora): copia lo que tenés que pegar en Flow, en orden — primero las
    imágenes de referencia, después el prompt. En Flow pegás con **Ctrl+V** y generás.
-3. Cuando sale la que te gusta: en Flow, **clic derecho → «Copiar imagen»**, tocás el panel flotante y **Ctrl+V**.
-   Queda guardada y elegida, y pasa sola a la siguiente.
+3. Cuando sale la que te gusta: en Flow tocá **Descargar**. Entra sola a la tarjeta, guardada y elegida.
+   Apretá el botón grande para pasar a la siguiente.
 4. Cuando terminás todas, le decís **«listo»** a Claude.
 
-El paso **2 · Videos** es igual: copiás la imagen (primer cuadro) y el prompt, generás en Flow, y si querés arrastrás
-el video al centro de control para que quede guardado con su nombre.
+El paso **2 · Videos** es igual: copiás la imagen (primer cuadro) y el prompt, generás en Flow, y al descargar el
+video queda guardado solo con su nombre.
+
+**¿Querés que Claude genere las imágenes solo?** Cuando ya le agarraste la mano, decile «pasame las imágenes a
+automático»: te pide que entres a Flow una vez con tu cuenta de Google y desde ahí las genera él. Es gratis con
+cualquier cuenta. Los videos siguen siendo a mano. Si un día deja de andar, Claude te avisa y seguís a mano.
 
 ¿Algo salió mal o lo querés distinto? Decíselo a Claude («el H2, más seria»): corrige ese prompt y la tarjeta te avisa
 «Corregido · copialo de nuevo».

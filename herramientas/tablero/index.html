@@ -306,6 +306,12 @@ body.enpaso .hero .h1w{margin:2px 0 4px}
 body.enpaso .pasos{margin-bottom:14px}
 body.enpaso .paso{padding:9px 14px}
 body.enpaso .paso small{display:none}
+.fc-dl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--mute);line-height:1.35}
+.fc-dl span{flex:1;min-width:160px}
+.fc-dl b{color:var(--ink2);font-weight:600}
+.fc-dl i{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;animation:dlp 1.6s ease-in-out infinite}
+@keyframes dlp{50%{opacity:.25}}
+.fc-dl button{border:1px solid var(--line);border-radius:8px;padding:5px 9px;color:var(--ink2);font-size:11.5px}
 /* control flotante (ventana siempre encima de Flow) */
 body.mini{overflow:auto;background:var(--bg);padding:10px}
 body.mini.soltando{outline:3px dashed var(--ok);outline-offset:-6px}
@@ -904,7 +910,7 @@ function pintarFoco(tipo) {
   if (ultima) zona = `<span class="marca">Guardada · ${esc(nombreRef(ultima.ruta))}</span><img alt="" src="/m/${S.t}/${ruta(ultima.ruta)}?w=900&m=${ultima.m}">`;
   else if (clips.length) zona = `<span class="marca">Guardado · videos/${esc(clips[clips.length - 1])}</span><video src="/f/${S.t}/videos/${encodeURIComponent(clips[clips.length - 1])}" muted loop autoplay playsinline></video>`;
   else if (!img && p.imagen) zona = `<span class="marca">Primer cuadro</span><img alt="" src="/m/${S.t}/${ruta(p.imagen)}?w=900&m=${p.im}">`;
-  else zona = `<div class="vacia"><strong>${img ? 'Pegá acá la que te gustó' : 'Soltá acá el clip'}</strong>${img ? 'Ctrl+V o arrastrala' : 'arrastrá el .mp4 que bajaste'}</div>`;
+  else zona = `<div class="vacia"><strong>${img ? 'Descargá en Flow la que te gustó' : 'Descargá el clip en Flow'}</strong>${S.dl.on ? 'entra sola acá' : 'y arrastrala acá'}</div>`;
   const cuenta = n => n > 1 ? `<div class="fc-mas">${img ? fotos.slice(0, -1).map(x => `<img alt="" src="/m/${S.t}/${ruta(x.ruta)}?w=120&m=${x.m}">`).join('') : ''} ${n} guardad${img ? 'as' : 'os'} para ${esc(p.id)}</div>` : '';
   const sig = S.paso < pasos.length ? esc(pasos[S.paso].txt) + ' <kbd>Espacio</kbd>' : (p.hecho ? 'Siguiente →' : (img ? 'Hecha, siguiente →' : 'Hecho, siguiente →')) + ' <kbd>Espacio</kbd>';
   v.innerHTML = `<div class="fc-cab"><b>${d.hechos}/${d.total}</b>
@@ -921,12 +927,12 @@ function pintarFoco(tipo) {
         ${p.corregido ? '<p class="fc-corr">Claude lo corrigió: copiá el prompt de nuevo</p>' : ''}
         <ol class="fc-pasos">${pasos.map((x, i) => `<li class="${i < S.paso ? 'hecho' : ''}${i === S.paso ? ' ahora' : ''}"><button data-hacer="${i}"><i>${i < S.paso ? '✓' : i + 1}</i>${x.k === 'img' ? `<img alt="" src="/m/${S.t}/${ruta(x.ruta)}?w=120&m=${x.m}">` : ''}<span><strong>${x.txt}</strong><small>${x.ayuda}</small></span></button></li>`).join('')}
           <li class="${S.paso >= pasos.length ? 'ahora' : ''}${(fotos.length || clips.length) ? ' hecho' : ''}"><div class="fc-soltar"><i>${(fotos.length || clips.length) ? '✓' : pasos.length + 1}</i><span><strong>${img ? 'Traé la que te gustó' : 'Traé el clip (si querés)'}</strong><small>${img
-            ? 'En ' + donde + ': clic derecho sobre la imagen → «Copiar imagen» y acá Ctrl+V. O descargala y arrastrala acá.'
-            : 'Bajalo de Flow y arrastralo acá: queda en la carpeta «videos» como ' + esc(p.id) + '.mp4.'}</small></span></div></li></ol>
+            ? 'En ' + donde + ' tocá «Descargar» en la imagen: ' + (S.dl.on ? 'entra sola a esta tarjeta.' : 'después arrastrala acá.')
+            : 'Descargalo en Flow: ' + (S.dl.on ? 'entra solo' : 'arrastralo acá y queda') + ' en la carpeta «videos» como ' + esc(p.id) + '.mp4.'}</small></span></div></li></ol>
         <div class="fc-acc"><button class="btn fc-sig" data-sig="1">${sig}</button><button class="fc-b sec" data-mover="-1" title="Anterior (←)">←</button><button class="fc-b sec" data-mover="1" title="Siguiente (→)">→</button></div>
         <details class="fc-prompt"${S.verPrompt ? ' open' : ''}><summary>Ver el prompt</summary><pre>${esc(p.bonito || p.texto)}</pre></details>
       </div>
-      <div class="fc-der"><div class="fc-zona${!ultima && !clips.length && !img ? ' primer' : ''}" data-zona="1">${zona}</div>${cuenta(img ? fotos.length : clips.length)}</div>
+      <div class="fc-der"><div class="fc-zona${!ultima && !clips.length && !img ? ' primer' : ''}" data-zona="1">${zona}</div>${cuenta(img ? fotos.length : clips.length)}${barraDescargas()}</div>
     </section>`;
   v.dataset.destino = p.id;
   S.lista = [];
@@ -1047,9 +1053,54 @@ function pintarMini() {
     <button class="btn mn-sig" data-sig="1">${sig}<kbd>Espacio</kbd></button>
     <div class="mn-zona${paso >= pasos.length ? ' on' : ''}">${ult ? `<img alt="" src="${ABS(`/m/${S.t}/${ruta(ult.ruta)}?w=240&m=${ult.m}`)}">` : ''}<span>${ult ? '<b>Guardada ✓</b> ' + esc(nombreRef(ult.ruta)) + '<br>Pegá otra con Ctrl+V'
       : clips.length ? '<b>Guardado ✓</b> ' + esc(clips[clips.length - 1])
-      : img ? '<b>Traé la que te gustó</b><br>clic derecho en ' + (higgs ? 'Higgsfield' : 'Flow') + ' → «Copiar imagen», tocá acá y Ctrl+V. O arrastrala.'
-      : '<b>Arrastrá acá el clip</b> (si querés): queda en «videos»'}</span></div>
+      : img ? '<b>Descargá la que te gustó</b><br>en ' + (higgs ? 'Higgsfield' : 'Flow') + ' tocá Descargar: ' + (S.dl.on ? 'entra sola a ' + esc(p.id) + '.' : 'después arrastrala acá.')
+      : '<b>Descargá el clip</b> (si querés): ' + (S.dl.on ? 'entra solo a «videos».' : 'arrastralo acá.')}</span></div>
     <div class="mn-pie"><span id="mnmsg">${esc(S.miniMsg || '')}</span><button data-abrir="${higgs ? 'higgs' : 'flow'}">Abrir ${higgs ? 'Higgsfield' : 'Flow'} ↗</button></div></div>`;
+}
+/* ---------- Descargas (14-12 Jeis): en Flow no hay «copiar imagen», hay que tocar Descargar. Mientras está abierta la
+   vista «Una por una», lo que se baja (imagen en Generar, video en Videos) entra SOLO a la tarjeta abierta. */
+S.dl = {desde: null, carpeta: '', ultima: null, ocupado: false, on: localStorage.sfDescargas !== '0'};
+async function mirarDescargas() {
+  const tipo = tipoVista();
+  if (!tipo || !enFoco() || !S.dl.on || S.dl.ocupado || !S.foco[tipo]) { if (!tipo || !enFoco()) S.dl.desde = null; return; }
+  S.dl.ocupado = true;
+  try {
+    const d = await api('/api/descargas?t=' + S.t + (S.dl.desde ? '&desde=' + S.dl.desde : ''));
+    const antes = S.dl.carpeta; S.dl.carpeta = d.carpeta;
+    if (!S.dl.desde) { S.dl.desde = d.ahora; if (antes !== d.carpeta) pintarFoco(tipo); return; }
+    const quiero = tipo === 'tarjetas' ? 'imagen' : 'video';
+    for (const f of d.archivos) {
+      S.dl.desde = Math.max(S.dl.desde, f.m);
+      if (f.tipo !== quiero) continue;
+      const id = S.foco[tipo];
+      const r = await api('/api/tomar?t=' + S.t, {nombre: f.nombre, id, archivo: tipo});
+      if (r.error) { aviso('No pude tomar ' + f.nombre + ': ' + r.error); continue; }
+      S.dl.ultima = {ruta: r.ruta, id, tipo};
+      await recargar(tipo);
+      if (S.foco[tipo] === id) S.paso = 99;
+      pintarFoco(tipo); pintarPasos();
+      aviso('Entró sola a ' + id + ' ✓ (' + f.nombre + ')');
+    }
+  } catch (e) {} finally { S.dl.ocupado = false; }
+}
+setInterval(mirarDescargas, 1200);
+async function quitarUltima() {
+  const u = S.dl.ultima; if (!u) return;
+  const r = await api('/api/quitar_traida?t=' + S.t, {ruta: u.ruta});
+  if (r.error) return aviso(r.error);
+  S.dl.ultima = null; await recargar(u.tipo); S.paso = 0; pintarFoco(u.tipo); pintarPasos(); aviso('La saqué de ' + u.id + '.');
+}
+async function cambiarCarpeta() {
+  const ruta = prompt('¿De qué carpeta tomo lo que bajás de Flow?\n\nPegá la ruta completa (por ejemplo C:\\Users\\vos\\Downloads). Dejalo vacío para volver a Descargas.', S.dl.carpeta || '');
+  if (ruta === null) return;
+  const r = await api('/api/carpeta_descargas?t=' + S.t, {ruta});
+  if (r.error) return aviso(r.error);
+  S.dl.carpeta = r.carpeta; S.dl.desde = null; const t = tipoVista(); if (t) pintarFoco(t); aviso('Listo: miro ' + r.carpeta);
+}
+function barraDescargas() {
+  if (!S.dl.on) return `<div class="fc-dl off"><span>No estoy mirando las descargas.</span><button data-dl="on">Tomar sola lo que bajo</button></div>`;
+  return `<div class="fc-dl"><i></i><span>Lo que <b>descargues</b> entra solo a esta tarjeta · miro <b title="${esc(S.dl.carpeta)}">${esc((S.dl.carpeta || 'Descargas').split(/[\\/]/).pop())}</b></span>
+    ${S.dl.ultima ? '<button data-dl="quitar">Quitar la última</button>' : ''}<button data-dl="carpeta">Cambiar carpeta</button><button data-dl="off">Apagar</button></div>`;
 }
 const tipoVista = () => S.vista === 'tarjetas' ? 'tarjetas' : S.vista === 'prompts' ? 'prompts' : null;
 function pegar(ev) {
@@ -1076,10 +1127,13 @@ document.addEventListener('drop', ev => {
 });
 $('#vista').addEventListener('click', ev => {
   const tipo = tipoVista(); if (!tipo) return;
-  const b = ev.target.closest('[data-foco],[data-abrir],[data-mini],[data-ir],[data-hacer],[data-sig],[data-mover]'); if (!b) return;
+  const b = ev.target.closest('[data-foco],[data-abrir],[data-mini],[data-ir],[data-hacer],[data-sig],[data-mover],[data-dl]'); if (!b) return;
   ev.stopImmediatePropagation();
   if (b.dataset.foco !== undefined) { alternarFoco(); S.vista === 'tarjetas' ? pintarTarjetas() : pintarPrompts(); scrollTo({top: 0}); }
   else if (b.dataset.mini) abrirMini(b.dataset.mini);
+  else if (b.dataset.dl === 'quitar') quitarUltima();
+  else if (b.dataset.dl === 'carpeta') cambiarCarpeta();
+  else if (b.dataset.dl) { S.dl.on = b.dataset.dl === 'on'; localStorage.sfDescargas = S.dl.on ? '1' : '0'; S.dl.desde = null; pintarFoco(tipo); }
   else if (b.dataset.abrir) abrirAlCostado(b.dataset.abrir);
   else if (b.dataset.ir) irA(tipo, b.dataset.ir);
   else if (b.dataset.hacer) hacerPaso(tipo, +b.dataset.hacer);

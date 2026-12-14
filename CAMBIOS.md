@@ -4,6 +4,9 @@ Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le a
 
 ## 3.2.1 · 14-12-2026
 
+- **Lo que se descarga de Flow entra solo a la tarjeta abierta** (en Flow no hay «copiar imagen»): el centro de control mira la carpeta Descargas —o la que se elija con «Cambiar carpeta»— mientras está abierta la vista «Una por una». «Quitar la última» deshace.
+- **Director Ascent Manual ahora puede generar las IMÁGENES en automático** con la cuenta de Google de cada editor (Nano Banana es gratis). Arranca en manual; los videos siguen siempre a mano.
+- **Si Flow cambia y el automático deja de generar**, la skill lo dice (código 7), avisa si gflow quedó viejo y manda a seguir a mano.
 - **Control flotante sobre Flow:** el botón «Abrir Flow con el control flotante» abre Flow y deja un panel chico siempre encima, con el botón de copiar y la zona para pegar. Flow ya no desaparece al copiar. (Flow no se puede abrir dentro del centro de control: Google lo bloquea.)
 
 ## 3.2.0 · 13-12-2026

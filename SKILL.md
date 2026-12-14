@@ -81,14 +81,16 @@ referencia, `producto.png` (foto real), `creadora.jpg` (la POLA MADRE elegida), 
 
 **Modo `manual` (por defecto):** `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"` → el paso «1 · Generar» del
 centro de control (link con `&vista=tarjetas`), vista «Una por una»: un botón copia en orden las referencias y el
-prompt, la persona genera en Flow y **pega (Ctrl+V) o arrastra** la que le gustó en la tarjeta: queda guardada y
-elegida sola. Todo el detalle y lo que se le dice: [recetas/manual.md](recetas/manual.md).
+prompt, la persona genera en Flow y toca **Descargar** en la que le gustó: **entra sola a la tarjeta abierta**, guardada y
+elegida (también puede arrastrarla). Todo el detalle y lo que se le dice: [recetas/manual.md](recetas/manual.md).
 
 **Modo `flow` (automático):** `"$PY" "$H/flow.py" "<trabajo>/tanda.json"` en segundo plano. Abre Flow **visible** una
 sola vez (que la persona no cierre esa ventana) y genera toda la tanda; ~45 s por plano, 2 variantes, gratis. Repetir
 algunos: `flow.py tanda.json H3 B2`. Códigos: 0 listo · 1 faltan · 2 sin sesión (la persona corre
 `gflow auth login --profile <perfil>`; **Claude nunca escribe una clave**) · 3 cuenta marcada (esperar 30-60 min, no
-insistir) · 5 tanda mal escrita · 6 falta instalar.
+insistir) · 5 tanda mal escrita · 6 falta instalar · **7 Flow no generó nada** (Flow cambió o gflow quedó viejo: **no
+insistir**; decirle «Flow cambió y el automático no está andando; seguimos a mano mientras Jeis lo actualiza», correr
+`manual.py prompts` con esa tanda y avisar a Jeis. La skill se actualiza sola cuando la versión nueva esté probada).
 
 **La POLA MADRE y los planos de cuerpo sin cara (POV de piernas) van con Soul de Higgsfield** (0,12 créditos, el look
 más real) → [recetas/higgsfield.md](recetas/higgsfield.md). Si `modo.py` dice «Higgsfield: a mano», van como tarjeta

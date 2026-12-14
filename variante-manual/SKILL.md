@@ -1,23 +1,26 @@
 ---
 name: director-ascent-manual
-description: Director Ascent Manual - el proceso estándar de Ascent para pasar de un guion a imágenes y prompts de video con la misma calidad en todo el equipo (método de Alfred), TODO A MANO, para los editores que recién empiezan - 1) entender el guion, el pedido y la referencia en una ficha, 2) el storyboard (POLA MADRE de la creadora en Higgsfield Soul, escenas UGC con el producto, b-roll, producto, antes y después, 3D, pizarra) con plantillas LOCK fijas, que el editor genera en Flow copiando y pegando desde el Centro de control, 3) los prompts de video formato ESCENA/B-ROLL/CTA listos para copiar en Flow. Claude nunca genera solo: da todo listo para copiar y pegar. Se instala sola en Windows y Mac y se actualiza sola. Usar cuando llegue un guion, una referencia o un pedido de imágenes, storyboard, creadora, polaroid, escenas, producto, antes y después, prompts de video o de clips, el centro de control, Flow, Higgsfield, o instalar y actualizar estas herramientas.
+description: Director Ascent Manual - el proceso estándar de Ascent para pasar de un guion a imágenes y prompts de video con la misma calidad en todo el equipo (método de Alfred), para los editores del equipo - a mano por defecto, con las imágenes en automático como opción (con la cuenta de Google de cada uno) y los videos siempre a mano - 1) entender el guion, el pedido y la referencia en una ficha, 2) el storyboard (POLA MADRE de la creadora en Higgsfield Soul, escenas UGC con el producto, b-roll, producto, antes y después, 3D, pizarra) con plantillas LOCK fijas, que el editor genera en Flow copiando y pegando desde el Centro de control, 3) los prompts de video formato ESCENA/B-ROLL/CTA listos para copiar en Flow. Claude nunca genera videos: da todo listo para copiar y pegar. Se instala sola en Windows y Mac y se actualiza sola. Usar cuando llegue un guion, una referencia o un pedido de imágenes, storyboard, creadora, polaroid, escenas, producto, antes y después, prompts de video o de clips, el centro de control, Flow, Higgsfield, o instalar y actualizar estas herramientas.
 ---
 
 # Director Ascent Manual · el proceso de Ascent, a mano
 
 Se llama con **`/director-ascent-manual`** (o sola, cuando la persona pasa un guion, una referencia o pide imágenes).
 
-Es la versión para los que recién empiezan: **Claude no genera nada solo**. Escribe todo (ficha, prompts de imagen,
-prompts de video) y lo deja en el **centro de control**, donde la persona copia, pega en Flow (o en Higgsfield),
-genera y trae lo que le gustó con Ctrl+V. Cuando el editor agarra práctica, Jeis lo pasa a Director Ascent (la
-completa, con generación automática).
+Es la versión del equipo. Arranca **a mano**: Claude escribe todo (ficha, prompts de imagen, prompts de video) y lo
+deja en el **centro de control**, donde la persona copia, pega en Flow (o en Higgsfield), genera y descarga lo que le
+gustó (entra solo a su tarjeta).
+
+**Imágenes en automático (opcional, 14-12 Jeis):** generar imágenes en Flow con Nano Banana es gratis con cualquier
+cuenta de Google, así que cada editor puede conectar **su propia cuenta** y dejar que Claude genere las imágenes solo.
+Jeis no da acceso a ninguna cuenta. **Los videos, siempre a mano.**
 
 Responder en español, corto y simple: la persona es editor, no programador. **Una cosa por vez**: decirle solo lo que
 tiene que hacer ahora. Nunca pegar prompts largos en el chat: van al centro de control con un botón Copiar.
 
-**Esta skill no genera ni imágenes ni videos.** Si la persona pide «generalo vos» o «en automático»: «Esta versión es
-a mano. El modo automático lo habilita Jeis en Director Ascent». No usar gflow ni ninguna herramienta que genere en
-Flow. Higgsfield, solo si la persona lo conectó y pidió usarlo (ver §4).
+**Esta skill nunca genera videos**, ni con Flow ni con Higgsfield: siempre son tarjetas para copiar. Las imágenes las
+genera Claude solo únicamente si `modo.py` dice «automático» (ver §4b). Si la persona pide «generá las imágenes vos» y
+está en manual: ofrecerle pasar a automático con su cuenta (§4b). Higgsfield, solo si lo conectó y pidió usarlo (§4).
 
 **REGLA Nº 1: el guion no se toca.** Va palabra por palabra en la ficha, los prompts y la tarjeta de voz. Nunca
 agregar, sacar, resumir ni «mejorar» palabras; si algo parece mal, se le avisa al editor y se espera. Solo se cambia
@@ -111,9 +114,25 @@ Una página en su computadora: **http://localhost:8794**. Arriba de cada trabajo
 
 - Un botón grande (o la barra espaciadora) copia en orden lo que hay que pegar: las referencias, después el prompt.
 - «Abrir Flow con el control flotante» abre Flow y deja un panel chico siempre encima (botón de copiar y zona para pegar): la persona no cambia de ventana.
-- La imagen que le gustó: clic derecho en Flow → «Copiar imagen», y Ctrl+V en el centro de control (o la arrastra).
-  Queda guardada en `sb/`, **elegida** (copia en `aprobadas/`), y pasa sola a la siguiente tarjeta.
-- En Videos, si arrastra el .mp4 queda en `videos/<ID>.mp4`.
+- La imagen que le gustó: toca **Descargar** en Flow y **entra sola a la tarjeta abierta** (el centro de control mira
+  la carpeta Descargas; «Cambiar carpeta» elige otra; «Quitar la última» deshace). También puede arrastrarla.
+  Queda guardada en `sb/` y **elegida** (copia en `aprobadas/`).
+- En Videos, el clip que descarga queda solo en `videos/<ID>.mp4`.
+
+## 4b · Imágenes en automático (opcional)
+
+Solo si la persona lo pide o ya hizo un par de trabajos a mano sin problemas:
+
+1. `"$PY" "$H/modo.py" automatico`
+2. `"$PY" "$H/doctor.py" --sesion` → si falta entrar, da el comando `gflow auth login --profile <perfil>`: lo corre
+   **la persona** y entra con **su** cuenta de Google hasta ver sus proyectos de Flow. Claude nunca escribe una clave.
+3. Desde ahí, las tandas de imágenes van con `"$PY" "$H/flow.py" "<trabajo>/tanda.json"` en segundo plano (abre Flow
+   visible una vez; que no cierre esa ventana). Códigos: 0 listo · 1 faltan (repetir esos) · 2 sin sesión · 3 cuenta
+   marcada (esperar 30-60 min, no insistir) · **7 Flow no generó nada**.
+4. **Si sale 7 o falla dos veces seguidas: no insistir.** Decirle «Flow cambió y el automático no está andando;
+   seguimos a mano», correr `manual.py prompts` con esa misma tanda y pedirle que le avise a Jeis. La skill se
+   actualiza sola cuando Jeis publique la versión arreglada. Para dejarlo en manual: `modo.py manual`.
+5. La POLA MADRE sigue yendo por Higgsfield (§4), y los videos siempre con tarjetas.
 - «Ver todas» muestra la cuadrícula de tarjetas.
 
 Si un prompt sale mal o la persona lo quiere distinto, lo dice en el chat («el H2, más seria»): se corrige **solo ese
@@ -128,7 +147,9 @@ igual en los dos, recién ahí el resto.
 | Síntoma | Qué hacer |
 |---|---|
 | El botón no copia la imagen | El centro de control abre la carpeta con la imagen: que la arrastre a Flow |
-| Ctrl+V no trae nada | En Flow, clic derecho sobre la imagen → «Copiar imagen» (no «copiar dirección»). O descargarla y arrastrarla |
+| Descargó y no entró a la tarjeta | Mirar abajo de la zona qué carpeta está mirando («Cambiar carpeta») y que diga «Lo que descargues entra solo». O arrastrarla |
+| Entró una imagen que no era | «Quitar la última» |
+| El automático no genera (código 7) | Seguir a mano con `manual.py prompts` y avisar a Jeis |
 | Una imagen sale con el producto de otro o con la persona de la referencia | Aclarar «copiá SOLO el encuadre y la pose» o recortar el cuadro guía |
 | Sale con franjas arriba y abajo | Una referencia no es 9:16: recortarla a 9:16 antes |
 | Sale con una interfaz de app (usuario, íconos) | Recortar arriba y abajo manteniendo 9:16 y sacar del prompt palabras como WhatsApp, Instagram o historia |

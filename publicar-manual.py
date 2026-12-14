@@ -39,6 +39,8 @@ def main(args):
         if subprocess.run(["git", "clone", "-q", REMOTO, str(DESTINO)], capture_output=True).returncode != 0:
             git("init", "-q", "-b", "master", cwd=DESTINO)
             git("remote", "add", "origin", REMOTO, cwd=DESTINO)
+    # si alguien corrió el doctor de la copia armada, le trabó el envío (no es mantenedor): acá se destraba
+    git("remote", "set-url", "--push", "origin", REMOTO, cwd=DESTINO)
     for clave in ("user.name", "user.email"):  # firma igual que la completa
         valor = git("config", clave, check=False)
         if valor and not git("config", clave, cwd=DESTINO, check=False):

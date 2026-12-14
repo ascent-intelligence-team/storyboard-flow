@@ -76,6 +76,7 @@ def config():
             pass
     if variante() == "manual":
         c["modo"] = "manual"              # la versión manual nunca genera sola en Flow
+        c["puerto"] = PUERTO + 1          # su propio centro de control: así conviven las dos en una máquina
     # Higgsfield: «conectado» = Claude genera la POLA MADRE con el MCP; «manual» = tarjeta para Soul en la web
     c.setdefault("higgsfield", "manual" if variante() == "manual" else "conectado")
     return c

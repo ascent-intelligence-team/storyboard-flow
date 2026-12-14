@@ -59,10 +59,9 @@ def cmd_prompts(t):
             comun.guardar_json(base / "prompts.json", pj)
         else:
             (base / "prompts.json").unlink()
-    (base / "entrantes").mkdir(exist_ok=True)
     url = comun.asegurar_tablero(base, cfg.get("titulo", ""))
     print("tarjetas: %d · %s&vista=tarjetas" % (len(tarjetas), url))
-    print("carpeta para bajar las imágenes: %s" % (base / "entrantes"))
+    print("la persona pega (Ctrl+V) o arrastra cada imagen en su tarjeta: queda en %s/ y elegida" % cfg.get("out", "sb"))
     return 0
 
 

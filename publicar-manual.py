@@ -20,7 +20,8 @@ FUERA = {"herramientas/flow.py", "herramientas/pegador.py", "publicar-manual.py"
 TEXTO = {".md", ".py", ".ps1", ".sh", ".json", ".html", ".txt", ""}
 CAMBIOS = [("github.com/ascent-intelligence-team/storyboard-flow", "github.com/ascent-intelligence-team/director-ascent-manual"),
            ("skills/storyboard-flow", "skills/director-ascent-manual"),
-           ("skills\\storyboard-flow", "skills\\director-ascent-manual")]
+           ("skills\\storyboard-flow", "skills\\director-ascent-manual"),
+           ("localhost:8794", "localhost:8795")]  # su propio centro de control (comun.config)
 
 
 def git(*a, cwd=AQUI, check=True):

@@ -198,5 +198,6 @@ if __name__ == "__main__":
     if faltan:
         print("FALTA:\n  - " + "\n  - ".join(faltan))
     else:
-        print("TODO LISTO." + ("" if "--sesion" in args or "--prueba" in args else "  (para confirmar la sesión de Flow: doctor.py --sesion)"))
+        print("TODO LISTO." + ("" if "--sesion" in args or "--prueba" in args or comun.config().get("modo") == "manual"
+                               else "  (para confirmar la sesión de Flow: doctor.py --sesion)"))
     sys.exit(1 if faltan else 0)

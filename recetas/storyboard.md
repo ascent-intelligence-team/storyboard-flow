@@ -25,8 +25,8 @@ Si la referencia es una sola toma a cámara, los «planos» son las frases.
 
 ## 2 · Adaptar plano por plano (`plan.json`)
 
-**En MODO CLON (`clon.md`) no se decide: todos los planos son CLONAR** (mismo encuadre, mismo movimiento, mismo
-estilo; cambia solo producto, marca, persona y texto). Lo de abajo es para el modo ADAPTAR.
+La referencia es la base: quedarse lo más cerca posible donde encaja y adaptar con criterio donde no
+(`adaptacion-fiel.md`).
 
 Con el guion en la mano, decidir cada plano:
 

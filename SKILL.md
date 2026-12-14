@@ -37,6 +37,22 @@ SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/
   Si la persona pide cambiar («pasame a modo manual», «quiero el automático»): `"$PY" "$H/modo.py" manual` o
   `"$PY" "$H/modo.py" automatico`, y avisarle en una línea. Puede cambiar cuando quiera, también a mitad de un trabajo.
 
+### La memoria del trabajo: `notas.md` (14-12 Jeis)
+
+En un chat largo, Claude Code resume la conversación para poder seguir, y en el resumen se pierden detalles: una
+corrección de calidad, el modelo que se venía usando, lo que ya se probó. Por eso **lo que se decide no puede vivir
+solo en el chat**:
+
+- **Apenas la persona corrige o decide algo, se anota** en `notas.md` de la carpeta del trabajo, una línea con la
+  fecha: correcciones («se veían falsas: más reales, lugares de clase media alta»), elecciones («voz: la del C04»),
+  lo que ya se probó y funcionó o no («videos con Omni 1.2 Flash a 360p, anda»), en qué va el trabajo
+  («aprobadas H1-H3, faltan los B»). Lo que sirve para todos los trabajos de esta máquina, además en `local/REGLAS.md`.
+- **Antes de cada paso, y siempre después de que el chat se resumió** (o si hay dudas de algo que «ya se habló»),
+  volver a leer `ficha.md` y `notas.md` del trabajo y `local/REGLAS.md`. Nunca tratar como nuevo algo que ya está en
+  las notas.
+- Si el chat ya es muy largo (muchas tandas o varios trabajos), sugerirle a la persona seguir en un chat nuevo: con
+  la carpeta y `notas.md`, el chat nuevo arranca sabiendo todo.
+
 ## 1 · El proceso (siempre en este orden, con una aprobación en cada paso)
 
 | Paso | Qué hace Claude | Qué hace la persona | Receta |
@@ -52,14 +68,15 @@ Nunca saltear el paso 1. Nunca pasar al siguiente sin la aprobación del anterio
 Otras recetas, para pedidos sueltos: [polaroid.md](recetas/polaroid.md) (creadoras) · [ugc.md](recetas/ugc.md) ·
 [producto.md](recetas/producto.md) · [antes-despues.md](recetas/antes-despues.md) · [edicion.md](recetas/edicion.md)
 («cambiale solo esto») · [storyboard.md](recetas/storyboard.md) (análisis plano por plano de una referencia) ·
-**[clon.md](recetas/clon.md) (MODO CLON: calcar la referencia y cambiar solo producto, marca, persona y texto;
-siempre en animadas, a pedido en UGC)**.
+**[adaptacion-fiel.md](recetas/adaptacion-fiel.md) (la referencia es la base: adaptación muy bien hecha, plano por
+plano CALCAR / ADAPTAR / REEMPLAZAR; UGC y animadas)**.
 Si hay recetas propias en `local/recetas/`, mirarlas primero.
 
 ## 2 · La carpeta del trabajo
 
 La que diga la persona; si no dice, una nueva `<cliente> <G#> <dd-mm>` donde esté trabajando. Ahí van: el guion, la
-referencia, `producto.png` (foto real), `creadora.jpg` (la POLA MADRE elegida), `ficha.md`, `tanda.json`, y salen
+referencia, `producto.png` (foto real), `creadora.jpg` (la POLA MADRE elegida), `ficha.md`, `notas.md` (la memoria del
+trabajo, ver §0), `tanda.json`, y salen
 `sb/` (lo generado), `aprobadas/` (lo elegido), `tarjetas.json` (imágenes para generar a mano), `prompts.json`
 (prompts de video) y **«ABRIR CENTRO DE CONTROL.html»**: con doble clic abre el centro de control de ese trabajo.
 
@@ -106,6 +123,9 @@ vez. Una cuenta nunca hace dos tandas al mismo tiempo, y si una falla, lo suyo p
   toca «Crear con Google Flow», acepta lo que pida, sube una imagen cualquiera, acepta el aviso de derechos de uso y
   cierra la ventana. Una cuenta que nunca entró a Flow sale con código 10 hasta que se estrena.
 - `cuentas.py usar <N>`: cuántas cuentas usa como mucho cada tanda (0 = todas). `flow.py ... --cuentas N` para una sola tanda.
+- **Si `flow.py` termina con «AVISAR A LA PERSONA»** (aunque haya salido LISTO): decírselo siempre, en una línea por
+  cuenta, con lo que hay que hacer («la cuenta maria se desconectó: te abro Google para que vuelvas a entrar»). Si
+  hay que volver a conectarla, Claude corre el comando que indica y la persona entra con su cuenta.
 
 **La POLA MADRE y los planos de cuerpo sin cara (POV de piernas) van con Soul de Higgsfield** (0,12 créditos, el look
 más real) → [recetas/higgsfield.md](recetas/higgsfield.md). Si `modo.py` dice «Higgsfield: a mano», van como tarjeta

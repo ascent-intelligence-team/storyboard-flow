@@ -13,7 +13,6 @@ demacrada · luz natural de costado, sin contraluz · look de celular real · pe
 
 ## A · POLA MADRE (creadora o personaje NUEVO, sin referencia de cara)
 
-
 Motor: **Soul** (sin referencias). Pedir 4 opciones y que la persona elija una: esa es la POLA MADRE.
 
 ```
@@ -58,16 +57,14 @@ de plástico, [específicos].
 
 ## C · B-ROLL / PRODUCTO (sin cara)
 
-Motor: **Nano Banana 2**. Referencia: el producto (y la creadora si se le ve la mano y ya está aprobada). Que se vea
-real y en un lugar lindo (REGLAS.md, «La creadora siempre con su referencia»).
+Motor: **Nano Banana 2**. Referencia: el producto.
 
 ```
 B-ROLL [ID] — Foto común de iPhone sin editar, de WhatsApp, vertical 9:16.
 
 PRODUCT LOCK — 10000% EXACTO A LA IMAGEN ADJUNTA: [producto], etiqueta nítida, legible y al derecho (también si está
 atrás en el cuadro), sin palabras extra. Una sola unidad, tamaño real.
-MANO LOCK: mano de [persona: edad, piel, uñas, anillo/reloj, manga] (si la creadora del video está aprobada, su foto
-de referencia y «EXACTAMENTE su mano»). Cinco dedos naturales. Sin cara.
+MANO LOCK: mano de [persona: edad, piel, uñas, anillo/reloj, manga]. Cinco dedos naturales. Sin cara.
 POSE LOCK: [acción con el producto].
 SET LOCK: [superficie y objetos de todos los días: vaso, cargador, anteojos, libro].
 FRAMING LOCK: [POV cenital / macro / encuadre algo torcido].

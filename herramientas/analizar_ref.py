@@ -4,7 +4,7 @@ transcribe la voz y asigna cada palabra a su plano. Deja todo en <carpeta>/:
   ref.json          planos [{n, desde, hasta, cuadro, voz}] + texto completo
   frames/planoN.jpg un cuadro del medio de cada plano (sirve de guía de encuadre para Flow)
   frames/planoN_mov.jpg  4 cuadros del plano de punta a punta: cómo se mueve (cámara, elementos, transición).
-                    Es lo que se mira para el MODO CLON (recetas/clon.md) y para escribir el movimiento del clip
+                    Es lo que se mira para la adaptación fiel (recetas/adaptacion-fiel.md) y para escribir el movimiento del clip
   _tira.jpg         la referencia a 2 fps, para mirarla entera de un vistazo
 Uso: <python de la skill> analizar_ref.py <video_ref> <carpeta> [umbral=0.25]
 La primera vez que transcribe baja el modelo de voz (~460 MB, un par de minutos)."""

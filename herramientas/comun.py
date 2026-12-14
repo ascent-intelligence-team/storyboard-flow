@@ -102,32 +102,6 @@ def gflow_novedad(forzar=False):
     return tiene, memo.get("ultima")
 
 
-HABLA = re.compile(r"(?i)habla a cámara|hablando a cámara|a cámara|selfie|POLA |CREADORA LOCK|EXACTAMENTE la mujer|EXACTAMENTE el hombre")
-
-
-def revisar_refs(cfg, prompts):
-    """14-12 Jeis: la creadora que aparece (habla a cámara) va SIEMPRE con su foto; lo demás puede ir sin referencia.
-    Devuelve (errores, avisos); no frena nada, avisa."""
-    avisos = []
-    gente = [r for r in [cfg.get("creadora")] if r]
-    for p in prompts:
-        refs = list(p.get("refs", cfg.get("refs", [])))
-        if p.get("sin_ref") or p.get("donde") == "higgsfield":
-            continue
-        txt = p["text"] if "text" in p else json.dumps(p.get("json", {}), ensure_ascii=False)
-        con_creadora = any(r in refs for r in gente) or any(re.search(r"(?i)creadora|pola|madre", r) for r in refs)
-        if HABLA.search(txt) and not con_creadora:
-            avisos.append("%s muestra a la creadora y no lleva su foto de referencia" % p["id"])
-    return [], avisos
-
-
-def explicar_refs(errores, avisos):
-    for a in avisos:
-        print("OJO REFERENCIA: " + a)
-    if avisos:
-        print("  → La creadora va siempre con su foto (REGLAS.md, «La creadora siempre con su referencia»).")
-
-
 def gflow_pedido():
     """La versión de gflow que tiene que haber acá: la probada con la skill (requisitos.json), o una MÁS NUEVA que esta
     máquina instaló con gflow_actualizar.py porque Flow cambió. Cuando la skill alcanza esa versión, lo local se olvida."""

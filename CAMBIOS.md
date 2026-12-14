@@ -2,12 +2,12 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
-## 3.3.0 · 14-12-2026
+## 3.3.1 · 14-12-2026
 
-- **MODO CLON** (`recetas/clon.md`): la referencia es el video base. Se calca plano por plano (encuadre, movimiento, estilo, ritmo, duración) y se cambia solo el producto, la marca, la persona y el texto del guion. Siempre en animadas; en UGC se pregunta en la ficha.
+- **La memoria del trabajo (`notas.md`)**: cada corrección o decisión se anota en la carpeta del trabajo y se vuelve a leer antes de cada paso y después de que el chat se resume. Así no se «olvida» lo que ya se habló.
+- **ADAPTACIÓN FIEL** (`recetas/adaptacion-fiel.md`): la referencia es la base. Plano por plano: CALCAR si encaja, ADAPTAR si algo no encaja (producto, guion, contexto), REEMPLAZAR si no sirve, siempre con la misma estructura, ritmo, forma de grabar y estilo. UGC y animadas.
 - `analizar_ref.py` deja además `frames/planoN_mov.jpg`: 4 cuadros de cada plano de punta a punta, para ver y copiar el movimiento.
-- **Varias cuentas de Flow a la vez** (`cuentas.py`): la tanda se reparte entre las cuentas libres; dos tandas en paralelo se reparten las cuentas; si una cuenta falla, lo suyo pasa solo a las que andan. Las cuentas que nunca entraron a Flow se detectan (código 10) y se estrenan con `cuentas.py abrir`.
-- **La creadora siempre con su referencia**: si aparece a cámara sin su foto, avisa. Lo demás (lugares, b-roll, animados) puede ir sin referencia, con el bloque de realismo y lugares lindos.
+- **Varias cuentas de Flow a la vez** (`cuentas.py`): la tanda se reparte entre las cuentas libres; dos tandas en paralelo se reparten las cuentas; si una cuenta falla, lo suyo pasa solo a las que andan. Las cuentas que nunca entraron a Flow se detectan (código 10) y se estrenan con `cuentas.py abrir`. Cuando una cuenta falla, al final avisa qué cuenta y qué hacer (volver a conectarla, estrenarla o esperar).
 
 ## 3.2.2 · 14-12-2026
 

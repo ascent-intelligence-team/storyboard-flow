@@ -18,18 +18,6 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 - Solo se modifica cuando **el editor lo pide explícitamente** y solo la parte que pidió. El resto queda igual.
 - Las acotaciones entre paréntesis del guion (lo que se ve) también se respetan: guían el plano.
 
-## La creadora siempre con su referencia (Jeis 14-12)
-
-- **Cuando aparece la creadora (habla a cámara, se la ve):** va SIEMPRE con su foto de referencia (la POLA MADRE
-  aprobada). Con referencia sale increíble; sin ella cambia la cara y pierde calidad.
-- **Lo demás puede ir sin referencia** (lugares, b-roll, animados, apoyo): muchas veces sale bien así. Lo que lo hace
-  salir bien es el prompt, no la referencia:
-  - **que se vea real**: foto común de celular, nada de look de stock, de catálogo ni de «imagen de guía»;
-  - **lugares lindos**: casa de clase media alta / alta, cuidada y creíble. Nunca un lugar barato o descuidado.
-  Si una tanda sale falsa o con lugares baratos, se corrige el prompt (con este bloque) y se repite esa imagen.
-- Si una referencia ayuda (un cuadro de la referencia, una imagen ya aprobada del mismo trabajo para que todo pase en
-  la misma casa), se usa; no es obligatoria.
-
 ## El look (todas las imágenes)
 
 - **UGC real, autograbado.** Una persona a la que le pagamos se grabó sola con su celular. Formas reales de grabarse:
@@ -59,10 +47,7 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 
 | Error | Cómo se evita |
 |---|---|
-| Imágenes de apoyo sin creadora que se veían falsas, como de stock o de guía, y en lugares baratos (14-12) | Bloque de realismo en cada prompt (foto común de celular, nada de stock) y lugar de clase media alta cuidado; no hace falta referencia |
-
-| Error | Cómo se evita |
-|---|---|
+| Imágenes de apoyo que se veían falsas, como de stock, y en lugares baratos (14-12) | Decirlo en el prompt: foto común de celular, nada de look de stock ni de catálogo; lugar de clase media alta cuidado y creíble. Se corrige el prompt y se repite esa imagen |
 | Tres brazos (sostiene el celular y además señala) | El prompt dice **qué hace cada mano**: «una mano sostiene el celular, fuera de cuadro; la otra sostiene el frasco». En selfies de espejo: «exactamente dos brazos». |
 | Manos deformes o seis dedos | «manos naturales con cinco dedos» en todos los prompts con manos. Si sale mal, se rehace. |
 | Frasco inventado, etiqueta cambiada o al revés | El frasco siempre lleva su foto real como referencia y la frase «EXACTAMENTE el frasco de la imagen, etiqueta nítida y legible, sin palabras extra». La etiqueta al revés (espejo) se descarta. |

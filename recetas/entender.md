@@ -31,8 +31,6 @@ producto, oferta).
 ```markdown
 # <Marca> <G#> · <título del guion>
 **Formato:** UGC a cámara / pizarra / 3D / podcast / POV / mixto
-**Modo:** CLON (la referencia se calca plano por plano y se cambia solo marca, producto, persona y texto) o ADAPTAR.
-  Animadas y formatos con estilo propio: CLON siempre. UGC y el resto: preguntarlo en una línea. Ver `clon.md`.
 **Persona:** quién habla (edad, mujer/hombre, estilo) · creadora existente o nueva
 **Mercado y acento:** país del cliente → acento de la voz (Argentina: porteño · España: madrileño castizo · otro: preguntar)
 **Ficha de voz fija:** el párrafo largo de la voz de la creadora (nombre de la voz, edad, registro, timbre, fonética
@@ -42,8 +40,9 @@ producto, oferta).
 **De la referencia se copia:** estructura (qué promete en los primeros 3 s, orden, dónde la prueba y el precio),
   tipo de planos, ritmo · **NO se copia:** su marca, su persona, su producto
 **Hooks:** H1 «…» · H2 «…» · H3 «…» (y qué cambia en el cuerpo si se usa cada uno)
-**Planos del storyboard:** tabla nº · qué se ve · cómo se graba · texto del guion · duración (en CLON, además:
-  el plano de la referencia que calca y su movimiento, mirado en `frames/planoN_mov.jpg`)
+**Planos del storyboard:** tabla nº · qué se ve · cómo se graba · texto del guion · duración · plano de la referencia
+  y CALCAR / ADAPTAR / REEMPLAZAR con el porqué · movimiento (de `frames/planoN_mov.jpg`). La referencia es la base:
+  adaptación fiel, ver `adaptacion-fiel.md`
 **Cuidado (compliance):** lo que no se promete (curar enfermedades), antes/después, marcas de terceros
 **Choques:** si la referencia hace A y el guion pide B, **manda el guion** (y se dice)
 ```

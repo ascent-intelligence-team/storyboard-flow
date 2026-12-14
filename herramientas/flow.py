@@ -100,14 +100,16 @@ def landing(log):
 
 
 def motivo_cuenta(log, p):
+    """Qué le pasó a la cuenta y qué hay que hacer, en palabras para decirle a la persona."""
     if "UNUSUAL_ACTIVITY" in log:
-        return "Flow la marcó por actividad inusual (descansa 30-60 min)"
+        return "Flow la frenó por actividad inusual. No hay que hacer nada: descansa 30-60 min y vuelve sola"
     if "not signed in" in log.lower() or "auth login" in log.lower():
-        return "no tiene la sesión abierta (cuentas.py)"
+        return ("se desconectó de Google. Hay que volver a conectarla: Claude corre  %s auth login --profile %s  y la "
+                "persona entra con esa cuenta (la clave la escribe ella)" % (gflow_exe() or "gflow", p))
     if landing(log) or "new-project button" in log:
-        return ("Flow no le abrió el inicio: suele ser una cuenta que nunca entró a Flow o con un aviso por aceptar. "
-                "La persona corre  cuentas.py abrir %s , toca «Crear con Google Flow» y acepta lo que pida" % p)
-    return "error de Flow (ver log-%s.txt)" % p
+        return ("Flow no la deja entrar (nunca entró a Flow, o perdió el acceso). Claude corre  cuentas.py abrir %s ; la "
+                "persona toca «Crear con Google Flow», acepta lo que pida y cierra la ventana" % p)
+    return "falló por otra cosa (log-%s.txt). Claude corre  cuentas.py abrir %s  para ver qué muestra Flow con esa cuenta" % (p, p)
 
 
 def elegir_perfiles(forzado, cuantas, filas):
@@ -136,7 +138,6 @@ def main(a):
     if not G:
         print("FALTA INSTALAR: no encuentro gflow en el entorno de la skill (INSTALAR.md)"); return 6
     prompts = [p for p in cfg["prompts"] if not solo or p["id"] in solo]
-    comun.explicar_refs(*comun.revisar_refs(cfg, prompts))
     count = int(cfg.get("count", 2)); out_rel = cfg.get("out", "sb"); out = base / out_rel; out.mkdir(exist_ok=True)
     filas = []
     for p in prompts:
@@ -247,6 +248,7 @@ def main(a):
                 fh.seek(inicio); out_log[p] = fh.read().decode("utf-8", errors="replace")[-6000:]
         return out_log
 
+    problemas = {}
     salidas = ronda(perfiles, filas)
     # una cuenta que no generó nada mientras otra sí: lo suyo pasa a las que andan (una vez)
     anduvieron = [p for p in salidas if any(x["cuenta"] == p and x["llegaron"] for x in est["prompts"])]
@@ -254,61 +256,73 @@ def main(a):
     faltan_filas = [f for f in filas if not por_id[f["output_filename"]]["llegaron"]]
     if anduvieron and caidas and faltan_filas:
         for p in caidas:
-            print("La cuenta «%s» no generó: %s" % (p, motivo_cuenta(salidas[p], p)), flush=True)
+            problemas[p] = motivo_cuenta(salidas[p], p)
+            print("La cuenta «%s» no generó: %s" % (p, problemas[p]), flush=True)
         print("Repito %s con %s…" % (" ".join(f["output_filename"] for f in faltan_filas), ", ".join(anduvieron)), flush=True)
         salidas.update(ronda(anduvieron, faltan_filas))
     total = sum(x["llegaron"] for x in est["prompts"])
-    for p in salidas:
-        comun.ritmo_anotar(p, imagenes=sum(x["llegaron"] for x in est["prompts"] if x.get("cuenta") == p))
-    faltan = [x["id"] for x in est["prompts"] if not x["llegaron"]]
-    for x in est["prompts"]:
-        if not x["llegaron"]:
-            x["estado"] = "falló"
-    est.update(fin=time.time(), fase="listo" if not faltan else "faltan",
-               mensaje="Listo" if not faltan else "Faltan: " + " ".join(faltan))
-    comun.guardar_json(base / "estado.json", est)
-    for tmp in tmps.values():
-        shutil.rmtree(tmp, ignore_errors=True)
-    # por cuenta: ¿la marcó Flow? ¿no tenía sesión?
-    marcadas = [p for p in salidas if "UNUSUAL_ACTIVITY" in salidas[p]
-                and any(x["cuenta"] == p and not x["llegaron"] for x in est["prompts"])]
-    sin_sesion = [p for p in salidas if ("not signed in" in salidas[p].lower() or "auth login" in salidas[p].lower())
-                  and any(x["cuenta"] == p and not x["llegaron"] for x in est["prompts"])]
-    for p in marcadas:
-        comun.ritmo_anotar(p, marcada=True)
-    if faltan and not total:
-        if marcadas and len(marcadas) == len(perfiles):
-            print("CUENTA MARCADA por Flow (%s): esperar 30-60 min y repetir %s" % (", ".join(marcadas), " ".join(faltan))); return 3
-        if sin_sesion and len(sin_sesion) == len(perfiles):
-            print("SIN SESIÓN en %s: la persona corre  %s auth login --profile <cuenta>" % (", ".join(sin_sesion), G)); return 2
-        tiene, ultima = comun.gflow_novedad(forzar=True)
-        viejo = bool(tiene and ultima and comun.version_tupla(ultima) > comun.version_tupla(tiene))
-        sin_estrenar = [p for p in salidas if landing(salidas[p]) or "new-project button" in salidas[p]]
-        seguro = all(landing(salidas[p]) for p in sin_estrenar)
-        if sin_estrenar and len(sin_estrenar) == len(salidas) and (seguro or not viejo):
-            # o la cuenta nunca entró a Flow (lo más común en una cuenta nueva) o Flow cambió su pantalla de inicio
-            print("FLOW NO ABRIÓ EL INICIO en %s. Si es una cuenta nueva o que nunca generó: la persona corre\n"
-                  "  cuentas.py abrir <cuenta>   toca «Crear con Google Flow», acepta lo que pida, cierra la ventana y se repite.\n"
-                  "Si esa cuenta ya generaba antes: Flow cambió. Seguir A MANO →  manual.py prompts \"%s\"   y avisar a Jeis."
-                  % (", ".join(sin_estrenar), tanda))
-            return 10
-        if viejo:
-            print("FLOW NO GENERÓ NADA · gflow quedó viejo (está %s, salió %s): Flow cambió.\n"
-                  "  1º ACTUALIZAR gflow:  gflow_actualizar.py   y repetir esta tanda.\n"
-                  "  2º Solo si con la nueva tampoco genera:  gflow_actualizar.py --volver  y seguir A MANO →  manual.py prompts \"%s\"\n"
-                  "  Avisar a Jeis cómo salió." % (tiene, ultima, tanda))
-            return 7
-        print("FLOW NO GENERÓ NADA y gflow %s es la última. No insistir: seguir A MANO →  manual.py prompts \"%s\"   y avisar a Jeis."
-              % (tiene, tanda))
-        return 8
-    if marcadas:
-        print("CUENTA MARCADA por Flow: %s (descansa 30-60 min; las otras siguen)." % ", ".join(marcadas))
-    if sin_sesion:
-        print("SIN SESIÓN en %s: la persona corre  %s auth login --profile <cuenta>" % (", ".join(sin_sesion), G))
-    if faltan:
-        print("FALTAN %s · llegaron %d imágenes en %.0fs. Repetir:  flow.py tanda.json %s" % (" ".join(faltan), total, time.time() - t0, " ".join(faltan))); return 1
-    print("LISTO: %d imágenes de %d prompts en %.0fs%s" % (total, len(prompts), time.time() - t0,
-                                                         " con %d cuentas" % len(perfiles) if len(perfiles) > 1 else "")); return 0
+    def cerrar():
+        for p in salidas:
+            comun.ritmo_anotar(p, imagenes=sum(x["llegaron"] for x in est["prompts"] if x.get("cuenta") == p))
+        faltan = [x["id"] for x in est["prompts"] if not x["llegaron"]]
+        for x in est["prompts"]:
+            if not x["llegaron"]:
+                x["estado"] = "falló"
+        est.update(fin=time.time(), fase="listo" if not faltan else "faltan",
+                   mensaje="Listo" if not faltan else "Faltan: " + " ".join(faltan))
+        comun.guardar_json(base / "estado.json", est)
+        for tmp in tmps.values():
+            shutil.rmtree(tmp, ignore_errors=True)
+        # por cuenta: ¿la marcó Flow? ¿no tenía sesión?
+        marcadas = [p for p in salidas if "UNUSUAL_ACTIVITY" in salidas[p]
+                    and any(x["cuenta"] == p and not x["llegaron"] for x in est["prompts"])]
+        sin_sesion = [p for p in salidas if ("not signed in" in salidas[p].lower() or "auth login" in salidas[p].lower())
+                      and any(x["cuenta"] == p and not x["llegaron"] for x in est["prompts"])]
+        for p in marcadas:
+            comun.ritmo_anotar(p, marcada=True)
+        if faltan and not total:
+            if marcadas and len(marcadas) == len(perfiles):
+                print("CUENTA MARCADA por Flow (%s): esperar 30-60 min y repetir %s" % (", ".join(marcadas), " ".join(faltan))); return 3
+            if sin_sesion and len(sin_sesion) == len(perfiles):
+                print("SIN SESIÓN en %s: la persona corre  %s auth login --profile <cuenta>" % (", ".join(sin_sesion), G)); return 2
+            tiene, ultima = comun.gflow_novedad(forzar=True)
+            viejo = bool(tiene and ultima and comun.version_tupla(ultima) > comun.version_tupla(tiene))
+            sin_estrenar = [p for p in salidas if landing(salidas[p]) or "new-project button" in salidas[p]]
+            seguro = all(landing(salidas[p]) for p in sin_estrenar)
+            if sin_estrenar and len(sin_estrenar) == len(salidas) and (seguro or not viejo):
+                # o la cuenta nunca entró a Flow (lo más común en una cuenta nueva) o Flow cambió su pantalla de inicio
+                print("FLOW NO ABRIÓ EL INICIO en %s. Si es una cuenta nueva o que nunca generó: la persona corre\n"
+                      "  cuentas.py abrir <cuenta>   toca «Crear con Google Flow», acepta lo que pida, cierra la ventana y se repite.\n"
+                      "Si esa cuenta ya generaba antes: Flow cambió. Seguir A MANO →  manual.py prompts \"%s\"   y avisar a Jeis."
+                      % (", ".join(sin_estrenar), tanda))
+                return 10
+            if viejo:
+                print("FLOW NO GENERÓ NADA · gflow quedó viejo (está %s, salió %s): Flow cambió.\n"
+                      "  1º ACTUALIZAR gflow:  gflow_actualizar.py   y repetir esta tanda.\n"
+                      "  2º Solo si con la nueva tampoco genera:  gflow_actualizar.py --volver  y seguir A MANO →  manual.py prompts \"%s\"\n"
+                      "  Avisar a Jeis cómo salió." % (tiene, ultima, tanda))
+                return 7
+            print("FLOW NO GENERÓ NADA y gflow %s es la última. No insistir: seguir A MANO →  manual.py prompts \"%s\"   y avisar a Jeis."
+                  % (tiene, tanda))
+            return 8
+        if marcadas:
+            print("CUENTA MARCADA por Flow: %s (descansa 30-60 min; las otras siguen)." % ", ".join(marcadas))
+        if sin_sesion:
+            print("SIN SESIÓN en %s: la persona corre  %s auth login --profile <cuenta>" % (", ".join(sin_sesion), G))
+        if faltan:
+            print("FALTAN %s · llegaron %d imágenes en %.0fs. Repetir:  flow.py tanda.json %s" % (" ".join(faltan), total, time.time() - t0, " ".join(faltan))); return 1
+        print("LISTO: %d imágenes de %d prompts en %.0fs%s" % (total, len(prompts), time.time() - t0,
+                                                             " con %d cuentas" % len(perfiles) if len(perfiles) > 1 else "")); return 0
+
+    codigo = cerrar()
+    for p, log in salidas.items():
+        if not any(x["cuenta"] == p and x["llegaron"] for x in est["prompts"]) and p not in problemas:
+            problemas[p] = motivo_cuenta(log, p)
+    if problemas:
+        print("\nAVISAR A LA PERSONA (cuentas con problemas; las demás siguen generando):")
+        for p, m in problemas.items():
+            print("  · la cuenta «%s»: %s." % (p, m))
+    return codigo
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

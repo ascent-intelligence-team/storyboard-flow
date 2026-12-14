@@ -103,10 +103,10 @@ AUDIO LOCK — SOLO FOLEY: sin voz; solo [sonidos de la acción].
 NEGATIVE: NO diálogo; NO voz; NO música; NO sparkle; NO cámara estática; NO packshot de estudio; NO fondo negro; NO texto.
 ```
 
-### MODO CLON
+### Con referencia (adaptación fiel)
 
-Si la ficha dice `Modo: CLON`: duración y movimiento de cada clip salen del plano de la referencia (`ref.json` y
-`frames/planoN_mov.jpg`), descriptos concreto, momento por momento. Ver `clon.md` §3.
+Duración y movimiento de cada clip parten del plano de la referencia (`ref.json` y `frames/planoN_mov.jpg`),
+descriptos concreto, momento por momento, y adaptados si el plano es ADAPTAR o REEMPLAZAR. Ver `adaptacion-fiel.md` §3.
 
 ### PIXAR / 3D
 

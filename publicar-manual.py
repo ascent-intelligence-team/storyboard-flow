@@ -38,6 +38,10 @@ def main(args):
         if subprocess.run(["git", "clone", "-q", REMOTO, str(DESTINO)], capture_output=True).returncode != 0:
             git("init", "-q", "-b", "master", cwd=DESTINO)
             git("remote", "add", "origin", REMOTO, cwd=DESTINO)
+    for clave in ("user.name", "user.email"):  # firma igual que la completa
+        valor = git("config", clave, check=False)
+        if valor and not git("config", clave, cwd=DESTINO, check=False):
+            git("config", clave, valor, cwd=DESTINO)
     for p in DESTINO.iterdir():  # todo de nuevo, menos la historia de git
         if p.name != ".git":
             shutil.rmtree(p) if p.is_dir() else p.unlink()

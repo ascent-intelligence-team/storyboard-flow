@@ -110,7 +110,7 @@ Una página en su computadora: **http://localhost:8794**. Arriba de cada trabajo
 **2 · Videos**. Los dos con la vista **«Una por una»**:
 
 - Un botón grande (o la barra espaciadora) copia en orden lo que hay que pegar: las referencias, después el prompt.
-- «Abrir Flow al costado» deja Flow en una ventana a la derecha: se copia de un lado y se pega del otro.
+- «Abrir Flow con el control flotante» abre Flow y deja un panel chico siempre encima (botón de copiar y zona para pegar): la persona no cambia de ventana.
 - La imagen que le gustó: clic derecho en Flow → «Copiar imagen», y Ctrl+V en el centro de control (o la arrastra).
   Queda guardada en `sb/`, **elegida** (copia en `aprobadas/`), y pasa sola a la siguiente tarjeta.
 - En Videos, si arrastra el .mp4 queda en `videos/<ID>.mp4`.

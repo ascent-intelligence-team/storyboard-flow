@@ -14,8 +14,8 @@ Una tarjeta por vez, con los pasos en orden y **un solo botón grande que avanza
    **Ctrl+V**. O la descarga y la **arrastra** a la página. Se guarda sola como `sb/<ID>_<n>.jpg`, **queda elegida**
    (copia en `aprobadas/`) y la tarjeta se marca hecha. Pasa sola a la siguiente.
 
-Arriba: **«Abrir Flow al costado»** abre Flow en una ventana a la derecha, para copiar de un lado y pegar del otro
-sin cambiar de ventana. «Ver todas» muestra la cuadrícula (ahí se arrastra cada imagen sobre su tarjeta).
+Arriba: **«Abrir Flow con el control flotante»** abre Flow y deja un panel chico **siempre encima** (el control flotante), con el botón
+de copiar y la zona para pegar: la persona trabaja en Flow y no cambia de ventana. «Ver todas» muestra la cuadrícula (ahí se arrastra cada imagen sobre su tarjeta).
 El paso **«Videos»** funciona igual: copiar la imagen (primer cuadro), copiar el prompt, generar, y si quiere
 arrastra el .mp4 → queda en `videos/<ID>.mp4`.
 
@@ -26,7 +26,7 @@ arrastra el .mp4 → queda en `videos/<ID>.mp4`.
 1. Paso 1 (`entender.md`) confirmado y tanda escrita con las plantillas de `plantillas.md`.
 2. `"$PY" "$H/manual.py" prompts "<trabajo>/tanda.json"` → arma `tarjetas.json` e imprime el link (`&vista=tarjetas`).
 3. Pasarle el link y decirle, tal cual (corto):
-   - «Abrí el centro de control y tocá "Abrir Flow al costado". En Flow, entrá a un proyecto y elegí imagen, vertical 9:16.»
+   - «Abrí el centro de control y tocá "Abrir Flow con el control flotante". En Flow, entrá a un proyecto y elegí imagen, vertical 9:16.»
    - «Apretá el botón grande (o la barra espaciadora): copia lo que hay que pegar en Flow, en orden. Pegás con Ctrl+V.»
    - «Cuando sale la que te gusta: clic derecho → "Copiar imagen", y en el centro de control Ctrl+V. Pasa sola a la siguiente.»
    - «Cuando termines todas, decime "listo".»
@@ -46,7 +46,7 @@ Mirar `"$PY" "$H/modo.py"` → la línea «Higgsfield»:
 
 - **`manual`** (por defecto en Director Ascent Manual): la POLA MADRE es una tarjeta para **Higgsfield → Soul**.
   En la tanda, ese prompt lleva `"donde": "higgsfield"` y ninguna referencia (plantilla A de `plantillas.md`).
-  La tarjeta muestra «Abrir Higgsfield al costado»; la persona pega el prompt en Soul (vertical 9:16, 4 imágenes),
+  La tarjeta muestra «Abrir Higgsfield con el control flotante»; la persona pega el prompt en Soul (vertical 9:16, 4 imágenes),
   copia la que le gusta y la pega en la tarjeta. Esa imagen se copia como `creadora.jpg` en la carpeta del trabajo
   **antes** de escribir el resto de la tanda.
 - **`conectado`**: la genera Claude con el conector (`higgsfield.md`), con la comprobación de `balance` de SKILL.md.

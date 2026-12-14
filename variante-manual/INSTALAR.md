@@ -68,7 +68,7 @@ Google. Esta versión no tiene modo automático.
 ## 4 · Probar (1 minuto)
 
 Una carpeta `Prueba Ascent` con una tanda de un solo prompt (una toma de producto cualquiera) y `manual.py prompts`:
-que la persona abra el centro de control, toque «Abrir Flow al costado», copie el prompt con el botón grande, genere,
+que la persona abra el centro de control, toque «Abrir Flow con el control flotante», copie el prompt con el botón grande, genere,
 y pegue la imagen en la tarjeta con Ctrl+V. Con eso ya sabe usarla.
 
 ## 5 · Contarle cómo se usa (cuatro líneas)

@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.2.1 · 14-12-2026
+
+- **Control flotante sobre Flow:** el botón «Abrir Flow con el control flotante» abre Flow y deja un panel chico siempre encima, con el botón de copiar y la zona para pegar. Flow ya no desaparece al copiar. (Flow no se puede abrir dentro del centro de control: Google lo bloquea.)
+
 ## 3.2.0 · 13-12-2026
 
 - **Generar a mano es mucho más rápido: vista «Una por una».** Un botón grande (o la barra espaciadora) te copia en orden lo que hay que pegar en Flow: las referencias y después el prompt.

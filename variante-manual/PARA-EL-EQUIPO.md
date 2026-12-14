@@ -27,10 +27,10 @@ producto. Claude arma la ficha, te la muestra y, cuando le das el ok, te pasa el
 
 En el centro de control, paso **1 · Generar**:
 
-1. Tocá **«Abrir Flow al costado»**: Flow queda a la derecha y el centro de control a la izquierda.
+1. Tocá **«Abrir Flow con el control flotante»**: se abre Flow y queda un panel chico flotando siempre encima, con el botón de copiar.
 2. Apretá el **botón grande** (o la barra espaciadora): copia lo que tenés que pegar en Flow, en orden — primero las
    imágenes de referencia, después el prompt. En Flow pegás con **Ctrl+V** y generás.
-3. Cuando sale la que te gusta: en Flow, **clic derecho → «Copiar imagen»**, y en el centro de control **Ctrl+V**.
+3. Cuando sale la que te gusta: en Flow, **clic derecho → «Copiar imagen»**, tocás el panel flotante y **Ctrl+V**.
    Queda guardada y elegida, y pasa sola a la siguiente.
 4. Cuando terminás todas, le decís **«listo»** a Claude.
 

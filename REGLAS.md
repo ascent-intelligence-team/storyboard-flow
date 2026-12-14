@@ -18,6 +18,18 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 - Solo se modifica cuando **el editor lo pide explícitamente** y solo la parte que pidió. El resto queda igual.
 - Las acotaciones entre paréntesis del guion (lo que se ve) también se respetan: guían el plano.
 
+## La creadora siempre con su referencia (Jeis 14-12)
+
+- **Cuando aparece la creadora (habla a cámara, se la ve):** va SIEMPRE con su foto de referencia (la POLA MADRE
+  aprobada). Con referencia sale increíble; sin ella cambia la cara y pierde calidad.
+- **Lo demás puede ir sin referencia** (lugares, b-roll, animados, apoyo): muchas veces sale bien así. Lo que lo hace
+  salir bien es el prompt, no la referencia:
+  - **que se vea real**: foto común de celular, nada de look de stock, de catálogo ni de «imagen de guía»;
+  - **lugares lindos**: casa de clase media alta / alta, cuidada y creíble. Nunca un lugar barato o descuidado.
+  Si una tanda sale falsa o con lugares baratos, se corrige el prompt (con este bloque) y se repite esa imagen.
+- Si una referencia ayuda (un cuadro de la referencia, una imagen ya aprobada del mismo trabajo para que todo pase en
+  la misma casa), se usa; no es obligatoria.
+
 ## El look (todas las imágenes)
 
 - **UGC real, autograbado.** Una persona a la que le pagamos se grabó sola con su celular. Formas reales de grabarse:
@@ -44,6 +56,10 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 - **Variedad.** En un pack, cada imagen cambia algo de verdad: lugar, distancia (macro, medio, cuerpo entero), forma de grabarse o acción. Y no todas las personas son iguales ni usan el mismo celular.
 
 ## Errores que ya pasaron (y cómo se evitan)
+
+| Error | Cómo se evita |
+|---|---|
+| Imágenes de apoyo sin creadora que se veían falsas, como de stock o de guía, y en lugares baratos (14-12) | Bloque de realismo en cada prompt (foto común de celular, nada de stock) y lugar de clase media alta cuidado; no hace falta referencia |
 
 | Error | Cómo se evita |
 |---|---|

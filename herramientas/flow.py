@@ -7,9 +7,15 @@ estado en vivo paral centro de control. Reemplaza al pegador, que dejó de andar
 «gflow run» acepta UNA referencia por imagen: cuando un prompt lleva varias (creadora + producto), se arma una sola
 imagen con todas una al lado de la otra (_refs/) y el prompt lo aclara.
 
-  <py> flow.py <tanda.json> [IDS...] [--perfil X]
+  <py> flow.py <tanda.json> [IDS...] [--perfil X] [--cuentas N]
+
+VARIAS CUENTAS (14-12 Jeis): si hay más de una cuenta de Flow conectada (cuentas.py), la tanda se reparte entre las
+libres y se generan a la vez, una ventana de Chrome por cuenta. Dos tandas al mismo tiempo (dos storyboards) se
+reparten las cuentas solas: una cuenta nunca genera dos tandas a la vez. --cuentas N limita cuántas usa esta tanda.
 
 Códigos: 0 listo · 1 faltan · 2 sin sesión · 3 cuenta marcada · 5 tanda mal escrita · 6 falta instalar · 7 no generó nada y gflow está viejo (actualizarlo) · 8 no generó nada (seguir a mano)
+· 9 ninguna cuenta libre (todas generando otra tanda o descansando)
+· 10 Flow no abrió el inicio (cuenta sin estrenar: cuentas.py abrir <cuenta>)
 """
 import json, os, shutil, subprocess, sys, time
 from pathlib import Path
@@ -55,10 +61,73 @@ def combinar(base, refs):
     return dst
 
 
+def cuenta_lista(p):
+    """¿Esta cuenta ya entró a Flow en el perfil de la skill?"""
+    try:
+        from gflow_cli import auth
+        return auth.profile_dir(p).exists()
+    except Exception:  # noqa: BLE001
+        return True
+
+
+RESERVAS = comun.LOCAL / "en-uso"
+
+
+def reservar(p):
+    """Marca la cuenta como «generando» (la renueva cada 2 s): otra tanda en paralelo no la usa."""
+    RESERVAS.mkdir(parents=True, exist_ok=True)
+    (RESERVAS / ("%s.txt" % p)).write_text(str(os.getpid()), encoding="utf-8")
+
+
+def liberar(p):
+    try:
+        (RESERVAS / ("%s.txt" % p)).unlink()
+    except OSError:
+        pass
+
+
+def ocupada(p):
+    f = RESERVAS / ("%s.txt" % p)
+    try:
+        return time.time() - f.stat().st_mtime < 60   # si no se renovó en 1 min, esa tanda ya no está
+    except OSError:
+        return False
+
+
+def landing(log):
+    """Flow mandó la cuenta a su página pública: la cuenta no está habilitada/estrenada en Flow (no lo arregla gflow)."""
+    return "public landing page" in log or "flow.google.com/about" in log
+
+
+def motivo_cuenta(log, p):
+    if "UNUSUAL_ACTIVITY" in log:
+        return "Flow la marcó por actividad inusual (descansa 30-60 min)"
+    if "not signed in" in log.lower() or "auth login" in log.lower():
+        return "no tiene la sesión abierta (cuentas.py)"
+    if landing(log) or "new-project button" in log:
+        return ("Flow no le abrió el inicio: suele ser una cuenta que nunca entró a Flow o con un aviso por aceptar. "
+                "La persona corre  cuentas.py abrir %s , toca «Crear con Google Flow» y acepta lo que pida" % p)
+    return "error de Flow (ver log-%s.txt)" % p
+
+
+def elegir_perfiles(forzado, cuantas, filas):
+    """Las cuentas para esta tanda: las que entraron a Flow, no descansan y no están generando otra tanda.
+    --perfil X usa solo esa · --cuentas N usa como mucho N (por defecto: config «cuentas», o todas)."""
+    if forzado:
+        return [forzado] if not ocupada(forzado) else []
+    descansan = {p for p, _ in comun.descanso()}
+    libres = [p for p in comun.perfiles() if p not in descansan and not ocupada(p) and cuenta_lista(p)]
+    tope = cuantas or int(comun.config().get("cuentas", 0) or 0) or len(libres)
+    return libres[:max(1, min(tope, filas))] if libres else []
+
+
 def main(a):
     perfil = None
     if "--perfil" in a:
         i = a.index("--perfil"); perfil = a[i + 1]; a = a[:i] + a[i + 2:]
+    cuentas = 0
+    if "--cuentas" in a:
+        i = a.index("--cuentas"); cuentas = int(a[i + 1]); a = a[:i] + a[i + 2:]
     if not a:
         print(__doc__); return 5
     tanda = Path(a[0]).resolve(); base = tanda.parent; solo = set(a[1:])
@@ -66,8 +135,8 @@ def main(a):
     G = gflow_exe()
     if not G:
         print("FALTA INSTALAR: no encuentro gflow en el entorno de la skill (INSTALAR.md)"); return 6
-    perfil = perfil or comun.config().get("perfil", "trabajo")
     prompts = [p for p in cfg["prompts"] if not solo or p["id"] in solo]
+    comun.explicar_refs(*comun.revisar_refs(cfg, prompts))
     count = int(cfg.get("count", 2)); out_rel = cfg.get("out", "sb"); out = base / out_rel; out.mkdir(exist_ok=True)
     filas = []
     for p in prompts:
@@ -88,58 +157,109 @@ def main(a):
                  % (len(refs), ", ".join("%s: %s" % (pos[k], Path(r).stem) for k, r in enumerate(refs)), pos[0], pos[1])) + t
         fila["text"] = t[:2000]
         filas.append(fila)
-    tmp = base / "_flow_tmp"; shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir()
-    conf = {"profile": perfil, "output_dir": str(tmp), "prompts": filas}
-    if cfg.get("project"):
-        conf["project"] = cfg["project"]
-    (tmp / "run.json").write_text(json.dumps(conf, ensure_ascii=False, indent=1), encoding="utf-8")
-
-    est = {"tanda": tanda.name, "titulo": cfg.get("titulo", ""), "perfil": perfil, "carpeta": out_rel, "count": count,
-           "inicio": time.time(), "fin": None, "fase": "pegando",
-           "mensaje": "Generando en Flow (ventana visible, no la cierres)…", "version": comun.version(), "motor": "flow",
+    perfiles = elegir_perfiles(perfil, cuentas, len(filas))
+    if not perfiles and not perfil and not any(cuenta_lista(p) for p in comun.perfiles()):
+        print("SIN SESIÓN: ninguna cuenta entró a Flow todavía (%s). La persona corre  %s auth login --profile %s"
+              % (", ".join(comun.perfiles()), G, comun.perfiles()[0])); return 2
+    if not perfiles:
+        libres = comun.descanso()
+        print("SIN CUENTA LIBRE: todas las cuentas de Flow están generando otra tanda o descansando%s. Esperar o seguir a mano."
+              % ("" if not libres else " (descansan: %s)" % ", ".join(p for p, _ in libres)))
+        return 9
+    est = {"tanda": tanda.name, "titulo": cfg.get("titulo", ""), "perfil": " + ".join(perfiles), "carpeta": out_rel,
+           "count": count, "inicio": time.time(), "fin": None, "fase": "pegando",
+           "mensaje": "Generando en Flow con %d cuenta%s (%s ventana%s visible%s, no las cierres)…" % (
+               len(perfiles), "s" if len(perfiles) > 1 else "", "una" if len(perfiles) == 1 else len(perfiles),
+               "s" if len(perfiles) > 1 else "", "s" if len(perfiles) > 1 else ""),
+           "version": comun.version(), "motor": "flow",
            "prompts": [{"id": p["id"], "plano": p.get("plano"), "estado": "pegado", "pedidas": count, "llegaron": 0,
-                        "archivos": [], "motivo": ""} for p in prompts]}
+                        "archivos": [], "motivo": "", "cuenta": None} for p in prompts]}
     por_id = {x["id"]: x for x in est["prompts"]}
     comun.guardar_json(base / "estado.json", est)
     print("centro de control: %s" % comun.asegurar_tablero(base, cfg.get("titulo", "")), flush=True)
-
     env = dict(os.environ, GFLOW_CLI_TELEMETRY="0", GFLOW_CLI_UPDATE_CHECK="0")
-    log = open(base / "log.txt", "a", encoding="utf-8")
-    cmd = [G, "run", "--config", str(tmp / "run.json"), "--browser-visibility", "headed", "--profile", perfil]
     t0 = time.time()
-    proc = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
-    vistos = set()
+    vistos, tmps, logs = set(), {}, {}
 
     def recoger():
-        for f in sorted(list(tmp.glob("*.png")) + list(tmp.glob("*.jp*g"))):
-            if f in vistos or f.name.startswith("run"):
-                continue
-            pid = f.stem.rsplit("_", 1)[0]
-            x = por_id.get(pid)
-            if not x:
-                continue
-            try:
-                from PIL import Image
-                im = Image.open(f); im.load()
-            except Exception:  # noqa: BLE001 - todavía se está escribiendo
-                continue
-            vistos.add(f)
-            n = 1
-            while (out / ("%s_%d.jpg" % (pid, n))).exists():
-                n += 1
-            dst = out / ("%s_%d.jpg" % (pid, n))
-            im.convert("RGB").save(dst, "JPEG", quality=92)
-            x["llegaron"] += 1; x["archivos"].append("%s/%s" % (out_rel, dst.name))
-            x["estado"] = "listo" if x["llegaron"] >= x["pedidas"] else "llegando"
-            print("%s llegó %s (%.0fs)" % (time.strftime("%H:%M:%S"), dst.name, time.time() - t0), flush=True)
-            comun.guardar_json(base / "estado.json", est)
+        for tmp in tmps.values():
+            for f in sorted(list(tmp.glob("*.png")) + list(tmp.glob("*.jp*g"))):
+                if f in vistos or f.name.startswith("run"):
+                    continue
+                pid = f.stem.rsplit("_", 1)[0]
+                x = por_id.get(pid)
+                if not x:
+                    continue
+                try:
+                    from PIL import Image
+                    im = Image.open(f); im.load()
+                except Exception:  # noqa: BLE001 - todavía se está escribiendo
+                    continue
+                vistos.add(f)
+                n = 1
+                while (out / ("%s_%d.jpg" % (pid, n))).exists():
+                    n += 1
+                dst = out / ("%s_%d.jpg" % (pid, n))
+                im.convert("RGB").save(dst, "JPEG", quality=92)
+                x["llegaron"] += 1; x["archivos"].append("%s/%s" % (out_rel, dst.name))
+                x["estado"] = "listo" if x["llegaron"] >= x["pedidas"] else "llegando"
+                print("%s llegó %s (%.0fs)" % (time.strftime("%H:%M:%S"), dst.name, time.time() - t0), flush=True)
+                comun.guardar_json(base / "estado.json", est)
 
-    while proc.poll() is None:
-        time.sleep(2); recoger()
-    recoger(); log.close()
-    salida = (base / "log.txt").read_text(encoding="utf-8", errors="replace")[-6000:]
+    def ronda(cuentas_ronda, filas_ronda):
+        """Reparte las filas entre las cuentas y las genera a la vez. Devuelve el final del log de cada cuenta."""
+        grupos = {p: [] for p in cuentas_ronda}
+        for k, f in enumerate(filas_ronda):
+            grupos[cuentas_ronda[k % len(cuentas_ronda)]].append(f)
+        grupos = {p: fs for p, fs in grupos.items() if fs}
+        if len(grupos) > 1:
+            print("Generando con %d cuentas a la vez: %s" % (len(grupos), ", ".join("%s (%d)" % (p, len(fs)) for p, fs in grupos.items())), flush=True)
+        procs = {}
+        for p, fs in grupos.items():
+            for f in fs:
+                por_id[f["output_filename"]]["cuenta"] = p
+            tmp = base / ("_flow_tmp_%s" % p); shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir()
+            conf = {"profile": p, "output_dir": str(tmp), "prompts": fs}
+            if cfg.get("project") and len(perfiles) == 1:   # un proyecto de Flow es de UNA cuenta
+                conf["project"] = cfg["project"]
+            (tmp / "run.json").write_text(json.dumps(conf, ensure_ascii=False, indent=1), encoding="utf-8")
+            tmps[p] = tmp
+            reservar(p)
+            logs[p] = base / ("log-%s.txt" % p) if len(perfiles) > 1 else base / "log.txt"
+            inicio = logs[p].stat().st_size if logs[p].exists() else 0
+            fh = open(logs[p], "a", encoding="utf-8")
+            procs[p] = (subprocess.Popen([G, "run", "--config", str(tmp / "run.json"), "--browser-visibility", "headed",
+                                          "--profile", p], stdout=fh, stderr=subprocess.STDOUT, env=env), fh, inicio)
+        comun.guardar_json(base / "estado.json", est)
+        try:
+            while any(pr.poll() is None for pr, _, _ in procs.values()):
+                time.sleep(2); recoger()
+                for p, (pr, _, _) in procs.items():
+                    if pr.poll() is None:
+                        reservar(p)          # sigue viva: renueva la reserva
+        finally:
+            for p, (pr, fh, _) in procs.items():
+                fh.close(); liberar(p)
+        recoger()
+        out_log = {}
+        for p, (_, _, inicio) in procs.items():
+            with open(logs[p], "rb") as fh:
+                fh.seek(inicio); out_log[p] = fh.read().decode("utf-8", errors="replace")[-6000:]
+        return out_log
+
+    salidas = ronda(perfiles, filas)
+    # una cuenta que no generó nada mientras otra sí: lo suyo pasa a las que andan (una vez)
+    anduvieron = [p for p in salidas if any(x["cuenta"] == p and x["llegaron"] for x in est["prompts"])]
+    caidas = [p for p in salidas if p not in anduvieron]
+    faltan_filas = [f for f in filas if not por_id[f["output_filename"]]["llegaron"]]
+    if anduvieron and caidas and faltan_filas:
+        for p in caidas:
+            print("La cuenta «%s» no generó: %s" % (p, motivo_cuenta(salidas[p], p)), flush=True)
+        print("Repito %s con %s…" % (" ".join(f["output_filename"] for f in faltan_filas), ", ".join(anduvieron)), flush=True)
+        salidas.update(ronda(anduvieron, faltan_filas))
     total = sum(x["llegaron"] for x in est["prompts"])
-    comun.ritmo_anotar(perfil, imagenes=total)
+    for p in salidas:
+        comun.ritmo_anotar(p, imagenes=sum(x["llegaron"] for x in est["prompts"] if x.get("cuenta") == p))
     faltan = [x["id"] for x in est["prompts"] if not x["llegaron"]]
     for x in est["prompts"]:
         if not x["llegaron"]:
@@ -147,15 +267,31 @@ def main(a):
     est.update(fin=time.time(), fase="listo" if not faltan else "faltan",
                mensaje="Listo" if not faltan else "Faltan: " + " ".join(faltan))
     comun.guardar_json(base / "estado.json", est)
-    shutil.rmtree(tmp, ignore_errors=True)
-    if "UNUSUAL_ACTIVITY" in salida and faltan:
-        comun.ritmo_anotar(perfil, marcada=True)
-        print("CUENTA MARCADA por Flow (perfil %s): esperar 30-60 min y repetir %s" % (perfil, " ".join(faltan))); return 3
-    if faltan and ("not signed in" in salida.lower() or "auth login" in salida.lower()):
-        print("SIN SESIÓN en «%s»: la persona corre  %s auth login --profile %s" % (perfil, G, perfil)); return 2
+    for tmp in tmps.values():
+        shutil.rmtree(tmp, ignore_errors=True)
+    # por cuenta: ¿la marcó Flow? ¿no tenía sesión?
+    marcadas = [p for p in salidas if "UNUSUAL_ACTIVITY" in salidas[p]
+                and any(x["cuenta"] == p and not x["llegaron"] for x in est["prompts"])]
+    sin_sesion = [p for p in salidas if ("not signed in" in salidas[p].lower() or "auth login" in salidas[p].lower())
+                  and any(x["cuenta"] == p and not x["llegaron"] for x in est["prompts"])]
+    for p in marcadas:
+        comun.ritmo_anotar(p, marcada=True)
     if faltan and not total:
+        if marcadas and len(marcadas) == len(perfiles):
+            print("CUENTA MARCADA por Flow (%s): esperar 30-60 min y repetir %s" % (", ".join(marcadas), " ".join(faltan))); return 3
+        if sin_sesion and len(sin_sesion) == len(perfiles):
+            print("SIN SESIÓN en %s: la persona corre  %s auth login --profile <cuenta>" % (", ".join(sin_sesion), G)); return 2
         tiene, ultima = comun.gflow_novedad(forzar=True)
         viejo = bool(tiene and ultima and comun.version_tupla(ultima) > comun.version_tupla(tiene))
+        sin_estrenar = [p for p in salidas if landing(salidas[p]) or "new-project button" in salidas[p]]
+        seguro = all(landing(salidas[p]) for p in sin_estrenar)
+        if sin_estrenar and len(sin_estrenar) == len(salidas) and (seguro or not viejo):
+            # o la cuenta nunca entró a Flow (lo más común en una cuenta nueva) o Flow cambió su pantalla de inicio
+            print("FLOW NO ABRIÓ EL INICIO en %s. Si es una cuenta nueva o que nunca generó: la persona corre\n"
+                  "  cuentas.py abrir <cuenta>   toca «Crear con Google Flow», acepta lo que pida, cierra la ventana y se repite.\n"
+                  "Si esa cuenta ya generaba antes: Flow cambió. Seguir A MANO →  manual.py prompts \"%s\"   y avisar a Jeis."
+                  % (", ".join(sin_estrenar), tanda))
+            return 10
         if viejo:
             print("FLOW NO GENERÓ NADA · gflow quedó viejo (está %s, salió %s): Flow cambió.\n"
                   "  1º ACTUALIZAR gflow:  gflow_actualizar.py   y repetir esta tanda.\n"
@@ -165,10 +301,14 @@ def main(a):
         print("FLOW NO GENERÓ NADA y gflow %s es la última. No insistir: seguir A MANO →  manual.py prompts \"%s\"   y avisar a Jeis."
               % (tiene, tanda))
         return 8
+    if marcadas:
+        print("CUENTA MARCADA por Flow: %s (descansa 30-60 min; las otras siguen)." % ", ".join(marcadas))
+    if sin_sesion:
+        print("SIN SESIÓN en %s: la persona corre  %s auth login --profile <cuenta>" % (", ".join(sin_sesion), G))
     if faltan:
         print("FALTAN %s · llegaron %d imágenes en %.0fs. Repetir:  flow.py tanda.json %s" % (" ".join(faltan), total, time.time() - t0, " ".join(faltan))); return 1
-    print("LISTO: %d imágenes de %d prompts en %.0fs" % (total, len(prompts), time.time() - t0)); return 0
-
+    print("LISTO: %d imágenes de %d prompts en %.0fs%s" % (total, len(prompts), time.time() - t0,
+                                                         " con %d cuentas" % len(perfiles) if len(perfiles) > 1 else "")); return 0
 
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))

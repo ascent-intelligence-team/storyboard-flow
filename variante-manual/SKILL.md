@@ -55,7 +55,9 @@ Nunca saltear el paso 1. Nunca pasar al siguiente sin la aprobación del anterio
 
 Otras recetas, para pedidos sueltos: [polaroid.md](recetas/polaroid.md) (creadoras) · [ugc.md](recetas/ugc.md) ·
 [producto.md](recetas/producto.md) · [antes-despues.md](recetas/antes-despues.md) · [edicion.md](recetas/edicion.md)
-(«cambiale solo esto») · [storyboard.md](recetas/storyboard.md) (análisis plano por plano de una referencia).
+(«cambiale solo esto») · [storyboard.md](recetas/storyboard.md) (análisis plano por plano de una referencia) ·
+**[clon.md](recetas/clon.md) (MODO CLON: calcar la referencia y cambiar solo producto, marca, persona y texto;
+siempre en animadas, a pedido en UGC)**.
 Si hay recetas propias en `local/recetas/`, mirarlas primero. Donde una receta diga «modo flow», «flow.py» o
 «pegador», no aplica en esta versión: siempre se hace con tarjetas.
 
@@ -128,12 +130,24 @@ Solo si la persona lo pide o ya hizo un par de trabajos a mano sin problemas:
    **la persona** y entra con **su** cuenta de Google hasta ver sus proyectos de Flow. Claude nunca escribe una clave.
 3. Desde ahí, las tandas de imágenes van con `"$PY" "$H/flow.py" "<trabajo>/tanda.json"` en segundo plano (abre Flow
    visible una vez; que no cierre esa ventana). Códigos: 0 listo · 1 faltan (repetir esos) · 2 sin sesión · 3 cuenta
-   marcada (esperar 30-60 min, no insistir) · 7 y 8 no generó nada.
+   marcada (esperar 30-60 min, no insistir) · 7 y 8 no generó nada · 9 ninguna cuenta libre · 10 la cuenta nunca
+   entró a Flow (`cuentas.py abrir <cuenta>` y repetir).
 4. **Si sale 7 (gflow quedó viejo), primero se actualiza gflow:** decirle «Flow cambió; actualizo la herramienta, es
    un minuto», correr `"$PY" "$H/gflow_actualizar.py"` y repetir la tanda. **Solo si con la nueva tampoco genera** (o
    sale 8): `gflow_actualizar.py --volver`, decirle «seguimos a mano mientras Jeis lo arregla», correr
    `manual.py prompts` con esa misma tanda y pedirle que le avise a Jeis. Para dejarlo en manual: `modo.py manual`.
 5. La POLA MADRE sigue yendo por Higgsfield (§4), y los videos siempre con tarjetas.
+6. Antes de la primera tanda: `"$PY" "$H/cuentas.py" abrir <cuenta>` para estrenarla (ver abajo).
+
+**Varias cuentas a la vez (14-12 Jeis):** con más de una cuenta de Google conectada, cada tanda se reparte entre las
+cuentas libres y se generan en simultáneo (una ventana de Chrome por cuenta): con 4 cuentas salen 2 storyboards a la
+vez. Una cuenta nunca hace dos tandas al mismo tiempo, y si una falla, lo suyo pasa solo a las que andan.
+- `"$PY" "$H/cuentas.py"` lista las cuentas y cómo está cada una (lista / falta entrar / generando / descansando).
+- `cuentas.py agregar <nombre>` suma una y da el comando de entrar (`gflow auth login --profile <nombre>`): **lo corre
+  la persona** y entra con esa cuenta de Google. Después, **una sola vez**, `cuentas.py abrir <nombre>`: la persona
+  toca «Crear con Google Flow», acepta lo que pida, sube una imagen cualquiera, acepta el aviso de derechos de uso y
+  cierra la ventana. Una cuenta que nunca entró a Flow sale con código 10 hasta que se estrena.
+- `cuentas.py usar <N>`: cuántas cuentas usa como mucho cada tanda (0 = todas). `flow.py ... --cuentas N` para una sola tanda.
 - «Ver todas» muestra la cuadrícula de tarjetas.
 
 Si un prompt sale mal o la persona lo quiere distinto, lo dice en el chat («el H2, más seria»): se corrige **solo ese

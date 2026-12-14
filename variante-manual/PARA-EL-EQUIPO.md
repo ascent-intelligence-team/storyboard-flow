@@ -39,7 +39,8 @@ video queda guardado solo con su nombre.
 
 **¿Querés que Claude genere las imágenes solo?** Cuando ya le agarraste la mano, decile «pasame las imágenes a
 automático»: te pide que entres a Flow una vez con tu cuenta de Google y desde ahí las genera él. Es gratis con
-cualquier cuenta. Los videos siguen siendo a mano. Si un día deja de andar, Claude te avisa y seguís a mano.
+cualquier cuenta. Los videos siguen siendo a mano. **¿Tenés más de una cuenta de Google?** Decile «sumá otra
+cuenta»: con varias, las imágenes se generan a la vez y el storyboard sale mucho más rápido. Si un día deja de andar, Claude te avisa y seguís a mano.
 
 ¿Algo salió mal o lo querés distinto? Decíselo a Claude («el H2, más seria»): corrige ese prompt y la tarjeta te avisa
 «Corregido · copialo de nuevo».

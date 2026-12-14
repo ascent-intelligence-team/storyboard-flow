@@ -3,6 +3,8 @@
 transcribe la voz y asigna cada palabra a su plano. Deja todo en <carpeta>/:
   ref.json          planos [{n, desde, hasta, cuadro, voz}] + texto completo
   frames/planoN.jpg un cuadro del medio de cada plano (sirve de guía de encuadre para Flow)
+  frames/planoN_mov.jpg  4 cuadros del plano de punta a punta: cómo se mueve (cámara, elementos, transición).
+                    Es lo que se mira para el MODO CLON (recetas/clon.md) y para escribir el movimiento del clip
   _tira.jpg         la referencia a 2 fps, para mirarla entera de un vistazo
 Uso: <python de la skill> analizar_ref.py <video_ref> <carpeta> [umbral=0.25]
 La primera vez que transcribe baja el modelo de voz (~460 MB, un par de minutos)."""
@@ -72,8 +74,14 @@ def main(v, out, umbral=0.25):
         cuadro = "frames/plano%d.jpg" % (i + 1)
         subprocess.run([FF, "-v", "error", "-y", "-ss", "%.2f" % ((a + b) / 2), "-i", str(v), "-frames:v", "1",
                         "-vf", "scale=540:-2", "-q:v", "3", str(out / cuadro)], check=True)
+        mov = "frames/plano%d_mov.jpg" % (i + 1)
+        d = max(b - a, 0.2)
+        subprocess.run([FF, "-v", "error", "-y", "-ss", "%.2f" % (a + 0.05), "-t", "%.2f" % max(d - 0.1, 0.1), "-i", str(v),
+                        "-vf", "fps=%.4f,scale=270:-2,tile=4x1:padding=6:color=white" % (4.0 / max(d - 0.1, 0.1)),
+                        "-frames:v", "1", "-q:v", "4", str(out / mov)], check=False)
         voz = " ".join(w["t"] for w in palabras if a <= (w["ini"] + w["fin"]) / 2 < b)
-        planos.append({"n": i + 1, "desde": round(a, 2), "hasta": round(b, 2), "cuadro": cuadro, "voz": voz})
+        planos.append({"n": i + 1, "desde": round(a, 2), "hasta": round(b, 2), "dura": round(b - a, 2), "cuadro": cuadro,
+                       "movimiento": mov if (out / mov).exists() else None, "voz": voz})
     subprocess.run([FF, "-v", "error", "-y", "-i", str(v), "-vf", "fps=2,scale=180:-1,tile=8x12", "-frames:v", "1",
                     str(out / "_tira.jpg")], check=True)
     json.dump({"duracion": round(D, 2), "planos": planos, "texto": " ".join(w["t"] for w in palabras), "palabras": palabras},

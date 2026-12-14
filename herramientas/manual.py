@@ -40,6 +40,7 @@ def resumen(t):
 
 def cmd_prompts(t):
     t, base, cfg = cargar(t)
+    comun.explicar_refs(*comun.revisar_refs(cfg, cfg["prompts"]))
     tarjetas = []
     for p in cfg["prompts"]:
         refs = list(p.get("refs", cfg.get("refs", [])))

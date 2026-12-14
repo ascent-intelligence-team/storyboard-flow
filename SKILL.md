@@ -51,7 +51,9 @@ Nunca saltear el paso 1. Nunca pasar al siguiente sin la aprobación del anterio
 
 Otras recetas, para pedidos sueltos: [polaroid.md](recetas/polaroid.md) (creadoras) · [ugc.md](recetas/ugc.md) ·
 [producto.md](recetas/producto.md) · [antes-despues.md](recetas/antes-despues.md) · [edicion.md](recetas/edicion.md)
-(«cambiale solo esto») · [storyboard.md](recetas/storyboard.md) (análisis plano por plano de una referencia).
+(«cambiale solo esto») · [storyboard.md](recetas/storyboard.md) (análisis plano por plano de una referencia) ·
+**[clon.md](recetas/clon.md) (MODO CLON: calcar la referencia y cambiar solo producto, marca, persona y texto;
+siempre en animadas, a pedido en UGC)**.
 Si hay recetas propias en `local/recetas/`, mirarlas primero.
 
 ## 2 · La carpeta del trabajo
@@ -91,7 +93,19 @@ algunos: `flow.py tanda.json H3 B2`. Códigos: 0 listo · 1 faltan · 2 sin sesi
 insistir) · 5 tanda mal escrita · 6 falta instalar · **7 no generó nada y gflow quedó viejo**: 1º
 `"$PY" "$H/gflow_actualizar.py"` (instala el gflow más nuevo, un minuto) y repetir la tanda; 2º solo si con la nueva
 tampoco genera, `gflow_actualizar.py --volver` y seguir a mano con `manual.py prompts`. Avisar a Jeis cómo salió ·
-**8 no generó nada y gflow ya es el último**: no insistir, seguir a mano con `manual.py prompts` y avisar a Jeis.
+**8 no generó nada y gflow ya es el último**: no insistir, seguir a mano con `manual.py prompts` y avisar a Jeis ·
+**9 ninguna cuenta libre** (todas generando otra tanda o descansando: esperar) · **10 Flow no abrió el inicio**: la
+cuenta nunca entró a Flow → `cuentas.py abrir <cuenta>` (ver abajo) y repetir.
+
+**Varias cuentas a la vez (14-12 Jeis):** con más de una cuenta de Google conectada, cada tanda se reparte entre las
+cuentas libres y se generan en simultáneo (una ventana de Chrome por cuenta): con 4 cuentas salen 2 storyboards a la
+vez. Una cuenta nunca hace dos tandas al mismo tiempo, y si una falla, lo suyo pasa solo a las que andan.
+- `"$PY" "$H/cuentas.py"` lista las cuentas y cómo está cada una (lista / falta entrar / generando / descansando).
+- `cuentas.py agregar <nombre>` suma una y da el comando de entrar (`gflow auth login --profile <nombre>`): **lo corre
+  la persona** y entra con esa cuenta de Google. Después, **una sola vez**, `cuentas.py abrir <nombre>`: la persona
+  toca «Crear con Google Flow», acepta lo que pida, sube una imagen cualquiera, acepta el aviso de derechos de uso y
+  cierra la ventana. Una cuenta que nunca entró a Flow sale con código 10 hasta que se estrena.
+- `cuentas.py usar <N>`: cuántas cuentas usa como mucho cada tanda (0 = todas). `flow.py ... --cuentas N` para una sola tanda.
 
 **La POLA MADRE y los planos de cuerpo sin cara (POV de piernas) van con Soul de Higgsfield** (0,12 créditos, el look
 más real) → [recetas/higgsfield.md](recetas/higgsfield.md). Si `modo.py` dice «Higgsfield: a mano», van como tarjeta
@@ -160,6 +174,7 @@ Para sumar al centro de control cualquier carpeta (o si no abre): `"$PY" "$H/tab
 | Una imagen sale con el producto de otro o con la persona de la referencia | La referencia de encuadre metió de más: aclarar «copiá SOLO el encuadre y la pose» o recortar el cuadro guía |
 | Sale con franjas arriba y abajo | Una referencia no es 9:16: recortarla a 9:16 antes |
 | Sale con una interfaz de app (usuario, íconos) | Recortar arriba y abajo manteniendo 9:16 y sacar del prompt palabras como WhatsApp, Instagram o historia |
+| Modo flow: una cuenta dice «Flow no le abrió el inicio» (código 10) | Es una cuenta que nunca entró a Flow: `cuentas.py abrir <cuenta>`, la persona toca «Crear con Google Flow» y acepta |
 | Modo flow: no llega nada o dice `UNUSUAL_ACTIVITY` | Flow marcó la cuenta: esperar 30-60 min. Mientras, se puede seguir en modo manual con las tarjetas (`manual.py prompts`) |
 | Cambió algo de Flow y nada anda | Avisarle a Jeis con el mensaje exacto. El modo manual sigue andando siempre |
 

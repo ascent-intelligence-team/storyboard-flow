@@ -31,11 +31,17 @@ reparten por función (gancho con gancho, prueba con prueba, oferta con oferta) 
 
 Nunca se copia: el texto de la otra marca en pantalla, su logo, su producto, ni una persona real reconocible.
 
-**La persona también se adapta (14-12 Jeis, incidente G17):** el físico del que habla es parte del mensaje. **El
-creador tiene que verse como el resultado que promete el producto.** Si el producto promete bajar la panza o dar
-energía, el vocero nunca puede verse obeso ni destruido, aunque la referencia sea así: estaría diciendo que el producto
-no funciona. Se calca el formato (lugar, trípode, plano, sin remera…) y se adapta el cuerpo (en el G17: grandote, ancho
-y en forma, tipo ex rugbier, panza chica como mucho). Esto se decide en la ficha, antes de generar una sola imagen.
+**La persona también se adapta (14-12 Jeis, incidente G17):** el físico del que habla es parte del mensaje.
+Primero, **entender para qué está ese cuerpo en el guion**:
+- **Si es identificación** («si sos un tipo grandote con panza cervecera, esto es para vos»): el que mira tiene que
+  verse en él. **Se mantiene el tipo de cuerpo** y se le saca solo lo que lo hace ver mal: descuido, lástima,
+  exageración. En el G17: un grandote de verdad, con panza cervecera moderada, pero sano, contento y con energía.
+- **Si es el resultado** (el que ya usó el producto y le funcionó): se tiene que ver como lo que promete el producto.
+
+**Los dos extremos están mal.** Un vocero obeso o destruido para un producto que baja la panza dice «no funciona».
+Pero pasarse al otro lado (marcado, con abdominales) rompe la identificación y contradice el guion. En el G17 pasaron
+los dos errores. Se calca el formato de la referencia (lugar, trípode, plano, sin remera…), el texto del guion no se
+toca, y el cuerpo se decide en la ficha, antes de generar una sola imagen.
 
 ## 1 · Analizar fino
 

@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.3.6 · 14-12-2026
+
+- **G17, segundo error**: al corregir el creador obeso se pasó a uno marcado con abdominales, que rompía la identificación del guion. La regla ahora dice primero para qué está ese cuerpo en el guion: si es identificación, se mantiene el tipo de cuerpo sin lo que lo hace ver mal (grandote, panza moderada, sano y con energía); si es el resultado, se ve como lo que promete el producto. Ni obeso ni fitness.
+
 ## 3.3.5 · 14-12-2026
 
 - **Reglas de Jeis del 12 y 14-12 que estaban solo en su máquina, ahora para todo el equipo** (solo las que no estaban): producto con la luz real de la escena (nunca pegado), productos de al lado con marca creíble (nunca genéricos), el frasco 3D exacto como referencia en escenas Pixar, composición 9:16 de borde a borde, casas vividas pero ordenadas, clips rechazados por «políticas» y dos mañas de Soul.

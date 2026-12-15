@@ -45,10 +45,10 @@ producto, oferta).
   adaptación fiel, ver `adaptacion-fiel.md`
 **Cuidado (compliance):** lo que no se promete (curar enfermedades), antes/después, marcas de terceros
 **Coherencia persona ↔ producto:** cómo se tiene que ver el que habla para que encarne el resultado del producto
-(ver `adaptacion-fiel.md`). Si el guion describe un cuerpo que lo contradice («110 kilos, panza cervecera» para un
-producto que baja la panza), **se marca acá y se le pregunta a la persona antes de generar**, con opciones: a) persona
-en forma y la persona decide si cambia el texto (Claude nunca lo cambia solo, Regla Nº 1); b) punto medio: grandote,
-con algo de panza, pero sano y con energía; c) un «antes» y un «después», si el formato lo permite
+(ver `adaptacion-fiel.md`). Primero, para qué está ese cuerpo en el guion: si es **identificación** con el público, se
+mantiene el tipo de cuerpo sin lo que lo hace ver mal (G17: grandote con panza moderada, sano y con energía; ni obeso
+ni marcado); si es **el resultado**, se ve como lo que promete el producto. Si hay dudas, **se pregunta antes de
+generar**. El texto del guion no se toca (Regla Nº 1)
 **Choques:** si la referencia hace A y el guion pide B, **manda el guion** (y se dice)
 ```
 

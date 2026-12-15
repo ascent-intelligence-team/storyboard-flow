@@ -50,6 +50,8 @@ conectó la cuenta del equipo: Configuración de Claude → Conectores → Higgs
   Nano Banana, con la elegida de referencia) y se cambia solo lo pedido. No se generan personas nuevas de cero: cada
   tanda nueva aleja más del resultado (14-12, G17: hicieron falta 6 tandas y ~30 imágenes; editando la elegida salió
   al primer intento).
+- **Soul, otras mañas (12-12):** «cara hinchada» sale como golpeado → «cara un poco abotargada de la mañana, piel sana,
+  sin moretones»; a veces mete la barra de estado del celular aunque se prohíba → recortar arriba y abajo manteniendo 9:16.
 - **Soul exagera el peso:** con «big», «robust», «heavy» o «large» saca gente obesa aunque se pida «en forma». Para un
   cuerpo grande pero sano: «broad-shouldered, athletic build, flat stomach», o editar con Nano Banana.
 

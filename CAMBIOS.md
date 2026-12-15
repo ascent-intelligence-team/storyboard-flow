@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.3.5 · 14-12-2026
+
+- **Reglas de Jeis del 12 y 14-12 que estaban solo en su máquina, ahora para todo el equipo** (solo las que no estaban): producto con la luz real de la escena (nunca pegado), productos de al lado con marca creíble (nunca genéricos), el frasco 3D exacto como referencia en escenas Pixar, composición 9:16 de borde a borde, casas vividas pero ordenadas, clips rechazados por «políticas» y dos mañas de Soul.
+
 ## 3.3.4 · 14-12-2026
 
 - **Lecciones del incidente G17 (creador obeso)**: la persona que habla tiene que verse como el resultado que promete el producto (se calca el formato, se adapta el cuerpo); la ficha lo revisa y, si el guion describe otro cuerpo, se pregunta antes de generar; para corregir una cara elegida se edita esa imagen en vez de generar personas nuevas; Soul exagera el peso con «big/robust/heavy»; no se muestran imágenes con fallas visibles.

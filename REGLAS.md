@@ -47,6 +47,11 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 
 | Error | Cómo se evita |
 |---|---|
+| El frasco se veía recortado y pegado en la escena (14-12) | Pedir el producto con la luz real de la escena: reflejos, sombra de contacto con la superficie, el ambiente reflejado en el vidrio |
+| Productos de al lado genéricos (frasco blanco, caja lisa) que delatan que es IA (14-12) | Que parezcan de farmacia reales: marca inventada creíble, diseño, colores y textos. Nunca marcas reales |
+| En escenas 3D/Pixar el frasco salía pegado (con la foto real) u otro frasco (sin foto) (14-12) | Primero se genera el frasco exacto renderizado en 3D con luz cálida (a partir de `producto.png`) y esa imagen es la referencia del producto en todas las escenas 3D |
+| Una escena cuadrada en una franja, con fondo vacío arriba y abajo (14-12) | Pensar la imagen para 9:16 de borde a borde: el sujeto llena el alto del cuadro |
+| Casas vacías y blancas (no parece la casa de nadie) o desordenadas con ropa tirada | La casa se ve vivida pero ordenada: nombrar en el prompt 3 o 4 objetos concretos (cuadros o fotos enmarcadas, biblioteca, lámpara de pie, manta en el sillón, plantas) |
 | Se propuso un creador obeso para un producto que promete bajar la panza (14-12, MenLab G17): se copió el físico de la referencia y del guion al pie de la letra | La persona encarna el resultado del producto: se calca el formato, se adapta el cuerpo. Se decide en la ficha y, si el guion describe otro cuerpo, se pregunta antes de generar (`entender.md`, `adaptacion-fiel.md`). Para corregir una cara elegida, se edita esa imagen, no se generan personas nuevas |
 | Imágenes de apoyo que se veían falsas, como de stock, y en lugares baratos (14-12) | Decirlo en el prompt: foto común de celular, nada de look de stock ni de catálogo; lugar de clase media alta cuidado y creíble. Se corrige el prompt y se repite esa imagen |
 | Tres brazos (sostiene el celular y además señala) | El prompt dice **qué hace cada mano**: «una mano sostiene el celular, fuera de cuadro; la otra sostiene el frasco». En selfies de espejo: «exactamente dos brazos». |

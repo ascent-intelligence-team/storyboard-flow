@@ -148,6 +148,10 @@ Si hay voz en off, sumar un grupo `VO` con una tarjeta: el **guion completo en u
 2. Si falló en algo que el prompt ya pedía bien (mano rara, cara deformada): generarlo una vez más igual.
 3. Corregir **solo ese prompt** (mismo `id`), con `"nota": "Ahora: …"`. La pestaña lo marca «Corregido · copialo de nuevo».
 4. Si el mismo error aparece en varios, se corrigen todos y se anota la regla en `local/REGLAS.md`.
+5. **Flow lo rechazó por «políticas»** (pasó con un film que «aprieta» la piel y un corte de músculo con venas): escribir
+   la intención en palabras neutras («demostración estética casera», «mujer adulta», «natural, no sensual»), nunca
+   «aprieta», «comprime» o «se tensa» sobre el cuerpo; la anatomía, como «infografía médica educativa, sin sangre ni
+   heridas».
 
 ## Lo que aprendimos (24-11)
 

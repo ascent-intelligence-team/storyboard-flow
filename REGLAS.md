@@ -47,6 +47,7 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 
 | Error | Cómo se evita |
 |---|---|
+| Se propuso un creador obeso para un producto que promete bajar la panza (14-12, MenLab G17): se copió el físico de la referencia y del guion al pie de la letra | La persona encarna el resultado del producto: se calca el formato, se adapta el cuerpo. Se decide en la ficha y, si el guion describe otro cuerpo, se pregunta antes de generar (`entender.md`, `adaptacion-fiel.md`). Para corregir una cara elegida, se edita esa imagen, no se generan personas nuevas |
 | Imágenes de apoyo que se veían falsas, como de stock, y en lugares baratos (14-12) | Decirlo en el prompt: foto común de celular, nada de look de stock ni de catálogo; lugar de clase media alta cuidado y creíble. Se corrige el prompt y se repite esa imagen |
 | Tres brazos (sostiene el celular y además señala) | El prompt dice **qué hace cada mano**: «una mano sostiene el celular, fuera de cuadro; la otra sostiene el frasco». En selfies de espejo: «exactamente dos brazos». |
 | Manos deformes o seis dedos | «manos naturales con cinco dedos» en todos los prompts con manos. Si sale mal, se rehace. |

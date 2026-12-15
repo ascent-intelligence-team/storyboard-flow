@@ -31,6 +31,12 @@ reparten por función (gancho con gancho, prueba con prueba, oferta con oferta) 
 
 Nunca se copia: el texto de la otra marca en pantalla, su logo, su producto, ni una persona real reconocible.
 
+**La persona también se adapta (14-12 Jeis, incidente G17):** el físico del que habla es parte del mensaje. **El
+creador tiene que verse como el resultado que promete el producto.** Si el producto promete bajar la panza o dar
+energía, el vocero nunca puede verse obeso ni destruido, aunque la referencia sea así: estaría diciendo que el producto
+no funciona. Se calca el formato (lugar, trípode, plano, sin remera…) y se adapta el cuerpo (en el G17: grandote, ancho
+y en forma, tipo ex rugbier, panza chica como mucho). Esto se decide en la ficha, antes de generar una sola imagen.
+
 ## 1 · Analizar fino
 
 ```bash
@@ -63,6 +69,9 @@ paleta de 3 a 5 colores, luz, fondo, proporciones del personaje, ojos y boca) y 
 - Las transiciones de la referencia se anotan para el editor (van en edición).
 
 ## 4 · Antes de mostrar
+
+Filtrar primero: no se le muestra a la persona ninguna imagen con fallas visibles (panza al aire si no se pidió, texto
+inventado, celular en la mano sin motivo, interfaz de app, cuerpo que contradice el producto). Se descarta y se repite.
 
 Ver cada plano de la referencia al lado de su imagen (vista «Plano por plano» del centro de control): que se
 reconozca la referencia, y que se vea nuestro producto bien usado.

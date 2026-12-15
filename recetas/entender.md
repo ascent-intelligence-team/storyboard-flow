@@ -44,6 +44,11 @@ producto, oferta).
   y CALCAR / ADAPTAR / REEMPLAZAR con el porqué · movimiento (de `frames/planoN_mov.jpg`). La referencia es la base:
   adaptación fiel, ver `adaptacion-fiel.md`
 **Cuidado (compliance):** lo que no se promete (curar enfermedades), antes/después, marcas de terceros
+**Coherencia persona ↔ producto:** cómo se tiene que ver el que habla para que encarne el resultado del producto
+(ver `adaptacion-fiel.md`). Si el guion describe un cuerpo que lo contradice («110 kilos, panza cervecera» para un
+producto que baja la panza), **se marca acá y se le pregunta a la persona antes de generar**, con opciones: a) persona
+en forma y la persona decide si cambia el texto (Claude nunca lo cambia solo, Regla Nº 1); b) punto medio: grandote,
+con algo de panza, pero sano y con energía; c) un «antes» y un «después», si el formato lo permite
 **Choques:** si la referencia hace A y el guion pide B, **manda el guion** (y se dice)
 ```
 

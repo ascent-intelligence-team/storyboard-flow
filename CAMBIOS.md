@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.3.4 · 14-12-2026
+
+- **Lecciones del incidente G17 (creador obeso)**: la persona que habla tiene que verse como el resultado que promete el producto (se calca el formato, se adapta el cuerpo); la ficha lo revisa y, si el guion describe otro cuerpo, se pregunta antes de generar; para corregir una cara elegida se edita esa imagen en vez de generar personas nuevas; Soul exagera el peso con «big/robust/heavy»; no se muestran imágenes con fallas visibles.
+
 ## 3.3.3 · 14-12-2026
 
 - **Modo «semimanual»** (`modo.py semimanual`): las imágenes las genera Claude solo en Flow; la POLA MADRE (Higgsfield) y los videos, a mano con tarjetas. Alcanza con decirle al chat «pasemos a semimanual».

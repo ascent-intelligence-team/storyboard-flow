@@ -35,7 +35,8 @@ SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/
   automático (`flow`: Claude genera solo en Flow). Quien ya generaba en automático antes de la 3.0 sigue en automático;
   una instalación nueva arranca en manual. No se le pregunta: se usa el que está.
   Si la persona pide cambiar («pasame a modo manual», «quiero el automático»): `"$PY" "$H/modo.py" manual` o
-  `"$PY" "$H/modo.py" automatico`, y avisarle en una línea. Puede cambiar cuando quiera, también a mitad de un trabajo.
+  `"$PY" "$H/modo.py" automatico`, y avisarle en una línea. **«Semimanual»** (imágenes solas en Flow; Higgsfield y
+  videos a mano): `"$PY" "$H/modo.py" semimanual`. Puede cambiar cuando quiera, también a mitad de un trabajo.
 
 ### La memoria del trabajo: `notas.md` (14-12 Jeis)
 

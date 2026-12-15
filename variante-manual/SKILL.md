@@ -143,9 +143,10 @@ Una página en su computadora: **http://localhost:8794**. Arriba de cada trabajo
 
 ## 4b · Imágenes en automático (opcional)
 
-Solo si la persona lo pide o ya hizo un par de trabajos a mano sin problemas:
+Solo si la persona lo pide o ya hizo un par de trabajos a mano sin problemas. Es el modo **semimanual** («pasemos a
+semimanual»): las imágenes las genera Claude solo en Flow; la POLA MADRE (Higgsfield) y los videos siguen a mano.
 
-1. `"$PY" "$H/modo.py" automatico`
+1. `"$PY" "$H/modo.py" semimanual` (o `automatico`, que es lo mismo para las imágenes)
 2. `"$PY" "$H/doctor.py" --sesion` → si falta iniciar sesión: `"$PY" "$H/cuentas.py" entrar <perfil>` en segundo
    plano; se abre Chrome y la persona entra con **su** cuenta de Google. Claude nunca escribe una clave.
 3. Desde ahí, las tandas de imágenes van con `"$PY" "$H/flow.py" "<trabajo>/tanda.json"` en segundo plano (abre Flow

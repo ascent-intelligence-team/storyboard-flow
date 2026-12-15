@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.3.3 · 14-12-2026
+
+- **Modo «semimanual»** (`modo.py semimanual`): las imágenes las genera Claude solo en Flow; la POLA MADRE (Higgsfield) y los videos, a mano con tarjetas. Alcanza con decirle al chat «pasemos a semimanual».
+
 ## 3.3.2 · 14-12-2026
 
 - **La skill se actualiza y se acuerda sola en cada chat** (`gancho.py`): un gancho de Claude Code que `actualizar.py` deja puesto en cada máquina. En cada mensaje busca versión nueva; si la skill cambió desde que ese chat la leyó (aunque esté abierto desde ayer), el chat relee SKILL.md y REGLAS.md antes de responder. Cuando el chat se resume, le llegan las notas del trabajo (`notas.md`). Nadie tiene que pedirle nada al chat.

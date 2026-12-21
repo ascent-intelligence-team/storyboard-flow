@@ -47,6 +47,17 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 
 | Error | Cómo se evita |
 |---|---|
+| El storyboard se mostró desordenado, mezclado (20-12) | Todo va en el orden del video: `"plano": n` en cada prompt de la tanda. El centro de control, las tarjetas y la hoja salen solos en ese orden. Nunca por hora de llegada ni por abecedario |
+| Se le dio a la persona «la hoja completa» en vez del centro de control (20-12) | La hoja es para que revise Claude. La persona mira, elige y pide cambios en el centro de control: siempre el link, nunca la hoja |
+| Imágenes con subtítulos o texto encima, copiados de la referencia (20-12) | Si el cuadro guía tiene subtítulos o carteles, recortarlo o no usarlo, y decir «sin subtítulos ni texto en pantalla». Si igual salen, se repiten antes de mostrarlas |
+| Al repetir la POLA MADRE, Claude la pasó a Flow sin preguntar (20-12) | La creadora va sí o sí en Higgsfield, también al repetirla o corregirla. `flow.py` se niega (código 11). Solo va a Flow si la persona lo pide con sus palabras |
+| Se generó todo con una sola cuenta teniendo varias conectadas (21-12) | Nunca `--perfil` salvo que la persona pida una cuenta puntual: la tanda usa todas las libres y dice cuáles |
+| Se nombraron las cuentas con nombres inventados (20-12) | A la persona, cada cuenta por su Gmail |
+| El automático falló y la persona quedó esperando, sin el centro de control para seguir a mano (20-12) | `flow.py` deja las tarjetas de lo que falta y el link «PARA SEGUIR A MANO YA»: se le da en ese mismo mensaje |
+| Con voz en off, un clip largo por frase: lento y aburrido (Nyxelia G2 y G3, 21-12) | Un plano por pedazo de frase, uno cada 1 a 3 s (`entender.md` §5). Nyxelia G1: 36 planos para 75 s |
+| Reflejos sin sentido: ella de perfil y el reflejo de frente (21-12) | Espejo o vidrio siempre por encima del hombro: la nuca desenfocada adelante y la cara solo en el reflejo, haciendo el mismo gesto. Sin espejos de fondo si no hacen falta |
+| La creadora «carismática» salió a carcajadas (21-12) | En la POLA MADRE no pedir «carismática», risa ni emoción fuerte: expresión tranquila y agradable, como en la plantilla. La emoción se pone en cada escena |
+| El 2x1 mostrado con dos potes cuando la web vende uno; precio del guion distinto al de la web (21-12) | Mirar la web del producto en la ficha. Se muestra lo que la web vende de verdad; si no coincide con el guion, se le pregunta a la persona |
 | El frasco se veía recortado y pegado en la escena (14-12) | Pedir el producto con la luz real de la escena: reflejos, sombra de contacto con la superficie, el ambiente reflejado en el vidrio |
 | Productos de al lado genéricos (frasco blanco, caja lisa) que delatan que es IA (14-12) | Que parezcan de farmacia reales: marca inventada creíble, diseño, colores y textos. Nunca marcas reales |
 | En escenas 3D/Pixar el frasco salía pegado (con la foto real) u otro frasco (sin foto) (14-12) | Primero se genera el frasco exacto renderizado en 3D con luz cálida (a partir de `producto.png`) y esa imagen es la referencia del producto en todas las escenas 3D |

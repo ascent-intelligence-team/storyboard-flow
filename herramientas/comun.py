@@ -187,6 +187,81 @@ def descanso(lista=None):
     return out
 
 
+def natural(s):
+    """Clave para ordenar nombres como una persona: H2 antes que H10, 01b después de 01."""
+    return [(0, int(x), "") if x.isdigit() else (1, 0, x.lower()) for x in re.findall(r"\d+|\D+", str(s))]
+
+
+def orden_tanda(base):
+    """id -> posición en el storyboard (21-12 Jeis: todo se muestra y se entrega EN ORDEN, nunca por hora de llegada).
+    Manda el «plano» de cada prompt; a igual plano (o sin plano), el orden en que Claude lo escribió en la tanda."""
+    filas = []
+    try:
+        archivos = sorted(Path(base).glob("*.json"), key=lambda p: p.stat().st_mtime)
+    except OSError:
+        return {}
+    visto, primera = {}, None   # primera = la primera tanda que trae «plano» (lo anterior sin plano es la creadora: va antes)
+    for nf, f in enumerate(archivos):
+        try:
+            if f.stat().st_size > 2_000_000:
+                continue
+            d = leer_json(f)
+        except OSError:
+            continue
+        for pos, p in enumerate(d.get("prompts", []) if isinstance(d, dict) and isinstance(d.get("prompts"), list) else []):
+            if not isinstance(p, dict) or p.get("id") is None:
+                continue
+            i, pl = str(p["id"]), p.get("plano")
+            if i in visto and pl is None:
+                continue           # una tanda de repetición sin «plano» no le cambia el lugar
+            if pl is not None and primera is None:
+                primera = nf
+            visto[i] = (1 if pl is not None else (0 if primera is None else 2), natural(pl) if pl is not None else [],
+                        nf if pl is None else 0, pos)
+    for i, k in visto.items():
+        filas.append((k, natural(i), i))
+    return {i: n for n, (_, _, i) in enumerate(sorted(filas), 1)}
+
+
+def en_orden(base, archivos, id_de=None):
+    """Los archivos (rutas o nombres) en el orden del storyboard; lo que no es de ningún plano, al final por nombre."""
+    orden = orden_tanda(base)
+    id_de = id_de or (lambda n: re.sub(r"_\d+$", "", Path(n).stem))
+    return sorted(archivos, key=lambda a: (orden.get(id_de(a), 10 ** 6), natural(Path(a).name)))
+
+
+def correo(perfil):
+    """El Gmail con el que esa cuenta inició sesión (lo guarda Chrome en su perfil), o «» si todavía no entró.
+    21-12 Jeis: a la persona se le dice SIEMPRE el Gmail, nunca el nombre interno del perfil."""
+    try:
+        from gflow_cli import auth
+        d = leer_json(Path(auth.profile_dir(perfil)) / "Default" / "Preferences")
+        for a in d.get("account_info", []) if isinstance(d, dict) else []:
+            if isinstance(a, dict) and "@" in str(a.get("email", "")):
+                return a["email"]
+    except Exception:  # noqa: BLE001
+        pass
+    return ""
+
+
+def cuenta(perfil):
+    """Cómo se le nombra una cuenta a la persona: su Gmail (o, si todavía no entró, «la cuenta sin iniciar sesión»)."""
+    return correo(perfil) or "cuenta sin sesión (%s)" % perfil
+
+
+def perfil_de(nombre):
+    """El perfil interno a partir de lo que diga la persona: el Gmail (entero o lo de antes de la @) o el nombre."""
+    n = str(nombre).strip().lower()
+    lista = perfiles()
+    if n in lista:
+        return n
+    for p in lista:
+        c = correo(p).lower()
+        if c and (c == n or c.split("@")[0] == n.split("@")[0]):
+            return p
+    return nombre
+
+
 def cache_dir():
     """Dónde van las miniaturas del centro de control (se puede mudar con "cache" en local/config.json)."""
     return Path(config().get("cache") or LOCAL / "cache")

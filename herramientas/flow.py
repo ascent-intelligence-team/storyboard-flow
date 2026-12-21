@@ -7,7 +7,10 @@ estado en vivo paral centro de control. Reemplaza al pegador, que dejó de andar
 «gflow run» acepta UNA referencia por imagen: cuando un prompt lleva varias (creadora + producto), se arma una sola
 imagen con todas una al lado de la otra (_refs/) y el prompt lo aclara.
 
-  <py> flow.py <tanda.json> [IDS...] [--perfil X] [--cuentas N]
+  <py> flow.py <tanda.json> [IDS...] [--cuentas N] [--perfil X] [--madre-en-flow]
+
+--perfil X: SOLO si la persona pide una cuenta puntual. Sin eso, la tanda usa TODAS las cuentas libres (21-12 Jeis).
+--madre-en-flow: solo con el ok explícito de la persona. La POLA MADRE va en Higgsfield, también al repetirla.
 
 VARIAS CUENTAS (14-12 Jeis): si hay más de una cuenta de Flow conectada (cuentas.py), la tanda se reparte entre las
 libres y se generan a la vez, una ventana de Chrome por cuenta. Dos tandas al mismo tiempo (dos storyboards) se
@@ -16,6 +19,11 @@ reparten las cuentas solas: una cuenta nunca genera dos tandas a la vez. --cuent
 Códigos: 0 listo · 1 faltan · 2 sin sesión · 3 cuenta marcada · 5 tanda mal escrita · 6 falta instalar · 7 no generó nada y gflow está viejo (actualizarlo) · 8 no generó nada (seguir a mano)
 · 9 ninguna cuenta libre (todas generando otra tanda o descansando)
 · 10 Flow no abrió el inicio (la cuenta no tiene la sesión de Flow iniciada: cuentas.py entrar <cuenta>)
+· 11 lo pedido es la POLA MADRE: va en Higgsfield, no en Flow
+
+Cuando no pudo generar (3, 8, 9) o quedaron faltando, deja SOLO las tarjetas de lo que falta y el link «PARA SEGUIR A
+MANO»: dárselo a la persona en ese mismo mensaje (21-12 Jeis: resolutivo, sin esperar a que lo pida).
+A la persona, las cuentas se le nombran por su Gmail (comun.cuenta), nunca por el nombre interno del perfil.
 """
 import json, os, shutil, subprocess, sys, time
 from pathlib import Path
@@ -94,6 +102,37 @@ def ocupada(p):
         return False
 
 
+def es_madre(p):
+    """La POLA MADRE (creadora nueva, sin referencia de cara) y lo marcado «donde: higgsfield» NO van en Flow."""
+    if str(p.get("donde", "")).lower() == "higgsfield":
+        return True
+    t = texto(p).lstrip().upper()
+    return t.startswith("POLA MADRE") and not p.get("refs")
+
+
+def por_que_no(p):
+    """Por qué una cuenta no entra en esta tanda (para decírselo a la persona), o «» si está libre."""
+    if not cuenta_lista(p):
+        return "no inició sesión"
+    if ocupada(p):
+        return "está generando otra tanda"
+    d = dict(comun.descanso())
+    if p in d:
+        return "descansa hasta las %s (Flow la frenó)" % time.strftime("%H:%M", time.localtime(d[p]))
+    return ""
+
+
+def a_mano(tanda, ids):
+    """Deja las tarjetas de lo que falta y devuelve el link directo, para seguir a mano sin esperar."""
+    try:
+        import contextlib, io, manual
+        with contextlib.redirect_stdout(io.StringIO()):
+            manual.cmd_prompts(str(tanda), set(ids))
+        return "%s&vista=tarjetas" % comun.asegurar_tablero(Path(tanda).parent)
+    except Exception as e:  # noqa: BLE001
+        return "(no pude armar las tarjetas: %s → manual.py prompts \"%s\")" % (str(e)[:80], tanda)
+
+
 def landing(log):
     """Flow mandó la cuenta a su página pública: la cuenta no está habilitada/estrenada en Flow (no lo arregla gflow)."""
     return "public landing page" in log or "flow.google.com/about" in log
@@ -105,7 +144,7 @@ def motivo_cuenta(log, p):
         return "Flow la frenó por actividad inusual. No hay que hacer nada: descansa 30-60 min y vuelve sola"
     if "not signed in" in log.lower() or "auth login" in log.lower():
         return ("no tiene la sesión iniciada. Hay que iniciar sesión: Claude corre (en segundo plano)  cuentas.py entrar %s  "
-                "y la persona entra con esa cuenta de Google en la ventana que se abre" % p)
+                "y la persona entra con ese Gmail en la ventana que se abre" % p)
     if landing(log) or "new-project button" in log:
         return ("no tiene la sesión de Flow iniciada. Hay que iniciar sesión: Claude corre (en segundo plano)  cuentas.py "
                 "entrar %s ; la persona entra con esa cuenta de Google y, si Flow muestra «Crear con Google Flow», lo toca "
@@ -131,14 +170,29 @@ def main(a):
     cuentas = 0
     if "--cuentas" in a:
         i = a.index("--cuentas"); cuentas = int(a[i + 1]); a = a[:i] + a[i + 2:]
+    madre_ok = "--madre-en-flow" in a
+    a = [x for x in a if x != "--madre-en-flow"]
     if not a:
         print(__doc__); return 5
+    if perfil:
+        perfil = comun.perfil_de(perfil)
     tanda = Path(a[0]).resolve(); base = tanda.parent; solo = set(a[1:])
     cfg = json.loads(tanda.read_text(encoding="utf-8"))
     G = gflow_exe()
     if not G:
         print("FALTA INSTALAR: no encuentro gflow en el entorno de la skill (INSTALAR.md)"); return 6
-    prompts = [p for p in cfg["prompts"] if not solo or p["id"] in solo]
+    orden = comun.orden_tanda(base)
+    prompts = [p for _, p in sorted(enumerate(p for p in cfg["prompts"] if not solo or p["id"] in solo),
+                                    key=lambda x: (orden.get(str(x[1]["id"]), 10 ** 6), x[0]))]   # en el orden del storyboard
+    madres = [p["id"] for p in prompts if es_madre(p)] if not madre_ok else []
+    if madres:
+        print("NO VA EN FLOW: %s es la POLA MADRE (o está marcada para Higgsfield). Va SIEMPRE en Higgsfield (Soul), también "
+              "cuando se repite o se corrige: con el conector, o como tarjeta →  manual.py prompts \"%s\" %s\n"
+              "  Pasarla a Flow solo si la persona lo pide con sus palabras (entonces: --madre-en-flow). Nunca por cuenta propia."
+              % (" ".join(madres), tanda, " ".join(madres)), flush=True)
+        prompts = [p for p in prompts if p["id"] not in madres]
+        if not prompts:
+            return 11
     count = int(cfg.get("count", 2)); out_rel = cfg.get("out", "sb"); out = base / out_rel; out.mkdir(exist_ok=True)
     filas = []
     for p in prompts:
@@ -164,11 +218,18 @@ def main(a):
         print("SIN SESIÓN: ninguna cuenta inició sesión en Flow todavía (%s). Claude corre en segundo plano  cuentas.py entrar %s"
               "  y la persona entra con su cuenta de Google" % (", ".join(comun.perfiles()), comun.perfiles()[0])); return 2
     if not perfiles:
-        libres = comun.descanso()
-        print("SIN CUENTA LIBRE: todas las cuentas de Flow están generando otra tanda o descansando%s. Esperar o seguir a mano."
-              % ("" if not libres else " (descansan: %s)" % ", ".join(p for p, _ in libres)))
+        print("SIN CUENTA LIBRE: ninguna cuenta de Flow puede generar ahora.")
+        for p in ([perfil] if perfil else comun.perfiles()):
+            print("  · %s: %s" % (comun.cuenta(p), por_que_no(p) or "libre"))
+        print("PARA SEGUIR A MANO YA (sin esperar): %s" % a_mano(tanda, [p["id"] for p in prompts]))
         return 9
-    est = {"tanda": tanda.name, "titulo": cfg.get("titulo", ""), "perfil": " + ".join(perfiles), "carpeta": out_rel,
+    nombre = {p: comun.cuenta(p) for p in comun.perfiles() + perfiles}
+    fuera = [(p, por_que_no(p)) for p in comun.perfiles() if p not in perfiles]
+    print("CUENTAS de esta tanda (%d): %s" % (len(perfiles), ", ".join(nombre[p] for p in perfiles)), flush=True)
+    for p, m in fuera:
+        print("  no entra %s: %s" % (nombre[p], m or ("la tanda tiene %d imagen%s y no hace falta" % (len(filas), "" if len(filas) == 1 else "es")
+                                                     if len(filas) <= len(perfiles) else "el tope es %d cuenta%s (cuentas.py usar 0 = todas)" % (len(perfiles), "" if len(perfiles) == 1 else "s"))), flush=True)
+    est = {"tanda": tanda.name, "titulo": cfg.get("titulo", ""), "perfil": " + ".join(nombre[p] for p in perfiles), "carpeta": out_rel,
            "count": count, "inicio": time.time(), "fin": None, "fase": "pegando",
            "mensaje": "Generando en Flow con %d cuenta%s (%s ventana%s visible%s, no las cierres)…" % (
                len(perfiles), "s" if len(perfiles) > 1 else "", "una" if len(perfiles) == 1 else len(perfiles),
@@ -215,7 +276,7 @@ def main(a):
             grupos[cuentas_ronda[k % len(cuentas_ronda)]].append(f)
         grupos = {p: fs for p, fs in grupos.items() if fs}
         if len(grupos) > 1:
-            print("Generando con %d cuentas a la vez: %s" % (len(grupos), ", ".join("%s (%d)" % (p, len(fs)) for p, fs in grupos.items())), flush=True)
+            print("Generando con %d cuentas a la vez: %s" % (len(grupos), ", ".join("%s (%d)" % (nombre.get(p, p), len(fs)) for p, fs in grupos.items())), flush=True)
         procs = {}
         for p, fs in grupos.items():
             for f in fs:
@@ -258,8 +319,8 @@ def main(a):
     if anduvieron and caidas and faltan_filas:
         for p in caidas:
             problemas[p] = motivo_cuenta(salidas[p], p)
-            print("La cuenta «%s» no generó: %s" % (p, problemas[p]), flush=True)
-        print("Repito %s con %s…" % (" ".join(f["output_filename"] for f in faltan_filas), ", ".join(anduvieron)), flush=True)
+            print("La cuenta %s no generó: %s" % (nombre.get(p, p), problemas[p]), flush=True)
+        print("Repito %s con %s…" % (" ".join(f["output_filename"] for f in faltan_filas), ", ".join(nombre.get(p, p) for p in anduvieron)), flush=True)
         salidas.update(ronda(anduvieron, faltan_filas))
     total = sum(x["llegaron"] for x in est["prompts"])
     def cerrar():
@@ -283,7 +344,8 @@ def main(a):
             comun.ritmo_anotar(p, marcada=True)
         if faltan and not total:
             if marcadas and len(marcadas) == len(perfiles):
-                print("CUENTA MARCADA por Flow (%s): esperar 30-60 min y repetir %s" % (", ".join(marcadas), " ".join(faltan))); return 3
+                print("CUENTA MARCADA por Flow (%s): esperar 30-60 min y repetir %s" % (", ".join(nombre.get(p, p) for p in marcadas), " ".join(faltan)))
+                print("PARA SEGUIR A MANO YA (sin esperar): %s" % a_mano(tanda, faltan)); return 3
             if sin_sesion and len(sin_sesion) == len(perfiles):
                 print("SIN SESIÓN en %s: iniciar sesión → Claude corre en segundo plano  cuentas.py entrar <cuenta>  y la persona entra con esa cuenta" % ", ".join(sin_sesion)); return 2
             tiene, ultima = comun.gflow_novedad(forzar=True)
@@ -303,17 +365,20 @@ def main(a):
                       "  2º Solo si con la nueva tampoco genera:  gflow_actualizar.py --volver  y seguir A MANO →  manual.py prompts \"%s\"\n"
                       "  Avisar a Jeis cómo salió." % (tiene, ultima, tanda))
                 return 7
-            print("FLOW NO GENERÓ NADA y gflow %s es la última. No insistir: seguir A MANO →  manual.py prompts \"%s\"   y avisar a Jeis."
-                  % (tiene, tanda))
+            print("FLOW NO GENERÓ NADA y gflow %s es la última. No insistir: seguir A MANO y avisar a Jeis." % tiene)
+            print("PARA SEGUIR A MANO YA: %s" % a_mano(tanda, faltan))
             return 8
         if marcadas:
-            print("CUENTA MARCADA por Flow: %s (descansa 30-60 min; las otras siguen)." % ", ".join(marcadas))
+            print("CUENTA MARCADA por Flow: %s (descansa 30-60 min; las otras siguen)." % ", ".join(nombre.get(p, p) for p in marcadas))
         if sin_sesion:
             print("SIN SESIÓN en %s: iniciar sesión → Claude corre en segundo plano  cuentas.py entrar <cuenta>  y la persona entra con esa cuenta" % ", ".join(sin_sesion))
         if faltan:
-            print("FALTAN %s · llegaron %d imágenes en %.0fs. Repetir:  flow.py tanda.json %s" % (" ".join(faltan), total, time.time() - t0, " ".join(faltan))); return 1
-        print("LISTO: %d imágenes de %d prompts en %.0fs%s" % (total, len(prompts), time.time() - t0,
-                                                             " con %d cuentas" % len(perfiles) if len(perfiles) > 1 else "")); return 0
+            print("FALTAN %s · llegaron %d imágenes en %.0fs. Repetir:  flow.py tanda.json %s" % (" ".join(faltan), total, time.time() - t0, " ".join(faltan)))
+            if marcadas:
+                print("PARA SEGUIR A MANO YA (si no quiere esperar el descanso): %s" % a_mano(tanda, faltan))
+            return 1
+        print("LISTO: %d imágenes de %d prompts en %.0fs con %s" % (total, len(prompts), time.time() - t0,
+                                                                ", ".join(nombre[p] for p in perfiles))); return 0
 
     codigo = cerrar()
     for p, log in salidas.items():
@@ -322,7 +387,7 @@ def main(a):
     if problemas:
         print("\nAVISAR A LA PERSONA (cuentas con problemas; las demás siguen generando):")
         for p, m in problemas.items():
-            print("  · la cuenta «%s»: %s." % (p, m))
+            print("  · la cuenta %s: %s." % (nombre.get(p, p), m))
     return codigo
 
 if __name__ == "__main__":

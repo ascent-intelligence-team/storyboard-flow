@@ -39,7 +39,22 @@ SF="$HOME/.claude/skills/director-ascent-manual"; H="$SF/herramientas"; PY="$(ca
 - Si dice `ACTUALIZADA`: volver a leer este archivo y REGLAS.md **antes de seguir**, y contarle en una línea qué cambió.
 - Si dice `REINSTALAR`: correr el instalador que indica y seguir.
 - Leer entero [REGLAS.md](REGLAS.md) y `local/REGLAS.md` antes de escribir un solo prompt.
-- `"$PY" "$H/modo.py"` dice cómo va Higgsfield en esta máquina: **a mano** (por defecto) o **conectado**.
+- `"$PY" "$H/modo.py"` dice el modo de esta máquina en una línea. **Mirarlo antes de cada paso** (la persona lo
+  puede haber cambiado desde el centro de control).
+
+### Los modos (21-12 Jeis: cambiar de modo tiene que ser fácil)
+
+| Modo | Imágenes (Flow) | La creadora (Higgsfield) | Videos | Comando |
+|---|---|---|---|---|
+| **Manual** («a mano», como arranca) | la persona, con tarjetas | la persona, con tarjeta | a mano | `modo.py manual` |
+| **Semimanual** («semi», «semiautomático», «automático») | **Claude solo**, con la cuenta de Google de la persona | la persona, con tarjeta | a mano | `modo.py semimanual` |
+
+- La persona cambia de modo **de dos formas, cuando quiera, también a mitad de un trabajo**: tocando **A mano / Semi**
+  arriba en el centro de control, o diciéndolo en el chat con cualquier palabra («pasemos a semi», «hacelo a mano»).
+  Claude corre el comando **sin preguntar nada** y le confirma en una línea. La primera vez en semimanual, ver §4b.
+- **Al cambiar con un trabajo empezado, lo que falta sigue con el modo nuevo, sin que lo pida**: a mano →
+  `manual.py prompts "<tanda>" <ids que faltan>` y el link al paso «1 · Generar»; a semimanual →
+  `flow.py "<tanda>" <ids que faltan>`.
 
 ### La memoria del trabajo: `notas.md` (14-12 Jeis)
 
@@ -99,7 +114,12 @@ centro de control de ese trabajo.
  ]}
 ```
 
-- Un prompt por plano de la ficha, `id` = el del plano (H1, C1, B1, CTA) y `"plano": n` en el orden de la ficha.
+- Un prompt por plano de la ficha, `id` = el del plano (H1, C1, B1, CTA) y **`"plano": n` SIEMPRE, con el número de
+  orden en que se ve en el video** (1, 2, 3…; los hooks primero). De ese número sale el orden de todo: el centro de
+  control, las tarjetas, la hoja y la generación. Opcional `"frase": "…"` con el pedazo del guion de ese plano.
+- **TODO SE MUESTRA Y SE ENTREGA EN ORDEN (21-12 Jeis: «no puede estar dando desordenado el storyboard»).** Nunca por
+  hora de llegada ni por abecedario. Si Claude nombra imágenes en el chat, también en el orden del video. Los prompts
+  de video (`prompts.json`) se escriben en el orden en que se ven.
 - Los prompts van en `"text"` con las **plantillas LOCK** de `plantillas.md`, sin reescribir las partes fijas.
 - **Cada prompt lleva solo sus referencias**: la creadora primero, el producto después; nada que no salga en cuadro.
 - La POLA MADRE (y los planos de cuerpo sin cara) llevan `"donde": "higgsfield"` y ninguna referencia.
@@ -112,6 +132,9 @@ detalle y lo que se le dice a la persona: [recetas/manual.md](recetas/manual.md)
 **La creadora nueva va primero y sola**: una tanda con solo la POLA MADRE (`"donde": "higgsfield"`), la persona la
 genera en Higgsfield → Soul y pega la elegida en la tarjeta; esa imagen se copia como `creadora.jpg` y **recién
 ahí** se escribe el resto de la tanda.
+**La POLA MADRE va SÍ O SÍ en Higgsfield, también cuando hay que repetirla o corregirla** (error del 20-12: al pedir
+repetirla, Claude la pasó a Flow sin preguntar). `flow.py` se niega a generarla (código 11); solo va a Flow si la
+persona lo pide con sus palabras.
 
 **Higgsfield conectado (opcional):** si la persona conectó el conector de Higgsfield y pide que Claude genere la
 creadora, `modo.py higgsfield conectado` y seguir [recetas/higgsfield.md](recetas/higgsfield.md). Antes de generar,
@@ -126,8 +149,11 @@ prompts de video, va el link directo a ese paso, con nombre:
 Recordarle también que en la carpeta del trabajo tiene «ABRIR CENTRO DE CONTROL.html».
 
 **Cuando la persona dice «listo»:** armar la hoja (`"$PY" "$H/hoja.py" "<trabajo>/sb" "<trabajo>/hoja.jpg"`), mirarla con
-REGLAS.md en la mano (manos, etiqueta legible y al derecho, lugar, luz, que no se vea el celular ni texto) y, si algo
-falla, corregir ese prompt y decirle cuál regenerar.
+REGLAS.md en la mano (manos, etiqueta legible y al derecho, lugar, luz, que no se vea el celular, **ni texto ni
+subtítulos**) y, si algo falla, corregir ese prompt y decirle cuál regenerar.
+**La hoja es para que revise Claude: a la persona no se le manda la hoja** (error del 20-12). La persona mira, elige y
+pide cambios en el centro de control, que ya está en orden. Con el storyboard aprobado:
+`"$PY" "$H/hoja.py" --storyboard "<trabajo>"` deja `STORYBOARD.jpg` (las aprobadas en orden, numeradas) para editar.
 
 ## 5 · El centro de control (lo que usa la persona)
 
@@ -146,13 +172,17 @@ Una página en su computadora: **http://localhost:8794**. Arriba de cada trabajo
 Solo si la persona lo pide o ya hizo un par de trabajos a mano sin problemas. Es el modo **semimanual** («pasemos a
 semimanual»): las imágenes las genera Claude solo en Flow; la POLA MADRE (Higgsfield) y los videos siguen a mano.
 
-1. `"$PY" "$H/modo.py" semimanual` (o `automatico`, que es lo mismo para las imágenes)
+1. `"$PY" "$H/modo.py" semimanual` (o la persona toca «Semi» en el centro de control)
 2. `"$PY" "$H/doctor.py" --sesion` → si falta iniciar sesión: `"$PY" "$H/cuentas.py" entrar <perfil>` en segundo
    plano; se abre Chrome y la persona entra con **su** cuenta de Google. Claude nunca escribe una clave.
 3. Desde ahí, las tandas de imágenes van con `"$PY" "$H/flow.py" "<trabajo>/tanda.json"` en segundo plano (abre Flow
    visible una vez; que no cierre esa ventana). Códigos: 0 listo · 1 faltan (repetir esos) · 2 sin sesión · 3 cuenta
    marcada (esperar 30-60 min, no insistir) · 7 y 8 no generó nada · 9 ninguna cuenta libre · 10 la cuenta no tiene
-   la sesión de Flow iniciada (`cuentas.py entrar <cuenta>` y repetir).
+   la sesión de Flow iniciada (`cuentas.py entrar <cuenta>` y repetir) · 11 es la POLA MADRE: va en Higgsfield.
+   **Resolutivo (21-12 Jeis): si el automático no puede, la persona sigue a mano en ese mismo mensaje.** Cuando
+   `flow.py` imprime «PARA SEGUIR A MANO YA: <link>» (códigos 3, 8, 9, o faltaron imágenes), ya dejó las tarjetas de
+   lo que falta: **darle ese link ahí mismo**, con una línea de qué pasó («Flow frenó la cuenta 30-60 min. Podés
+   esperar, o seguir ya a mano acá: [Abrir el centro de control](…)»). Nunca dejarla esperando.
 4. **Si sale 7 (gflow quedó viejo), primero se actualiza gflow:** decirle «Flow cambió; actualizo la herramienta, es
    un minuto», correr `"$PY" "$H/gflow_actualizar.py"` y repetir la tanda. **Solo si con la nueva tampoco genera** (o
    sale 8): `gflow_actualizar.py --volver`, decirle «seguimos a mano mientras Jeis lo arregla», correr
@@ -162,8 +192,15 @@ semimanual»): las imágenes las genera Claude solo en Flow; la POLA MADRE (Higg
 **Varias cuentas a la vez (14-12 Jeis):** con más de una cuenta de Google conectada, cada tanda se reparte entre las
 cuentas libres y se generan en simultáneo (una ventana de Chrome por cuenta): con 4 cuentas salen 2 storyboards a la
 vez. Una cuenta nunca hace dos tandas al mismo tiempo, y si una falla, lo suyo pasa solo a las que andan.
-- `"$PY" "$H/cuentas.py"` lista las cuentas y cómo está cada una (lista / falta iniciar sesión / generando / descansando).
-- **Sumar una cuenta** («sumá esta otra cuenta», «quiero usar 4 cuentas»): `cuentas.py agregar <nombre>` en segundo plano.
+- **A la persona, cada cuenta se le nombra por su Gmail** («la cuenta maria@gmail.com»), nunca por el nombre interno
+  ni por un nombre inventado (21-12 Jeis). Las herramientas ya lo imprimen así.
+- **Cada tanda usa TODAS las cuentas libres.** Nunca pasar `--perfil` salvo que la persona pida una cuenta puntual
+  (error del 21-12: se generaba todo con una sola cuenta teniendo varias conectadas). `flow.py` arranca diciendo
+  «CUENTAS de esta tanda» y por qué no entra cada una de las otras: decírselo a la persona en una línea. Una cuenta
+  que se suma mientras una tanda ya está corriendo entra recién en la tanda siguiente.
+- `"$PY" "$H/cuentas.py"` lista las cuentas (con su Gmail) y cómo está cada una (lista / falta iniciar sesión / generando / descansando).
+- **Sumar una cuenta** («sumá esta otra cuenta», «quiero usar 4 cuentas»): `cuentas.py agregar` en segundo plano (el
+  nombre interno lo pone solo). Donde un comando pide `<nombre>`, vale el Gmail.
   **Iniciar sesión** en una cuenta que ya está (no tiene sesión, se desconectó, Flow no la deja entrar):
   `cuentas.py entrar <nombre>` en segundo plano. Los dos abren Chrome solos: a la persona solo se le dice «se abrió
   Chrome, entrá con tu cuenta de Google» (la clave la escribe ella, Claude nunca); si Flow muestra «Crear con Google

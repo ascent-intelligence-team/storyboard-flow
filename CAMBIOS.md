@@ -2,6 +2,16 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.3.8 · 21-12-2026
+
+- **El storyboard, siempre en orden.** El centro de control, las tarjetas, la hoja y la generación siguen el orden del video (el `"plano"` de la tanda), con el número adelante de cada imagen. Antes salían por hora de llegada. `hoja.py --storyboard` deja `STORYBOARD.jpg`: las aprobadas en orden, numeradas y con su frase.
+- **Cambiar de modo, fácil.** Tres botones arriba en el centro de control (A mano / Semi / Auto) o decirlo en el chat con cualquier palabra. Al cambiar a mitad de un trabajo, lo que falta sigue con el modo nuevo.
+- **Las cuentas, por su Gmail.** Nunca más nombres inventados. `cuentas.py agregar` ya no pide nombre y los comandos aceptan el Gmail.
+- **Todas las cuentas a la vez, y lo dice.** Cada tanda arranca diciendo qué cuentas usa y por qué no entra cada una de las otras.
+- **La creadora (POLA MADRE), solo en Higgsfield**, también al repetirla: `flow.py` se niega a generarla en Flow salvo que la persona lo pida.
+- **Si el automático no puede, se sigue a mano en el momento:** deja las tarjetas de lo que falta y el link directo.
+- **Reglas nuevas** (reporte Nyxelia G1-G3): con voz en off, un plano por pedazo de frase; la hoja no se le manda a la persona; imágenes con subtítulos copiados de la referencia; reflejos; mirar la web del producto; prompts de video (la acción arranca ya, ropa exacta, etiqueta quieta, sin esqueletos, números en palabras para la voz).
+
 ## 3.3.7 · 21-12-2026
 
 - **La skill Editor IA también se actualiza sola.** Si la tenés instalada en una versión anterior a la 1.3.0, esta actualización la pone al día una vez (solo desde su repositorio oficial) y le deja su propio aviso automático. No hay que pedir nada. Si no la tenés, no cambia nada.

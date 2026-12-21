@@ -36,9 +36,11 @@ producto, oferta).
 **Ficha de voz fija:** el párrafo largo de la voz de la creadora (nombre de la voz, edad, registro, timbre, fonética
   del acento, velocidad, volumen, actitud y sonido de la sala; ver `prompts-video.md`). Se escribe una vez y va
   idéntica en todos los clips. Si la creadora ya tiene una ficha de voz de otro trabajo, se reusa tal cual.
-**Producto:** cuál, foto: <archivo> · dónde tiene que aparecer
+**Producto:** cuál, foto: <archivo> · dónde tiene que aparecer · **mirar la web del producto** antes: qué es la
+  oferta de verdad (si el 2x1 es UN frasco, se muestra uno) y el precio. Si la web y el guion no coinciden, se le
+  pregunta a la persona cuál va; no se elige solo
 **De la referencia se copia:** estructura (qué promete en los primeros 3 s, orden, dónde la prueba y el precio),
-  tipo de planos, ritmo · **NO se copia:** su marca, su persona, su producto
+  tipo de planos, ritmo (con voz en off: «un plano cada X s», ver §5) · **NO se copia:** su marca, su persona, su producto
 **Hooks:** H1 «…» · H2 «…» · H3 «…» (y qué cambia en el cuerpo si se usa cada uno)
 **Planos del storyboard:** tabla nº · qué se ve · cómo se graba · texto del guion · duración · plano de la referencia
   y CALCAR / ADAPTAR / REEMPLAZAR con el porqué · movimiento (de `frames/planoN_mov.jpg`). La referencia es la base:
@@ -65,3 +67,24 @@ error o no se puede prometer, se marca en «Cuidado» y se le pregunta al editor
 - Cada plano del storyboard cambia algo de verdad (lugar, distancia, forma de grabarse o acción): nunca la misma foto repetida.
 - El **CTA final** se incluye siempre como plano (producto centrado, mismo set), aunque el guion no lo detalle. Si el
   guion no trae texto de CTA, **no se inventa**: se le pregunta al editor qué dice o va sin voz.
+
+## 5 · Videos con voz en off (b-roll, animados, 3D): un plano por PEDAZO de frase (Nyxelia G1-G3, 21-12)
+
+Lo de «comprimir» (§4) es para quien **habla a cámara**. Cuando el video va con **voz en off** y las imágenes solo
+acompañan, es al revés: un clip de 5 a 10 s por frase queda lento y aburrido («escenas sueltas»). Nyxelia G1 quedó
+dinámico con 36 planos para 75 s de voz; G2 y G3, con un clip por frase, no. La diferencia se decide **acá, en la
+ficha**, antes del storyboard:
+
+1. **Medir el ritmo de la referencia.** `analizar_ref.py` ya da los planos: duración ÷ cantidad de planos = segundos
+   por plano (casi siempre entre 1,5 y 3). Ese número va en la ficha: «Ritmo: un plano cada X s».
+2. **Partir el guion en pedazos de frase**, no en frases. Cada pedazo de 1 a 3 s lleva SU plano.
+   «Si se te están marcando las arrugas, / mirá lo que pasa / cuando cambiás tus cremas por NYXELIA.» = 3 planos.
+   Las palabras no se tocan (Regla Nº 1): juntando los pedazos tiene que salir el guion palabra por palabra.
+3. **Cuántos planos van:** duración de la voz ÷ 2,5. Para 75 s, de 30 a 36. Si salen 15, está mal.
+4. **Variar el tipo de plano** dentro de cada frase: general → macro (ojo, mano, piel) → producto o acción. Nunca dos
+   planos seguidos iguales.
+5. **Arco visual:** si hay antes y después, cada plano dice en qué etapa está (ANTES, SEMANA 3, DESPUÉS) y la piel,
+   la luz y el gesto lo muestran.
+6. **Cada plano hace algo** (barre las cremas, abre las cortinas, guiña). Nada de «se queda mirando».
+7. En la tanda, `"plano"` con el orden del video y `"frase"` con su pedazo: así el centro de control y la hoja
+   `STORYBOARD.jpg` salen en orden y con la frase debajo.

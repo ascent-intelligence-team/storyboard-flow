@@ -3,7 +3,12 @@
 
   <python de la skill> hoja.py <carpeta_de_imagenes> <salida.jpg> [columnas]
   <python de la skill> hoja.py --ultima <trabajo> [salida.jpg]     solo lo que trajo la última tanda (estado.json)
-  <python de la skill> hoja.py --elegidas <trabajo> [salida.jpg]   solo lo elegido en el tablero (seleccion.json)"""
+  <python de la skill> hoja.py --elegidas <trabajo> [salida.jpg]   solo lo elegido en el tablero (seleccion.json)
+  <python de la skill> hoja.py --storyboard <trabajo> [salida.jpg] el storyboard APROBADO en orden, numerado y con la
+                                                                   frase de cada plano → «STORYBOARD.jpg» (para el editor)
+
+Todas salen EN EL ORDEN DEL STORYBOARD (el «plano» de la tanda), nunca por nombre ni por hora (21-12 Jeis).
+La hoja es para que Claude revise: a la persona se le muestra el centro de control, no la hoja."""
 import sys
 from pathlib import Path
 
@@ -27,18 +32,50 @@ def fuente(t, negrita=True):
         return ImageFont.load_default()
 
 
-def hoja(archivos, salida, cols=0):
+def frases_de(base):
+    """id -> la frase del guion de ese plano («frase» o «guion» en la tanda), para la hoja del storyboard."""
+    out = {}
+    for f in sorted(Path(base).glob("*.json"), key=lambda p: p.stat().st_mtime):
+        d = comun.leer_json(f)
+        for p in d.get("prompts", []) if isinstance(d, dict) and isinstance(d.get("prompts"), list) else []:
+            if isinstance(p, dict) and (p.get("frase") or p.get("guion")):
+                out[str(p.get("id"))] = str(p.get("frase") or p.get("guion"))
+    return out
+
+
+def partir(d, texto, f, ancho, lineas):
+    """El texto en renglones que entran en ese ancho (como mucho «lineas», con … si sobra)."""
+    out, ren = [], ""
+    for pal in texto.split():
+        prueba = (ren + " " + pal).strip()
+        if d.textlength(prueba, font=f) <= ancho or not ren:
+            ren = prueba
+        else:
+            out.append(ren); ren = pal
+    out.append(ren)
+    if len(out) > lineas:
+        out = out[:lineas]; out[-1] = out[-1][:max(0, len(out[-1]) - 1)] + "…"
+    return out
+
+
+def hoja(archivos, salida, cols=0, base=None, numerar=False):
     archivos = [Path(a) for a in archivos if Path(a).suffix.lower() in comun.IMAGEN and Path(a).is_file()]
     if not archivos:
         print("no hay imágenes para la hoja")
         return 1
+    orden, frases = {}, {}
+    if base:
+        archivos = [Path(a) for a in comun.en_orden(base, archivos)]
+        orden = comun.orden_tanda(base)
+        frases = frases_de(base) if numerar else {}
     cols = cols or min(8, max(3, round(len(archivos) ** 0.5 * 1.4)))
     W, A, R = 270, 480, 26
+    P = 62 if frases else 0   # lugar para la frase debajo de cada imagen
     filas = (len(archivos) + cols - 1) // cols
-    lienzo = Image.new("RGB", (cols * W, filas * (A + R)), (8, 8, 9))
-    d, f = ImageDraw.Draw(lienzo), fuente(17)
+    lienzo = Image.new("RGB", (cols * W, filas * (A + R + P)), (8, 8, 9))
+    d, f, fch = ImageDraw.Draw(lienzo), fuente(17), fuente(14, False)
     for i, p in enumerate(archivos):
-        x, y = (i % cols) * W, (i // cols) * (A + R)
+        x, y = (i % cols) * W, (i // cols) * (A + R + P)
         try:
             with Image.open(p) as im:
                 im = im.convert("RGB")
@@ -46,7 +83,11 @@ def hoja(archivos, salida, cols=0):
                 lienzo.paste(im, (x + (W - im.width) // 2, y + R))
         except OSError:
             pass
-        d.text((x + 5, y + 3), p.stem, fill=(243, 241, 236), font=f)
+        pid = comun.re.sub(r"_\d+$", "", p.stem)
+        rotulo = ("%02d · %s" % (i + 1, pid)) if numerar else (("%02d · " % orden[pid] if pid in orden else "") + p.stem)
+        d.text((x + 5, y + 3), rotulo, fill=(243, 241, 236), font=f)
+        for k, ren in enumerate(partir(d, frases.get(pid, ""), fch, W - 12, 3) if frases.get(pid) else []):
+            d.text((x + 6, y + R + A + 4 + k * 18), ren, fill=(200, 198, 190), font=fch)
     lienzo.save(salida, quality=86)
     print("%s · %d imágenes" % (salida, len(archivos)))
     return 0
@@ -54,16 +95,22 @@ def hoja(archivos, salida, cols=0):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    if len(a) >= 2 and a[0] in ("--ultima", "--elegidas"):
+    if len(a) >= 2 and a[0] in ("--ultima", "--elegidas", "--storyboard"):
         base = Path(a[1]).resolve()
         if a[0] == "--ultima":
             lista = [x for p in comun.leer_json(base / "estado.json").get("prompts", []) for x in p.get("archivos", [])]
+        elif a[0] == "--storyboard":
+            lista = ["aprobadas/" + x.name for x in (base / "aprobadas").glob("*") if not x.name.startswith("_")] \
+                if (base / "aprobadas").is_dir() else []
         else:
             lista = comun.leer_json(base / "seleccion.json").get("elegidas", [])
-        salida = a[2] if len(a) > 2 else str(base / ("_hoja_ultima.jpg" if a[0] == "--ultima" else "_hoja_elegidas.jpg"))
-        sys.exit(hoja([base / x for x in lista], salida))
+        nombre = {"--ultima": "_hoja_ultima.jpg", "--elegidas": "_hoja_elegidas.jpg", "--storyboard": "STORYBOARD.jpg"}[a[0]]
+        salida = a[2] if len(a) > 2 else str(base / nombre)
+        sys.exit(hoja([base / x for x in lista], salida, base=base, numerar=a[0] == "--storyboard"))
     if len(a) < 2:
         print(__doc__)
         sys.exit(1)
-    src = Path(a[0])
-    sys.exit(hoja(sorted(p for p in src.iterdir() if not p.name.startswith("_")), a[1], int(a[2]) if len(a) > 2 else 0))
+    src = Path(a[0]).resolve()
+    # la carpeta del trabajo es la que tiene las tandas: la de las imágenes o la de arriba
+    base = src if list(src.glob("tanda*.json")) else src.parent
+    sys.exit(hoja([p for p in src.iterdir() if not p.name.startswith("_")], a[1], int(a[2]) if len(a) > 2 else 0, base=base))

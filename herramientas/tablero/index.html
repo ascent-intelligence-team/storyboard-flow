@@ -49,6 +49,11 @@ svg{display:block}
 .menu strong{display:block;font-weight:600}
 .menu small{display:block;font:500 10.5px/1.4 var(--mono);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .grow{flex:1 0 0}
+.modo{display:flex;flex:none;border:1px solid var(--line);border-radius:99px;padding:2px;gap:2px}
+.modo:empty{display:none}
+.modo button{padding:6px 10px;border-radius:99px;font:600 10.5px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.modo button:hover{color:var(--ink)}
+.modo button.on{background:var(--ink);color:var(--bg, #0b0b0c)}
 .pill{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:99px;white-space:nowrap;flex:none}
 .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--mute)}
 .pill.vivo .dot{background:var(--ok);animation:lat 1.2s ease-in-out infinite}
@@ -132,6 +137,7 @@ main{padding:26px 22px 140px;max-width:1900px;margin:0 auto}
 .card .ph{position:relative;display:block;width:100%;background:var(--bg2);cursor:zoom-in;overflow:hidden}
 .card img,.card video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .card figcaption{display:flex;align-items:center;gap:6px;padding:8px 8px 8px 11px;min-height:40px}
+.ord{display:inline-block;margin-right:7px;padding:2px 5px;border-radius:5px;background:rgba(255,255,255,.12);font:700 11px/1.2 ui-monospace,Consolas,monospace;opacity:.85;vertical-align:1px}
 .card .id{flex:1;min-width:0;font:600 11.5px/1.2 var(--mono);color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .acts{display:flex;gap:1px;opacity:.38;transition:opacity .15s}
 .card:hover .acts,.card[data-e] .acts{opacity:1}
@@ -489,6 +495,7 @@ footer i{flex:1;height:1px;background:var(--line)}
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="menu" id="menu"></div></div>
   <div class="grow"></div>
+  <div class="modo enjob" id="modo" title="Cómo se generan las imágenes. Se puede cambiar cuando quieras."></div>
   <div class="pill" id="pill"><i class="dot"></i><span id="pillT">Cargando</span></div>
   <button class="tb enjob" id="bCarpeta" title="Abrir la carpeta del trabajo"><span>Carpeta</span></button>
   <button class="tb enjob" id="bLog"><span>Registro</span></button>
@@ -651,6 +658,25 @@ async function cargar() {
 }
 function ciclo() { (S.t ? cargar() : cargarInicio()).finally(() => setTimeout(ciclo, document.hidden ? 5000 : S.t ? 1500 : 3000)); }
 
+const MODOS = [['manual', 'A mano', 'Todo a mano: copiás y pegás cada prompt en Flow'],
+  ['semi', 'Semi', 'Semimanual: Claude genera las imágenes solo en Flow; la creadora (Higgsfield) y los videos, a mano'],
+  ['todo', 'Auto', 'Automático: Claude genera las imágenes (Flow) y la creadora (Higgsfield conectado); los videos, a mano']];
+function pintarModo() {
+  const d = S.d, h = MODOS.filter(m => !(m[0] === 'todo' && d.variante === 'manual' && d.modo3 !== 'todo'))
+    .map(m => `<button data-modo="${m[0]}" class="${d.modo3 === m[0] ? 'on' : ''}" title="${m[2]}">${m[1]}</button>`).join('');
+  if ($('#modo').dataset.h !== h) { $('#modo').innerHTML = h; $('#modo').dataset.h = h; }
+}
+$('#modo').addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-modo]'); if (!b || b.classList.contains('on')) return;
+  const r = await api('/api/modo?t=' + S.t, {modo: b.dataset.modo});
+  if (!r || r.error) return aviso('No se pudo cambiar el modo.');
+  S.d.modo3 = r.modo3; S.firma = ''; pintarModo();
+  if (r.tarjetas) { S.vista = localStorage.sfVista = 'tarjetas'; S.tj = null; }
+  aviso(r.tarjetas ? 'Modo a mano: te dejé las ' + r.tarjetas + ' que faltan en «1 · Generar».'
+      : r.modo3 === 'manual' ? 'Modo a mano. Decile a Claude «seguí» y te deja las tarjetas.'
+      : 'Listo: ' + (r.modo3 === 'semi' ? 'semimanual' : 'automático') + '. Decile a Claude «seguí» y genera lo que falta.');
+  cargar();
+});
 function pintarPildora() {
   const d = S.d, t = d.tanda, p = $('#pill'), x = $('#pillT');
   const n = todos().length;
@@ -715,10 +741,10 @@ function crearTarjeta(it) {
   f.dataset.k = it.k;
   if (it.pend) {
     f.className = 'card pend';
-    f.innerHTML = `<div class="ph"><span class="mono">generando</span></div><figcaption><span class="id">${esc(it.id)}</span></figcaption>`;
+    f.innerHTML = `<div class="ph"><span class="mono">generando</span></div><figcaption><span class="id">${nOrden((S.d.orden || {})[it.id])}${esc(it.id)}</span></figcaption>`;
   } else if (it.fallo) {
     f.className = 'card fallo';
-    f.innerHTML = `<div class="ph"><span>${esc(MOTIVO(it.motivo))}</span></div><figcaption><span class="id">${esc(it.id)} · no llegó</span></figcaption>`;
+    f.innerHTML = `<div class="ph"><span>${esc(MOTIVO(it.motivo))}</span></div><figcaption><span class="id">${nOrden((S.d.orden || {})[it.id])}${esc(it.id)} · no llegó</span></figcaption>`;
   } else {
     const a = it.a, ancho = S.w > 320 ? 900 : 520;
     f.className = 'card' + (S.vistos && !S.vistos.has(a.ruta) ? ' nueva' : '');
@@ -726,7 +752,7 @@ function crearTarjeta(it) {
     const cuales = ['elegida', 'repetir'].concat(conPrompt(a) ? ['toma'] : [], ['descartada']);
     f.innerHTML = `<button class="ph" style="aspect-ratio:${a.w && a.h ? a.w + '/' + a.h : '9/16'}" aria-label="Ver ${esc(a.n)} en grande">${medio}</button>
       <span class="tag"></span><span class="enc">OTRA TOMA EN COLA</span>
-      <figcaption><span class="id" title="${esc(a.ruta)}">${esc(a.n.replace(/\.[a-z0-9]+$/i, ''))}</span>
+      <figcaption><span class="id" title="${esc(a.ruta)}">${nOrden(a.plano != null ? a.o : null)}${esc(a.n.replace(/\.[a-z0-9]+$/i, ''))}</span>
       <span class="acts">${cuales.map(e => `<button data-a="${e}" title="${TITULO[e]}" aria-label="${TITULO[e]}">${ICO[e]}</button>`).join('')}</span></figcaption>
       <div class="nota"></div>`;
   }
@@ -753,6 +779,8 @@ function pendientes() {
   }
   return out;
 }
+const ordenDe = it => (it.a ? it.a.o : (S.d.orden || {})[it.id]) ?? 1e6;
+const nOrden = o => o == null ? '' : `<b class="ord">${String(o).padStart(2, '0')}</b>`;
 const planoDe = it => it.plano ?? (/^P(\d+)/.exec(it.id || '') || [])[1];
 
 /* ---------- prompts para copiar (los videos se generan a mano: acá se copia cada prompt con un clic) */
@@ -1194,7 +1222,9 @@ function pintarVista() {
     const secs = [];
     for (const s of d.secciones) {
       if (S.filtro.startsWith('c:') && 'c:' + s.carpeta !== S.filtro) continue;
-      const items = pend.filter(x => x.carpeta === s.carpeta).concat(s.archivos.filter(pasa).map(a => ({k: a.ruta, a})));
+      /* 21-12 Jeis: siempre en el orden del storyboard; lo que todavía se está generando va en SU lugar, no arriba */
+      const items = s.archivos.filter(pasa).map(a => ({k: a.ruta, a})).concat(pend.filter(x => x.carpeta === s.carpeta))
+        .map((it, i) => [ordenDe(it), i, it]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(x => x[2]);
       if (items.length) secs.push({k: 'sec:' + s.carpeta, carpeta: s.carpeta, items});
     }
     for (const c of new Set(pend.map(x => x.carpeta)))  /* la carpeta de la tanda todavía no existe */
@@ -1248,7 +1278,7 @@ $('#pasos').addEventListener('click', ev => {
   pintarPasos(); pintarBarra(); pintarVista(); pintarBandeja(); scrollTo({top: 0, behavior: 'smooth'});
 });
 function pintar() {
-  pintarHero(); pintarPildora(); pintarPasos(); pintarBarra(); pintarVista(); pintarBandeja();
+  pintarHero(); pintarPildora(); pintarModo(); pintarPasos(); pintarBarra(); pintarVista(); pintarBandeja();
   $('#logPre').textContent = (S.d.log || []).join('\n') || 'Sin registro todavía.';
   if (!S.vistos && location.hash.startsWith('#ver=')) { const r = decodeURIComponent(location.hash.slice(5)); if (todos().some(a => a.ruta === r)) abrir(r); }
   S.vistos = new Set(todos().map(a => a.ruta));

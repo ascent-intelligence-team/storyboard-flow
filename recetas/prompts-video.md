@@ -153,6 +153,21 @@ Si hay voz en off, sumar un grupo `VO` con una tarjeta: el **guion completo en u
    «aprieta», «comprime» o «se tensa» sobre el cuerpo; la anatomía, como «infografía médica educativa, sin sangre ni
    heridas».
 
+## Lo que aprendimos (Nyxelia, 21-12)
+
+- **La acción arranca YA.** En b-roll y animados: «ACCIÓN (arranca desde el primer cuadro, con ritmo ágil): <una
+  acción concreta>». Sin acción, el clip es una foto que respira.
+- **Con voz en off, clips cortos:** un clip por pedazo de frase (ver `entender.md` §5), del mínimo de segundos que
+  deje el modelo. En la edición se corta cada clip a lo que dura su pedazo; no se dejan enteros.
+- **Nombrar la ropa exacta** («cárdigan terracota», «camisa blanca con rayas finas azules»): «la misma ropa» no alcanza.
+- **La etiqueta se rompe cuando el producto se acerca a cámara** (la IA reescribe el texto chico). Pedir «el producto
+  quieto, a la misma distancia todo el clip, apenas gira» y, en los planos de producto, el texto exacto de la
+  etiqueta entre comillas.
+- **Google rechaza esqueletos, calaveras y huesos.** Se reemplazan por un personaje 100 % humano animado («película
+  animada 3D familiar»). Si el guion pedía el esqueleto, se le avisa a la persona antes de entregar.
+- **En la tarjeta de VOZ, los números en palabras** para que la voz los lea bien: «una cápsula», «cuarenta», «dos por
+  uno», «tres cuotas», «punto com». Es solo cómo se escribe para la voz: las palabras del guion son las mismas.
+
 ## Lo que aprendimos (24-11)
 
 - **Flow frena un clip con `UNSAFE_GENERATION`** aunque el texto sea inocente (G22: «Cuídate, no solo por ti, sino

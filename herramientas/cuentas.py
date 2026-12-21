@@ -2,8 +2,12 @@
 """Las cuentas de Google con las que Claude genera imágenes en Flow (14-12 Jeis: con varias, la tanda se reparte y se
 generan a la vez; con 4 cuentas salen 2 storyboards en paralelo). Las imágenes con Nano Banana no gastan créditos.
 
-  <py> cuentas.py                  lista las cuentas y cómo está cada una
-  <py> cuentas.py agregar <nombre> suma una cuenta (nombre corto: cuenta2, maria…) y abre el inicio de sesión
+  <py> cuentas.py                  lista las cuentas (con su Gmail) y cómo está cada una
+  <py> cuentas.py agregar          suma una cuenta y abre el inicio de sesión (el nombre interno lo pone solo: cuenta2,
+                                   cuenta3…; no hace falta inventar uno)
+
+Donde dice <nombre> vale el Gmail de la cuenta (entero o lo de antes de la @) o el nombre interno.
+A LA PERSONA SE LE DICE SIEMPRE EL GMAIL (21-12 Jeis), nunca el nombre interno: «la cuenta maria@gmail.com».
   <py> cuentas.py entrar <nombre>  INICIAR SESIÓN: abre Chrome para que la persona entre con esa cuenta de Google y
                                    después abre Flow con ella (si pide «Crear con Google Flow», lo toca la persona).
                                    Claude lo corre en segundo plano y espera; la persona solo entra con su cuenta.
@@ -34,7 +38,7 @@ def listar():
     print("Cuentas de Flow en esta máquina (cada tanda usa %s):" % (
         "como mucho %d" % int(c["cuentas"]) if int(c.get("cuentas", 0) or 0) else "todas las libres"))
     for p in comun.perfiles():
-        if not flow.cuenta_lista(p):
+        if not flow.cuenta_lista(p) or not comun.correo(p):
             estado = "FALTA INICIAR SESIÓN → Claude corre  cuentas.py entrar %s" % p
         elif flow.ocupada(p):
             estado = "generando una tanda ahora"
@@ -42,7 +46,8 @@ def listar():
             estado = "descansando hasta las %s (Flow la marcó)" % time.strftime("%H:%M", time.localtime(descansan[p]))
         else:
             estado = "lista"
-        print("  %-14s %s" % (p, estado))
+        print("  %-34s %-10s %s" % (comun.correo(p) or "(sin Gmail todavía)", "[%s]" % p, estado))
+    print("A la persona se le nombra cada cuenta por su Gmail, no por lo que está entre corchetes.")
 
 
 def abrir(p):
@@ -82,7 +87,7 @@ def entrar(p):
     if r.returncode != 0 or not flow.cuenta_lista(p):
         print("La cuenta «%s» no terminó de entrar. Volver a correr  cuentas.py entrar %s  cuando la persona esté." % (p, p))
         return 2
-    print("La cuenta «%s» ya inició sesión." % p, flush=True)
+    print("La cuenta %s ya inició sesión." % comun.cuenta(p), flush=True)
     time.sleep(2)
     abrir(p)
     return 0
@@ -100,14 +105,19 @@ if __name__ == "__main__":
     a = sys.argv[1:]
     if not a:
         listar(); sys.exit(0)
-    if a[0] == "agregar" and len(a) > 1:
-        n = re.sub(r"[^a-z0-9_-]", "", a[1].lower())
-        if not n:
-            print("El nombre va en minúsculas, sin espacios (ej. cuenta2)."); sys.exit(5)
+    if len(a) > 1 and a[0] in ("entrar", "abrir", "quitar"):
+        a[1] = comun.perfil_de(a[1])
+    if a[0] == "agregar":
         lista = comun.perfiles()
+        n = re.sub(r"[^a-z0-9_-]", "", a[1].split("@")[0].lower()) if len(a) > 1 else ""
+        if not n:
+            k = len(lista) + 1
+            while "cuenta%d" % k in lista:
+                k += 1
+            n = "cuenta%d" % k
         if n not in lista:
             lista.append(n); guardar(lista)
-        print("Cuenta «%s» sumada." % n, flush=True)
+        print("Cuenta nueva sumada [%s]." % n, flush=True)
         sys.exit(entrar(n))
     elif a[0] == "entrar" and len(a) > 1:
         sys.exit(entrar(a[1]))
@@ -117,7 +127,7 @@ if __name__ == "__main__":
         lista = [p for p in comun.perfiles() if p != a[1]]
         if not lista:
             print("Tiene que quedar al menos una cuenta."); sys.exit(5)
-        guardar(lista); print("Cuenta «%s» fuera de la lista." % a[1]); listar()
+        guardar(lista); print("Cuenta fuera de la lista."); listar()
     elif a[0] == "usar" and len(a) > 1 and a[1].isdigit():
         comun.cambiar_modo(int(a[1]), "cuentas")
         print("Cada tanda usa %s." % ("todas las cuentas libres" if a[1] == "0" else "como mucho %s cuenta%s" % (a[1], "" if a[1] == "1" else "s")))

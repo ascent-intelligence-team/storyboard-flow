@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """Modo manual: la persona genera las imágenes a mano en la web y la skill le da todo listo para copiar.
 
-  <py> manual.py prompts <tanda.json>              arma en el centro de control las tarjetas «Imágenes para generar»
+  <py> manual.py prompts <tanda.json> [IDS...]     arma en el centro de control las tarjetas «Imágenes para generar»
+                                                   (con IDS: solo esas, sumadas a las que ya había)
   <py> manual.py entrantes <tanda.json>            hoja numerada con lo que la persona bajó a <trabajo>/entrantes/
   <py> manual.py asignar <tanda.json> 1=P3A 2=P4B  mueve cada imagen numerada a <out>/<ID>_<n>.jpg
 
@@ -38,10 +39,16 @@ def resumen(t):
     return t.strip().split("\n")[0][:70]
 
 
-def cmd_prompts(t):
+def cmd_prompts(t, solo=()):
+    """Las tarjetas, SIEMPRE en el orden del storyboard (21-12 Jeis). «solo»: arma únicamente esos ids (lo que le faltó
+    al automático) y deja como estaban las tarjetas que ya había."""
     t, base, cfg = cargar(t)
+    orden = comun.orden_tanda(base)
+    lista = sorted(enumerate(cfg["prompts"]), key=lambda x: (orden.get(str(x[1].get("id")), 10 ** 6), x[0]))
     tarjetas = []
-    for p in cfg["prompts"]:
+    for _, p in lista:
+        if solo and p["id"] not in solo:
+            continue
         refs = list(p.get("refs", cfg.get("refs", [])))
         donde = p.get("donde", "flow")  # flow | higgsfield (la POLA MADRE con Soul a mano)
         tarjetas.append({"id": p["id"], "titulo": p.get("titulo") or resumen(texto(p)), "text": texto(p), "refs": refs,
@@ -50,6 +57,11 @@ def cmd_prompts(t):
                          else ("Higgsfield → Soul, vertical 9:16" if donde == "higgsfield" else "Sin referencias")})
         if refs:
             tarjetas[-1]["imagen"] = refs[0]
+    if solo:   # se suman a las que ya estaban (sin repetir ids) y todo queda en orden
+        nuevas = {x["id"] for x in tarjetas}
+        viejas = [x for g in (comun.leer_json(base / "tarjetas.json", {}).get("grupos") or []) for x in g.get("prompts", [])
+                  if isinstance(x, dict) and x.get("id") not in nuevas]
+        tarjetas = sorted(viejas + tarjetas, key=lambda x: (orden.get(str(x.get("id")), 10 ** 6), comun.natural(x.get("id"))))
     comun.guardar_json(base / "tarjetas.json", {"titulo": cfg.get("titulo", ""), "grupos": [{"nombre": "Imágenes", "prompts": tarjetas}]})
     # 3.0.4 las ponía dentro de prompts.json (paso «Videos»): se sacan de ahí
     pj = comun.leer_json(base / "prompts.json", {})
@@ -161,7 +173,7 @@ def cmd_asignar(t, pares):
 if __name__ == "__main__":
     a = sys.argv[1:]
     if len(a) >= 2 and a[0] == "prompts":
-        sys.exit(cmd_prompts(a[1]))
+        sys.exit(cmd_prompts(a[1], set(a[2:])))
     if len(a) >= 2 and a[0] == "entrantes":
         sys.exit(cmd_entrantes(a[1]))
     if len(a) >= 3 and a[0] == "asignar":

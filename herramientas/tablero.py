@@ -119,8 +119,10 @@ def id_de(nombre):
     return re.sub(r"_\d+$", "", Path(nombre).stem)
 
 
-def secciones_de(base, plano_de):
-    """Carpetas con imágenes (hasta dos niveles), la más nueva primero. Los videos no se muestran: esto es solo de imágenes."""
+def secciones_de(base, plano_de, orden=None):
+    """Carpetas con imágenes (hasta dos niveles), la más nueva primero; DENTRO de cada carpeta, las imágenes en el orden
+    del storyboard (21-12 Jeis), no por hora de llegada. Los videos no se muestran: esto es solo de imágenes."""
+    orden = orden or {}
     dirs = []
     try:
         for d in base.iterdir():
@@ -149,14 +151,17 @@ def secciones_de(base, plano_de):
                 pl = plano_de(a["id"])
                 if pl is not None:
                     a["plano"] = pl
+                if a["id"] in orden:
+                    a["o"] = orden[a["id"]]
                 arch.append(a)
                 if len(arch) >= 600:
                     break
         except OSError:
             continue
         if arch:
-            arch.sort(key=lambda a: (-a["m"], a["n"]))
-            out.append({"carpeta": "" if d == base else d.relative_to(base).as_posix(), "archivos": arch, "m": arch[0]["m"]})
+            arch.sort(key=lambda a: (a.get("o", 10 ** 6), comun.natural(a["n"])))
+            out.append({"carpeta": "" if d == base else d.relative_to(base).as_posix(), "archivos": arch,
+                        "m": max(a["m"] for a in arch)})
     out.sort(key=lambda s: (s["carpeta"] == "", -s["m"]))  # la raíz (referencias) siempre al final
     return out
 
@@ -444,6 +449,41 @@ def resumen_de(t):
     return r
 
 
+def _modo3():
+    try:
+        import modo
+        return modo.actual()[0]
+    except Exception:  # noqa: BLE001
+        return "manual"
+
+
+def cambiar_modo(base, cual):
+    """El botón de modo del centro de control (21-12 Jeis: cambiar de modo, fácil). Al pasar a «a mano» con un trabajo
+    empezado, deja las tarjetas de lo que todavía no tiene imagen, para seguir ahí mismo."""
+    import modo
+    if cual not in ("manual", "semi", "todo"):
+        return {"error": "modo desconocido"}
+    if cual == "todo" and comun.variante() == "manual":
+        cual = "semi"
+    texto = modo.poner(cual)
+    out = {"ok": True, "modo3": modo.actual()[0], "texto": texto, "tarjetas": 0}
+    tanda = base / "tanda.json" if base else None
+    if cual == "manual" and tanda and tanda.is_file():
+        try:
+            cfg = comun.leer_json(tanda)
+            sb = base / cfg.get("out", "sb")
+            faltan = [str(p["id"]) for p in cfg.get("prompts", []) if isinstance(p, dict) and p.get("id") is not None
+                      and not any(f.stem.rsplit("_", 1)[0] == str(p["id"]) for f in sb.glob(str(p["id"]) + "_*"))]
+            if faltan:
+                import contextlib, io, manual
+                with contextlib.redirect_stdout(io.StringIO()):
+                    manual.cmd_prompts(str(tanda), set(faltan))
+                out["tarjetas"] = len(faltan)
+        except Exception as e:  # noqa: BLE001
+            out["aviso"] = str(e)[:120]
+    return out
+
+
 def estado_de(base):
     ps = prompts_de(base)
 
@@ -456,12 +496,13 @@ def estado_de(base):
     k = comun.clave(base)
     reg = next((t for t in trabajos() if comun.clave(t["carpeta"]) == k), {})
     tanda = tanda_de(base)
+    orden = comun.orden_tanda(base)
     d = {"clave": k, "titulo": nombre_de(reg, tanda, base), "carpeta": str(base), "version": comun.version(),
-         "secciones": secciones_de(base, plano_de), "seleccion": comun.leer_json(base / "seleccion.json"),
+         "secciones": secciones_de(base, plano_de, orden), "orden": orden, "seleccion": comun.leer_json(base / "seleccion.json"),
          "prompts": sorted(ps), "cola": sorted({i for ids in COLA.get(k, {}).get("tandas", {}).values() for i in ids}),
          "descanso": descanso(), "por_rehacer": len(comun.leer_json(base / "repetir.json", [])),
          "copiar": prompts_copiar(base, resumen=True), "tarjetas": prompts_copiar(base, True, "tarjetas.json"),
-         "modo": comun.config().get("modo", "manual")}
+         "modo": comun.config().get("modo", "manual"), "modo3": _modo3(), "variante": comun.variante()}
     if tanda:
         d["tanda"] = tanda
     ref = comun.leer_json(base / "ref.json")
@@ -835,6 +876,8 @@ class Tablero(http.server.BaseHTTPRequestHandler):
                     return self._json({"error": "Esa carpeta no existe en esta computadora."}, 400)
                 comun.cambiar_modo(ruta, "descargas")
                 return self._json({"ok": True, "carpeta": str(carpeta_descargas())})
+            if u.path == "/api/modo":
+                return self._json(cambiar_modo(base, str(cuerpo.get("modo", ""))))
             if u.path == "/api/prompt_marca":
                 arch = ARCHIVOS.get(str(cuerpo.get("archivo", "prompts")), "prompts.json")
                 return self._json(dict(marcar_prompt(base, cuerpo.get("id", ""), cuerpo.get("copiado"), cuerpo.get("hecho"), arch), ok=True))

@@ -235,7 +235,14 @@ def correo(perfil):
     21-12 Jeis: a la persona se le dice SIEMPRE el Gmail, nunca el nombre interno del perfil."""
     try:
         from gflow_cli import auth
-        d = leer_json(Path(auth.profile_dir(perfil)) / "Default" / "Preferences")
+        carpeta = Path(auth.profile_dir(perfil))
+        try:   # gflow anota la cuenta con la que se entró; es lo más confiable
+            t = (carpeta / ".gflow_account").read_text(encoding="utf-8", errors="replace").strip().split()
+            if t and "@" in t[0]:
+                return t[0]
+        except OSError:
+            pass
+        d = leer_json(carpeta / "Default" / "Preferences")
         for a in d.get("account_info", []) if isinstance(d, dict) else []:
             if isinstance(a, dict) and "@" in str(a.get("email", "")):
                 return a["email"]
@@ -246,7 +253,7 @@ def correo(perfil):
 
 def cuenta(perfil):
     """Cómo se le nombra una cuenta a la persona: su Gmail (o, si todavía no entró, «la cuenta sin iniciar sesión»)."""
-    return correo(perfil) or "cuenta sin sesión (%s)" % perfil
+    return correo(perfil) or "la cuenta «%s» (no pude leer su Gmail)" % perfil
 
 
 def perfil_de(nombre):

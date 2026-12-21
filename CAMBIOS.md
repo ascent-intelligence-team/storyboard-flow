@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.3.9 · 21-12-2026
+
+- El Gmail de cada cuenta se lee de lo que anota gflow al entrar: una cuenta que sí funcionaba aparecía «sin Gmail».
+
 ## 3.3.8 · 21-12-2026
 
 - **El storyboard, siempre en orden.** El centro de control, las tarjetas, la hoja y la generación siguen el orden del video (el `"plano"` de la tanda), con el número adelante de cada imagen. Antes salían por hora de llegada. `hoja.py --storyboard` deja `STORYBOARD.jpg`: las aprobadas en orden, numeradas y con su frase.

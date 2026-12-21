@@ -72,9 +72,10 @@ if __name__ == "__main__":
             m = "semi"   # en Director Ascent Manual la creadora va siempre a mano en Higgsfield
         print("Modo cambiado: %s" % poner(m))
         if m != "manual":
-            libres = [p for p in comun.perfiles() if comun.correo(p)]
+            import flow
+            libres = [p for p in comun.perfiles() if flow.cuenta_lista(p)]
             if libres:
-                print("Cuentas de Flow con sesión: %s" % ", ".join(comun.correo(p) for p in libres))
+                print("Cuentas de Flow con sesión: %s" % ", ".join(comun.cuenta(p) for p in libres))
             else:
                 print("FALTA UN PASO: ninguna cuenta inició sesión en Flow → Claude corre en segundo plano  cuentas.py entrar %s  "
                       "y la persona entra con su Gmail." % comun.perfiles()[0])

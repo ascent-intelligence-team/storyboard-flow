@@ -38,7 +38,7 @@ def listar():
     print("Cuentas de Flow en esta máquina (cada tanda usa %s):" % (
         "como mucho %d" % int(c["cuentas"]) if int(c.get("cuentas", 0) or 0) else "todas las libres"))
     for p in comun.perfiles():
-        if not flow.cuenta_lista(p) or not comun.correo(p):
+        if not flow.cuenta_lista(p):
             estado = "FALTA INICIAR SESIÓN → Claude corre  cuentas.py entrar %s" % p
         elif flow.ocupada(p):
             estado = "generando una tanda ahora"
@@ -46,7 +46,7 @@ def listar():
             estado = "descansando hasta las %s (Flow la marcó)" % time.strftime("%H:%M", time.localtime(descansan[p]))
         else:
             estado = "lista"
-        print("  %-34s %-10s %s" % (comun.correo(p) or "(sin Gmail todavía)", "[%s]" % p, estado))
+        print("  %-34s %-10s %s" % (comun.correo(p) or "(no pude leer su Gmail)", "[%s]" % p, estado))
     print("A la persona se le nombra cada cuenta por su Gmail, no por lo que está entre corchetes.")
 
 

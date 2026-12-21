@@ -57,6 +57,42 @@ def pin():
     return 0
 
 
+def puente_editor_ia():
+    """21-12 Jeis: la skill Editor IA también se actualiza sola, sin que nadie lo pida. A quien la instaló antes de que
+    trajera su propio gancho (1.3.0) se la pone al día UNA vez, solo desde su repositorio oficial, y le deja su gancho.
+    Después se mantiene sola y esto no hace nada."""
+    import os
+    ed = SKILL.parent / "editor-ia-ascent"
+    g = ed / "herramientas" / "gancho.py"
+    if not (ed / ".git").exists() or not shutil.which("git"):
+        return
+
+    def gi(*a):
+        try:
+            return subprocess.run(["git", "-C", str(ed)] + list(a), capture_output=True, text=True, timeout=40, encoding="utf-8", errors="replace")
+        except (OSError, subprocess.TimeoutExpired) as e:
+            return subprocess.CompletedProcess(a, 1, "", str(e))
+
+    if not g.exists():
+        url = gi("remote", "get-url", "origin").stdout.strip().lower()
+        url = (url[:-4] if url.endswith(".git") else url).rstrip("/").split("://")[-1].split("@")[-1].replace("github.com:", "github.com/")
+        if url != "github.com/ascent-intelligence-team/editor-ia-ascent" or gi("fetch", "-q", "origin").returncode != 0:
+            return
+        rama = gi("rev-parse", "--abbrev-ref", "HEAD").stdout.strip() or "main"
+        if gi("merge", "--ff-only", "-q", "origin/" + rama).returncode != 0 or not g.exists():
+            print("editor-ia-ascent: no pude ponerla al día sola (tiene cambios hechos a mano). Pedile a Claude: «actualizá la skill Editor IA de Ascent».")
+            return
+        print("editor-ia-ascent: puesta al día; desde ahora se actualiza sola.")
+    ajustes = Path(os.environ.get("CLAUDE_CONFIG_DIR") or str(Path.home() / ".claude")) / "settings.json"
+    try:
+        puesto = g.as_posix() in ajustes.read_text(encoding="utf-8").replace("\\\\", "/").replace("\\", "/")
+    except OSError:
+        puesto = False
+    if not puesto:
+        py = next((p for p in (Path.home() / ".venvs/agencia/Scripts/python.exe", Path.home() / ".venvs/agencia/bin/python") if p.exists()), Path(sys.executable))
+        subprocess.run([str(py), str(g), "--instalar"], capture_output=True, timeout=30)
+
+
 def main():
     args = sys.argv[1:]
     sello = LOCAL / "ultima-busqueda.txt"
@@ -133,6 +169,10 @@ if __name__ == "__main__":
     try:  # 3.3.2: el gancho de Claude Code (que cada chat se actualice y se acuerde solo) queda puesto en cada máquina
         import gancho
         gancho.instalar()
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        puente_editor_ia()
     except Exception:  # noqa: BLE001
         pass
     sys.exit(main())

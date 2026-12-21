@@ -2,6 +2,10 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.3.7 · 21-12-2026
+
+- **La skill Editor IA también se actualiza sola.** Si la tenés instalada en una versión anterior a la 1.3.0, esta actualización la pone al día una vez (solo desde su repositorio oficial) y le deja su propio aviso automático. No hay que pedir nada. Si no la tenés, no cambia nada.
+
 ## 3.3.6 · 14-12-2026
 
 - **G17, segundo error**: al corregir el creador obeso se pasó a uno marcado con abdominales, que rompía la identificación del guion. La regla ahora dice primero para qué está ese cuerpo en el guion: si es identificación, se mantiene el tipo de cuerpo sin lo que lo hace ver mal (grandote, panza moderada, sano y con energía); si es el resultado, se ve como lo que promete el producto. Ni obeso ni fitness.

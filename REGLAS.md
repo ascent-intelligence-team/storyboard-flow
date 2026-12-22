@@ -47,6 +47,15 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 
 | Error | Cómo se evita |
 |---|---|
+| Se usó Soul para imágenes que no eran la madre (21-12) | **Soul (Higgsfield) es SOLO para las madres**: una POLA MADRE por cada persona nueva del video. Todo lo demás va en Flow, con la madre como referencia |
+| La madre salió con un logo inventado, una laptop o franjas negras, y se siguió igual (20-12) | La madre se revisa con la misma lista que cualquier plano antes de seguir. Si sale la barra de estado del celular, recortar manteniendo 9:16 |
+| Video de una sola toma: las cajas del fondo cambiaban de un plano a otro (18-12) | Cuando todo el video es la misma toma, todas las imágenes se **editan desde UNA imagen base** («misma escena, solo cambia el gesto»). No se generan de cero |
+| La cara cambió al pasar a otra escena (20-12) | No mezclar una foto de perfil con la madre: se edita una escena ya aprobada de frente («cara idéntica, solo cambia…») |
+| La regla del producto estaba solo en la ficha y la imagen salió mal (el tubo con el puro asomando, 16-12) | Las reglas de la marca (`marcas/`) van escritas **dentro del prompt de cada plano** donde aplican |
+| La referencia tenía cuadritos con foto encima del video y nadie los generó (18-12) | En la ficha se lista **todo lo que va encima del video** (pop-ups, íconos, comparaciones) y se decide cuál necesita imagen o clip propio (`entender.md`) |
+| Figuritas y pop-ups hechos como fotos (14-12) | Como la referencia: ilustración 2D tipo lámina, fondo blanco liso, recortada como sticker con borde blanco |
+| B-roll en un video que era una sola toma, o clips con voz cuando iba voz en off (18-12) | El formato manda y se decide en la ficha (`entender.md` §6) |
+| Se dijo «listo» con un clip que se comía dos palabras del guion (21-12) | Ningún clip se da por listo sin `revisar_clips.py` y sin mirar las hojas de cuadros (`recetas/entrega.md`) |
 | El storyboard se mostró desordenado, mezclado (20-12) | Todo va en el orden del video: `"plano": n` en cada prompt de la tanda. El centro de control, las tarjetas y la hoja salen solos en ese orden. Nunca por hora de llegada ni por abecedario |
 | Se le dio a la persona «la hoja completa» en vez del centro de control (20-12) | La hoja es para que revise Claude. La persona mira, elige y pide cambios en el centro de control: siempre el link, nunca la hoja |
 | Imágenes con subtítulos o texto encima, copiados de la referencia (20-12) | Si el cuadro guía tiene subtítulos o carteles, recortarlo o no usarlo, y decir «sin subtítulos ni texto en pantalla». Si igual salen, se repiten antes de mostrarlas |
@@ -75,11 +84,11 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 | La celulitis o el problema no se ve | Se nombra concreto y visible: «hoyuelos de piel de naranja marcados que se notan a simple vista, sin deformar». |
 | Storyboard repetido (la misma foto de ella 6 veces) | Cada plano cambia algo: lugar, distancia, forma de grabarse o acción. |
 | Producto para la cara (anti-age) y la creadora con arrugas marcadas | Si el producto promete piel o cara, la creadora tiene el cutis cuidado: sin líneas marcadas, sin ojeras, luminosa, con textura real (no filtro ni plástico). Si una creadora gusta pero tiene arrugas: se edita LA MISMA foto («lo único que cambia es la piel»), no se genera otra. |
-| El frasco sale gigante en la mano (POV) | Decir el tamaño real: «pote de 60 cápsulas de ~9 cm, entra en la palma y los dedos lo rodean». Compararlo con una mano antes de dar por buena la imagen. |
+| El frasco sale gigante en la mano (POV) | Decir el tamaño real: «pote de 60 cápsulas de ~9 cm, entra en la palma y los dedos lo rodean». La medida sale de la web del producto. Compararlo con una mano antes de dar por buena la imagen. |
 | Una mano que no es de la creadora (hombre, otro color de piel) | En TODA imagen con manos, describir la mano: «mujer de 50, piel clara, uñas cortas nude, manga de cárdigan beige», aunque la creadora no salga en cuadro. |
 | El trucho igual al original | La copia tiene que notarse a simple vista: plástico translúcido barato, tapa de otro color, impresión pixelada, letra cambiada. Sin stickers despegados (se ve armado). |
 | Unboxing «armado» (diario, caja de catálogo) | Como llega de verdad en Argentina: sobre negro de envío con etiqueta y código de barras, y bolsita de burbujas. |
-| La cápsula del color equivocado | Preguntar o mirar la foto real del producto: el color de la cápsula, el polvo o la crema se dice en el prompt. |
+| La cápsula del color equivocado | Preguntar o mirar la foto real del producto: el color y la forma de la cápsula (dura u opaca no es una perla de gel), el polvo o la crema se dicen en el prompt, con la foto real de referencia. |
 | Mesa o fondo «barato» o falso | Nombrar el material: mármol, madera de roble, lino. Nada de mesas de plástico ni fondos de estudio. |
 | Cama desordenada, ambiente descuidado | «cama tendida, ambiente ordenado» cuando la cama o el cuarto entran en cuadro. |
 | Sale en bóxer o ropa interior | Nunca ropa interior: short, jean, jogging, toalla, malla. |
@@ -91,7 +100,7 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 | B-roll y tomas de producto con estética de catálogo o Pinterest (sombras de hojas, luz perfecta, todo decorado): poco reales | Pedirlas como foto COMÚN de iPhone sin editar, de WhatsApp: colores neutros de celular, encuadre algo torcido, objetos de todos los días (cargador, vaso, bolsa), piel con lunares, pecas y venitas, sin brillo de retoque. |
 | Selfie: la IA dibuja el celular en la mano o en la oreja (12-12) | Describir la imagen DESDE la cámara frontal: «la imagen ES lo que ve esa cámara», «brazo estirado hacia la lente que sale por el borde, la mano FUERA de cuadro». El celular solo en el negativo: «NO se ve ningún teléfono, no es selfie de espejo». Jeis: «increíble» |
 | Con Soul (Higgsfield) la creadora salió otra persona (12-12) | Soul toma la referencia como estilo, no como identidad. Con referencia de creadora o producto: Nano Banana 2, con la creadora como PRIMERA referencia |
-| Planos de cuerpo sin cara (POV de piernas) salían «falsos»: piel lisa, brillosa, bronceada (12-12) | Esos planos van con **Soul sin referencias** (no hace falta la cara): piel mate con pecas y venitas, rodillas reales. Jeis: «esta está muy buena» |
+| Planos de cuerpo sin cara (POV de piernas) salían «falsos»: piel lisa, brillosa, bronceada (12-12) | Pedirlo en el prompt: piel mate con pecas y venitas, rodillas reales, sin brillo ni bronceado. Van en Flow (desde el 21-12 Soul es solo para las madres) |
 | Soul agregó la interfaz de una historia de Instagram (usuario, X) (12-12) | Nunca escribir «WhatsApp», «Instagram» ni «historia» en el prompt; decir «foto original de la cámara, tal cual salió de la galería» y prohibir «interfaz de app, usuario, íconos, barras». Si igual sale, recortar arriba y abajo manteniendo 9:16 |
 | Claude dijo «Higgsfield está desconectado» sin comprobarlo y generó con Flow (12-12) | Antes de usar Higgsfield, cargar sus herramientas (ToolSearch) y llamar a `balance`. Si falla de verdad, avisar y esperar la decisión: nunca cambiar de herramienta por cuenta propia |
 | Claude lanzó la generación y no pasó el link: hubo que pedírselo (12-12) | En el mismo mensaje en que se genera, se arman tarjetas o prompts, va `[Abrir el centro de control](…)` al paso que corresponde. Siempre |
@@ -126,11 +135,13 @@ ES el formato).
 - **Nada falso presentado como real:** ni testimonios, ni chats de clientes, ni reseñas, ni capturas de resultados inventados. Si el guion muestra reseñas, se graban las reales de la web del cliente.
 - **Antes y después:** son imágenes ilustrativas y se entregan con la leyenda «Imagen ilustrativa · Los resultados pueden variar». Avisar siempre que Meta restringe el antes/después de cuerpo en anuncios.
 - **No se promete curar una enfermedad** (lipedema, várices): se habla de cómo se ve o cómo se siente la piel.
-- **Las marcas de la competencia no se muestran.** El producto es siempre el real, con su foto como referencia.
+- **Las marcas de la competencia no se muestran.** Si el guion necesita «el otro producto», se inventa una marca que no exista. El producto propio es siempre el real, con su foto como referencia.
 
 ## Videos: se generan a mano, con prompts para copiar · ver recetas/prompts-video.md
 
 - **Esta skill no genera videos.** Cada persona genera sus clips a mano; Claude le deja los prompts en el paso 2 · Videos del centro de control. Nunca veinte prompts pegados en el chat.
+- **Única excepción (21-12 Jeis): el modo Google Vids**, solo cuando la persona dice «vamos con Google Vids» (`recetas/vids.md`). Ahí los clips se generan **solo en Vids**. **Prohibido generar videos con Higgsfield o con cualquier otra herramienta o modelo.** Si Vids no puede, se frena y se avisa.
+- **En Vids, lo que no se baja se pierde:** la pestaña no se cierra hasta que `vids.py recoger` diga TODO BAJADO.
 - Se anima **la imagen aprobada** (va como primer cuadro): si la foto está bien, el clip falla mucho menos.
 - **La creadora habla en la generación.** El prompt lleva el diálogo exacto y la **FICHA DE VOZ FIJA** de la ficha, larga y concreta (nombre de la voz, edad, registro, timbre, fonética del acento, velocidad, actitud, sonido de la sala), **pegada idéntica en todos los clips**, con «NO cambiar de voz» en el NEGATIVE. Con una descripción corta, Omni cambia de voz de un clip a otro (G22: 4 de 6). Primero 2 clips de prueba; la persona escucha si es la misma voz. Nunca se reemplaza su voz por otra.
 - **Los clips hablados, en lenguaje natural y sin bloques LOCK**, con el bloque «CÓMO HABLA (lo más importante)»: arranca YA, ritmo de TikTok, sin pausas, nada de locutora. El formato LOCK en un clip hablado da voz lenta y robótica (G22). Plantilla en `recetas/prompts-video.md`.

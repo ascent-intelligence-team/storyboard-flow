@@ -7,7 +7,10 @@ estado en vivo paral centro de control. Reemplaza al pegador, que dejó de andar
 «gflow run» acepta UNA referencia por imagen: cuando un prompt lleva varias (creadora + producto), se arma una sola
 imagen con todas una al lado de la otra (_refs/) y el prompt lo aclara.
 
-  <py> flow.py <tanda.json> [IDS...] [--cuentas N] [--perfil X] [--madre-en-flow]
+  <py> flow.py <tanda.json> [IDS...] [--cuentas N] [--perfil X] [--madre-en-flow] [--no-esperar]
+
+DOS TANDAS A LA VEZ: si al arrancar todas las cuentas están generando otra tanda, esta ESPERA (hasta 20 min) y arranca
+sola apenas se libera una. --no-esperar: no espera, sale con código 9 y deja el link para seguir a mano.
 
 --perfil X: SOLO si la persona pide una cuenta puntual. Sin eso, la tanda usa TODAS las cuentas libres (21-12 Jeis).
 --madre-en-flow: solo con el ok explícito de la persona. La POLA MADRE va en Higgsfield, también al repetirla.
@@ -171,7 +174,8 @@ def main(a):
     if "--cuentas" in a:
         i = a.index("--cuentas"); cuentas = int(a[i + 1]); a = a[:i] + a[i + 2:]
     madre_ok = "--madre-en-flow" in a
-    a = [x for x in a if x != "--madre-en-flow"]
+    esperar = 0 if "--no-esperar" in a else 20
+    a = [x for x in a if x not in ("--madre-en-flow", "--no-esperar")]
     if not a:
         print(__doc__); return 5
     if perfil:
@@ -214,6 +218,17 @@ def main(a):
         fila["text"] = t[:2000]
         filas.append(fila)
     perfiles = elegir_perfiles(perfil, cuentas, len(filas))
+    candidatas = [perfil] if perfil else comun.perfiles()
+    if not perfiles and esperar and any(ocupada(p) for p in candidatas):
+        print("ESPERANDO: todas las cuentas están generando otra tanda. Esta arranca sola apenas se libere una "
+              "(hasta %d min; no hace falta hacer nada)." % esperar, flush=True)
+        hasta = time.time() + esperar * 60
+        while time.time() < hasta and any(ocupada(p) for p in candidatas):
+            time.sleep(5)
+            if elegir_perfiles(perfil, cuentas, len(filas)):
+                time.sleep(4)   # la otra tanda suelta todas sus cuentas juntas: se les da un momento
+                break
+        perfiles = elegir_perfiles(perfil, cuentas, len(filas))
     if not perfiles and not perfil and not any(cuenta_lista(p) for p in comun.perfiles()):
         print("SIN SESIÓN: ninguna cuenta inició sesión en Flow todavía (%s). Claude corre en segundo plano  cuentas.py entrar %s"
               "  y la persona entra con su cuenta de Google" % (", ".join(comun.perfiles()), comun.perfiles()[0])); return 2

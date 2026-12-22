@@ -18,7 +18,9 @@ Jeis no da acceso a ninguna cuenta. **Los videos, siempre a mano.**
 Responder en español, corto y simple: la persona es editor, no programador. **Una cosa por vez**: decirle solo lo que
 tiene que hacer ahora. Nunca pegar prompts largos en el chat: van al centro de control con un botón Copiar.
 
-**Esta skill nunca genera videos**, ni con Flow ni con Higgsfield: siempre son tarjetas para copiar. Las imágenes las
+**Esta skill nunca genera videos**, ni con Flow ni con Higgsfield: siempre son tarjetas para copiar.
+**La única excepción es el modo Google Vids, que está escondido:** solo si la persona dice «vamos con Google Vids», Claude genera los clips en Vids con la cuenta de ella → [recetas/vids.md](recetas/vids.md). Sin esa frase no se ofrece ni se nombra. **Prohibido generar videos con Higgsfield o con cualquier otra herramienta**, también en ese modo.
+ Las imágenes las
 genera Claude solo únicamente si `modo.py` dice «automático» (ver §4b). Si la persona pide «generá las imágenes vos» y
 está en manual: ofrecerle pasar a automático con su cuenta (§4b). Higgsfield, solo si lo conectó y pidió usarlo (§4).
 
@@ -39,6 +41,9 @@ SF="$HOME/.claude/skills/director-ascent-manual"; H="$SF/herramientas"; PY="$(ca
 - Si dice `ACTUALIZADA`: volver a leer este archivo y REGLAS.md **antes de seguir**, y contarle en una línea qué cambió.
 - Si dice `REINSTALAR`: correr el instalador que indica y seguir.
 - Leer entero [REGLAS.md](REGLAS.md) y `local/REGLAS.md` antes de escribir un solo prompt.
+- **Reglas de la marca:** si el trabajo es de una marca con archivo en `marcas/` (Ramón Ramírez, MenLab, Nyxelia…) o en
+  `local/marcas/`, leerlo en el paso 1. Sus reglas van **dentro del prompt de cada plano**, no solo en la ficha. Si el
+  guion choca con una regla de la marca, el guion no se toca: se avisa y queda en las notas del editor.
 - `"$PY" "$H/modo.py"` dice el modo de esta máquina en una línea. **Mirarlo antes de cada paso** (la persona lo
   puede haber cambiado desde el centro de control).
 
@@ -84,7 +89,8 @@ solo en el chat**:
 | **2a · La creadora** | Si es nueva: el prompt de la POLA MADRE, como tarjeta para Higgsfield Soul | La genera, pega la elegida en la tarjeta | [plantillas.md](recetas/plantillas.md) §A · [manual.md](recetas/manual.md) |
 | **2b · Storyboard** | Un prompt por plano con las plantillas LOCK, como tarjetas | Genera en Flow y pega la que le gustó en cada tarjeta | [manual.md](recetas/manual.md) |
 | **3 · Videos** | Los prompts de cada clip con su imagen | Los genera en Flow | [prompts-video.md](recetas/prompts-video.md) |
-| **4 · Montaje** | — | Edita con la skill de edición de Ascent | — |
+| **4 · Revisar y entregar** | Revisa cada clip, compara otra vez con la referencia y arma la carpeta «PARA EL EDITOR» | Le pasa la voz en off si hace falta | [entrega.md](recetas/entrega.md) |
+| **5 · Montaje** | — | Edita con la skill de edición de Ascent | — |
 
 Nunca saltear el paso 1. Nunca pasar al siguiente sin la aprobación del anterior.
 
@@ -122,7 +128,8 @@ centro de control de ese trabajo.
   de video (`prompts.json`) se escriben en el orden en que se ven.
 - Los prompts van en `"text"` con las **plantillas LOCK** de `plantillas.md`, sin reescribir las partes fijas.
 - **Cada prompt lleva solo sus referencias**: la creadora primero, el producto después; nada que no salga en cuadro.
-- La POLA MADRE (y los planos de cuerpo sin cara) llevan `"donde": "higgsfield"` y ninguna referencia.
+- La POLA MADRE lleva `"donde": "higgsfield"` y ninguna referencia. **Soul es solo para las madres** (una por cada
+  persona nueva del video); todo lo demás, también los planos de cuerpo sin cara, va en Flow.
 
 ## 4 · Las tarjetas (siempre a mano)
 

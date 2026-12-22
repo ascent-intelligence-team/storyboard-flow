@@ -30,7 +30,8 @@ producto, oferta).
 
 ```markdown
 # <Marca> <G#> · <título del guion>
-**Formato:** UGC a cámara / pizarra / 3D / podcast / POV / mixto
+**Marca:** <marca> · reglas en `marcas/<marca>.md` (leerlas ahora; van dentro de cada prompt)
+**Formato:** UGC a cámara / pizarra / 3D / podcast / POV / mixto · y qué quiere decir para los clips (ver §6)
 **Persona:** quién habla (edad, mujer/hombre, estilo) · creadora existente o nueva
 **Mercado y acento:** país del cliente → acento de la voz (Argentina: porteño · España: madrileño castizo · otro: preguntar)
 **Ficha de voz fija:** el párrafo largo de la voz de la creadora (nombre de la voz, edad, registro, timbre, fonética
@@ -38,7 +39,9 @@ producto, oferta).
   idéntica en todos los clips. Si la creadora ya tiene una ficha de voz de otro trabajo, se reusa tal cual.
 **Producto:** cuál, foto: <archivo> · dónde tiene que aparecer · **mirar la web del producto** antes: qué es la
   oferta de verdad (si el 2x1 es UN frasco, se muestra uno) y el precio. Si la web y el guion no coinciden, se le
-  pregunta a la persona cuál va; no se elige solo
+  pregunta a la persona cuál va; no se elige solo · **la medida real** del producto (de la web), para escribirla en los prompts
+**Encima del video:** todo lo que la referencia pone encima (pop-ups con foto, íconos, comparaciones, carteles) y,
+  para cada uno, si necesita una imagen o un clip propio. Un cuadrito con foto no se resuelve con un cartel de texto
 **De la referencia se copia:** estructura (qué promete en los primeros 3 s, orden, dónde la prueba y el precio),
   tipo de planos, ritmo (con voz en off: «un plano cada X s», ver §5) · **NO se copia:** su marca, su persona, su producto
 **Hooks:** H1 «…» · H2 «…» · H3 «…» (y qué cambia en el cuerpo si se usa cada uno)
@@ -88,3 +91,18 @@ ficha**, antes del storyboard:
 6. **Cada plano hace algo** (barre las cremas, abre las cortinas, guiña). Nada de «se queda mirando».
 7. En la tanda, `"plano"` con el orden del video y `"frase"` con su pedazo: así el centro de control y la hoja
    `STORYBOARD.jpg` salen en orden y con la frase debajo.
+
+## 6 · El formato manda (18-12, Ramón G72-G75)
+
+Antes de pensar los planos, decidir cuál de estos tres es el video. De eso sale qué clips se hacen:
+
+| Formato | Qué se genera | Qué NO se hace |
+|---|---|---|
+| **Una sola toma hablando a cámara** (UGC, testimonio) | El guion partido en clips de 6 a 10 s, **con un gesto distinto cada uno**. El ritmo sale de los gestos y del producto | No lleva b-roll |
+| **Voz en off sobre cortes rápidos** | Muchos clips cortos **mudos** (§5). La voz va aparte | Nadie habla en los clips |
+| **Persona a cámara + planos de producto** | Clips hablados y, entre medio, b-roll mudo | — |
+
+- **En el video de una sola toma, todas las imágenes salen de UNA imagen base**: se genera y se aprueba una, y las
+  demás se **editan** desde esa («misma escena, solo cambia el gesto»). Generadas de cero, el fondo cambia de un plano
+  a otro y se nota el corte.
+- El formato se escribe en la ficha y en la cabecera de ORDEN.txt para el editor.

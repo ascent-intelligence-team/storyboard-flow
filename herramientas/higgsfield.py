@@ -42,8 +42,8 @@ def motor_de(cfg, p):
     if m:
         return m
     # Probado el 12-12: Soul toma la referencia como ESTILO, no como identidad (con la foto madre salió otra mujer).
-    # Por eso Soul va solo sin referencias (crear la POLA MADRE de una creadora nueva) y todo lo demás con Nano Banana 2.
-    return "soul" if not refs_de(cfg, p) else "nano2"
+    # 21-12 Jeis: Soul es SOLO para la POLA MADRE (la creadora nueva, sin referencias). Todo lo demás, Nano Banana 2.
+    return "soul" if (not refs_de(cfg, p) and texto_de(p).lstrip().upper().startswith("POLA MADRE")) else "nano2"
 
 
 def texto_de(p):

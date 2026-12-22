@@ -2,6 +2,17 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.4.0 · 21-12-2026
+
+- **Modo Google Vids (escondido).** Solo si decís «vamos con Google Vids», Claude genera los clips en Vids con tu cuenta, los baja y avisa cuáles faltan. La pestaña no se cierra hasta que diga TODO BAJADO. Los videos se generan solo en Vids: nunca con Higgsfield ni con otra herramienta.
+- **Revisar los clips solo** (`revisar_clips.py`): medidas, segundos, lo que dice cada clip contra el guion y una hoja con 5 cuadros de cada uno.
+- **La carpeta «PARA EL EDITOR» se arma sola** (`para_editor.py`): clips numerados en orden, ORDEN.txt y las notas.
+- **Soul es solo para las madres**, una por cada persona nueva. Los planos de cuerpo sin cara ahora van en Flow.
+- **Reglas por marca** en `marcas/` (Ramón Ramírez, MenLab, Nyxelia): se leen solo en los trabajos de esa marca y van dentro de cada prompt.
+- **Dos tandas a la vez:** la segunda ya no falla por falta de cuenta; espera sola y arranca cuando se libera una.
+- **Después de un chat largo**, también recupera las notas de los trabajos con subcarpetas (G1, G2, G3).
+- **Reglas nuevas** (reporte de diciembre): el formato manda (una sola toma / voz en off / mixto); en un video de una sola toma todas las imágenes salen de una imagen base; listar lo que va encima del video; cómo pedirle personas a Soul; clips hablados (un gesto por clip, precios como se dicen, qué hacer si se come palabras).
+
 ## 3.3.9 · 21-12-2026
 
 - El Gmail de cada cuenta se lee de lo que anota gflow al entrar: una cuenta que sí funcionaba aparecía «sin Gmail».

@@ -164,11 +164,15 @@ def al_resumir(entrada):
               % (SKILL.name, SKILL / "SKILL.md", SKILL / "REGLAS.md", LOCAL / "REGLAS.md")]
     if c:
         partes[0] += ", y del trabajo en curso (%s) ficha.md y notas.md. Nada de lo que está en las notas es nuevo." % c
-        notas = c / "notas.md"
-        if notas.exists():
+        todas = [c / "notas.md"] if (c / "notas.md").exists() else []
+        try:   # trabajos con varios guiones adentro (G1, G2, G3): cada uno tiene sus notas
+            todas += sorted((n for n in c.glob("*/notas.md")), key=lambda n: -n.stat().st_mtime)[:4]
+        except OSError:
+            pass
+        for notas in todas:
             t = notas.read_text(encoding="utf-8", errors="replace")
-            partes.append("notas.md del trabajo (lo que ya se decidió y corrigió):\n" + (t if len(t) < 6000 else "…" + t[-6000:]))
-        else:
+            partes.append("%s (lo que ya se decidió y corrigió):\n%s" % (notas, t if len(t) < 4000 else "…" + t[-4000:]))
+        if not todas:
             partes.append("Ese trabajo todavía no tiene notas.md: crealo ya con lo que sepas que se decidió (correcciones, "
                           "modelos, cuentas, en qué va) y seguí anotando cada decisión apenas pase.")
     else:

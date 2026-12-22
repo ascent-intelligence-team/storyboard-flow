@@ -1,7 +1,7 @@
-# Receta · Higgsfield por MCP (POLA MADRE y planos de cuerpo sin cara)
+# Receta · Higgsfield por MCP (las POLA MADRE)
 
 Se usa cuando el MCP «Higgsfield» está conectado con la cuenta del equipo: Claude genera con **Soul** la POLA MADRE de
-una creadora nueva y los planos de cuerpo sin cara (los más reales). El resto del storyboard va por el modo de la
+cada persona nueva. **Soul es solo para las madres** (21-12 Jeis). El resto del storyboard va por el modo de la
 máquina (manual o flow, SKILL.md §4). Si se quiere todo el storyboard por Higgsfield (Nano Banana 2, 1,5 créditos por
 imagen), el circuito de abajo sirve igual.
 
@@ -15,8 +15,7 @@ conectó la cuenta del equipo: Configuración de Claude → Conectores → Higgs
 | Caso | Motor | Costo |
 |---|---|---|
 | Creadora NUEVA desde texto (POLA MADRE), sin referencias | `soul` (Soul 2.0) | 0,12 créditos |
-| Planos de cuerpo SIN cara (POV de piernas, manos sin producto): el más real | `soul`, sin referencias | 0,12 créditos |
-| Todo lo que lleva referencias: la creadora en otra escena, el producto, b-roll | `nano2` (Nano Banana 2, 1k) | 1,5 créditos |
+| Todo lo demás (con o sin referencias): la creadora en otra escena, el producto, b-roll, cuerpo sin cara | `nano2` (Nano Banana 2, 1k) | 1,5 créditos |
 
 - **Por el MCP nada es ilimitado** (los ilimitados del plan son solo en la web de Higgsfield; probado el 12-12: Nano
   Banana descontó créditos). Nano Banana 2 da el mejor look UGC; el Nano Banana viejo (1 crédito) deja la etiqueta

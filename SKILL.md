@@ -11,6 +11,7 @@ Responder en español, corto y simple: la persona es editor, no programador. **U
 tiene que hacer ahora. Nunca pegar prompts largos en el chat: van al centro de control con un botón Copiar.
 
 **Esta skill no genera videos.** Los clips los genera la persona a mano en Flow con los prompts que le deja la skill.
+**La única excepción es el modo Google Vids, que está escondido:** solo si la persona dice «vamos con Google Vids», Claude genera los clips en Vids con la cuenta de ella → [recetas/vids.md](recetas/vids.md). Sin esa frase no se ofrece ni se nombra. **Prohibido generar videos con Higgsfield o con cualquier otra herramienta**, también en ese modo.
 
 **REGLA Nº 1: el guion no se toca.** Va palabra por palabra en la ficha, los prompts y la tarjeta de voz. Nunca
 agregar, sacar, resumir ni «mejorar» palabras; si algo parece mal, se le avisa al editor y se espera. Solo se cambia
@@ -31,6 +32,9 @@ SF="$HOME/.claude/skills/storyboard-flow"; H="$SF/herramientas"; PY="$(cat "$SF/
   qué cambió.
 - Si dice `REINSTALAR`: correr el instalador que indica y seguir.
 - Leer entero [REGLAS.md](REGLAS.md) y `local/REGLAS.md` antes de escribir un solo prompt.
+- **Reglas de la marca:** si el trabajo es de una marca con archivo en `marcas/` (Ramón Ramírez, MenLab, Nyxelia…) o en
+  `local/marcas/`, leerlo en el paso 1. Sus reglas van **dentro del prompt de cada plano**, no solo en la ficha. Si el
+  guion choca con una regla de la marca, el guion no se toca: se avisa y queda en las notas del editor.
 - El **modo** de esta máquina: `"$PY" "$H/modo.py"` lo dice en una línea. **Mirarlo antes de cada paso** (la persona
   lo puede haber cambiado desde el centro de control). No se le pregunta: se usa el que está.
 
@@ -78,7 +82,8 @@ solo en el chat**:
 | **2a · La creadora** | Si es nueva: la POLA MADRE (4 opciones) | Elige una | [plantillas.md](recetas/plantillas.md) §A |
 | **2b · Storyboard** | Escribe un prompt por plano con las plantillas LOCK y los deja para generar | Genera, baja y elige (modo manual) o solo elige (modo flow) | [manual.md](recetas/manual.md) · §4 |
 | **3 · Videos** | Arma los prompts de cada clip con su imagen | Los genera a mano en Flow | [prompts-video.md](recetas/prompts-video.md) |
-| **4 · Montaje** | — | Edita con la skill de edición de Ascent | — |
+| **4 · Revisar y entregar** | Revisa cada clip, compara otra vez con la referencia y arma la carpeta «PARA EL EDITOR» | Le pasa la voz en off si hace falta | [entrega.md](recetas/entrega.md) |
+| **5 · Montaje** | — | Edita con la skill de edición de Ascent | — |
 
 Nunca saltear el paso 1. Nunca pasar al siguiente sin la aprobación del anterior.
 
@@ -95,7 +100,7 @@ La que diga la persona; si no dice, una nueva `<cliente> <G#> <dd-mm>` donde est
 referencia, `producto.png` (foto real), `creadora.jpg` (la POLA MADRE elegida), `ficha.md`, `notas.md` (la memoria del
 trabajo, ver §0), `tanda.json`, y salen
 `sb/` (lo generado), `aprobadas/` (lo elegido), `tarjetas.json` (imágenes para generar a mano), `prompts.json`
-(prompts de video) y **«ABRIR CENTRO DE CONTROL.html»**: con doble clic abre el centro de control de ese trabajo.
+(prompts de video), `videos/` (los clips, `<ID>.mp4`), `entrega.json` (para armar la carpeta del editor) y **«ABRIR CENTRO DE CONTROL.html»**: con doble clic abre el centro de control de ese trabajo.
 
 ## 3 · La tanda (`tanda.json`)
 
@@ -134,7 +139,7 @@ insistir) · 5 tanda mal escrita · 6 falta instalar · **7 no generó nada y gf
 `"$PY" "$H/gflow_actualizar.py"` (instala el gflow más nuevo, un minuto) y repetir la tanda; 2º solo si con la nueva
 tampoco genera, `gflow_actualizar.py --volver` y seguir a mano con `manual.py prompts`. Avisar a Jeis cómo salió ·
 **8 no generó nada y gflow ya es el último**: no insistir, seguir a mano con `manual.py prompts` y avisar a Jeis ·
-**9 ninguna cuenta libre** (todas generando otra tanda o descansando) · **10 Flow no abrió el inicio**: la
+**9 ninguna cuenta libre** (todas descansando; si están generando otra tanda, espera sola hasta 20 min) · **10 Flow no abrió el inicio**: la
 cuenta no tiene la sesión de Flow iniciada → `cuentas.py entrar <cuenta>` (ver abajo) y repetir · **11 es la POLA
 MADRE**: va en Higgsfield.
 
@@ -152,6 +157,8 @@ vez. Una cuenta nunca hace dos tandas al mismo tiempo, y si una falla, lo suyo p
   (error del 21-12: se generaba todo con una sola cuenta teniendo varias conectadas). `flow.py` arranca diciendo
   «CUENTAS de esta tanda» y por qué no entra cada una de las otras: decírselo a la persona en una línea. Una cuenta
   que se suma mientras una tanda ya está corriendo entra recién en la tanda siguiente.
+- **Dos tandas a la vez** (dos storyboards): la primera usa las cuentas libres; la segunda **espera sola** y arranca
+  cuando se liberan. No hay que relanzarla ni pasarla a mano: decirle a la persona «está en cola, arranca sola».
 - `"$PY" "$H/cuentas.py"` lista las cuentas (con su Gmail) y cómo está cada una (lista / falta iniciar sesión / generando / descansando).
 - **Sumar una cuenta** («sumá esta otra cuenta», «quiero usar 4 cuentas»): `cuentas.py agregar` en segundo plano (el
   nombre interno lo pone solo). Donde un comando pide `<nombre>`, vale el Gmail.
@@ -164,8 +171,9 @@ vez. Una cuenta nunca hace dos tandas al mismo tiempo, y si una falla, lo suyo p
   cuenta, con lo que hay que hacer («la cuenta maria no tiene la sesión iniciada: te abrí Chrome, entrá con esa cuenta»). Si
   hay que volver a conectarla, Claude corre el comando que indica y la persona entra con su cuenta.
 
-**La POLA MADRE va SÍ O SÍ en Higgsfield (Soul)**, y también los planos de cuerpo sin cara (POV de piernas): 0,12
-créditos, el look más real → [recetas/higgsfield.md](recetas/higgsfield.md). **También cuando hay que repetirla o
+**La POLA MADRE va SÍ O SÍ en Higgsfield (Soul)**: 0,12 créditos, el look más real →
+[recetas/higgsfield.md](recetas/higgsfield.md). **Soul (Higgsfield) es SOLO para las madres** (21-12 Jeis): una POLA MADRE por cada persona nueva del video, y nada más.
+Todo lo demás, también los planos de cuerpo sin cara, va en Flow. **También cuando hay que repetirla o
 corregirla** (error del 20-12: al pedir repetirla, Claude la pasó a Flow sin preguntar). `flow.py` se niega a
 generarla (código 11); solo va a Flow si la persona lo pide con sus palabras. Si `modo.py` dice «Higgsfield: a mano», van como tarjeta
 con `"donde": "higgsfield"` (ver [recetas/manual.md](recetas/manual.md)). Si dice «conectado», **antes de generarlos, comprobar Higgsfield de verdad**

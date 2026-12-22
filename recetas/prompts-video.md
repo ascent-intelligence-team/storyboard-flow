@@ -4,6 +4,9 @@
 para copiar**, uno por clip, en el **paso 2 · Videos** del centro de control (agrupados, cada uno con su imagen y un
 botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json` y se pasa el link.
 
+Única excepción: si la persona dice «vamos con Google Vids», los genera Claude en Vids con estos mismos prompts
+([vids.md](vids.md)). Nunca con Higgsfield ni con otra herramienta. Cuando los clips están: [entrega.md](entrega.md).
+
 ## Qué hace falta
 
 - Las **imágenes aprobadas** (`aprobadas/`): cada clip arranca de una (su primer cuadro). Si no hay, primero el storyboard.
@@ -153,6 +156,18 @@ Si hay voz en off, sumar un grupo `VO` con una tarjeta: el **guion completo en u
    «aprieta», «comprime» o «se tensa» sobre el cuerpo; la anatomía, como «infografía médica educativa, sin sangre ni
    heridas».
 
+## Lo que aprendimos (Ramón CBO5, 21-12 · 17 de 18 clips hablados bien al primer intento)
+
+- **Un gesto distinto en cada clip hablado** (un dedo, dos dedos, señala atrás, muestra el producto): en un video de
+  una sola toma, el ritmo sale de ahí.
+- **Precios y direcciones web, escritos como se dicen** dentro del diálogo: «cien mil pesos», «punto com punto ar».
+  Son las mismas palabras del guion, solo deletreadas para que la voz no las lea mal.
+- **El producto, a la altura del pecho y a la misma distancia que en la imagen.** Nunca «lo acerca a la lente».
+  Con su descripción exacta y su tamaño real en el prompt.
+- **Si un clip se come palabras:** se rehace con la frase repetida al final del prompt («MUY IMPORTANTE: la última
+  frase completa, «…»»). Si va muy justo de tiempo, un segundo más.
+- **La ficha de voz con nombre propio, igual en todos**, es lo que mantiene la misma voz.
+
 ## Lo que aprendimos (Nyxelia, 21-12)
 
 - **La acción arranca YA.** En b-roll y animados: «ACCIÓN (arranca desde el primer cuadro, con ritmo ágil): <una
@@ -179,6 +194,9 @@ Si hay voz en off, sumar un grupo `VO` con una tarjeta: el **guion completo en u
   vestida, nunca primeros planos de piel. Palabras neutras: «demostración estética casera», «natural y no sensual».
 
 ## Revisar antes de entregar
+
+Con los clips ya generados, la revisión completa (medidas, lo que dicen, cuadros, comparar con la referencia) y la
+carpeta del editor están en [entrega.md](entrega.md). Antes de generar, los prompts se revisan así:
 
 Cada clip contra su plano de la referencia (función y duración) · diálogo exacto · una sola toma · la MISMA ficha de voz pegada entera en cada clip hablado · segundos según las palabras
 · NEGATIVE completo · CTA incluido · tarjeta VO si corresponde.

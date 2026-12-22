@@ -14,6 +14,21 @@ demacrada · luz natural de costado, sin contraluz · look de celular real · pe
 ## A · POLA MADRE (creadora o personaje NUEVO, sin referencia de cara)
 
 Motor: **Soul** (sin referencias). Pedir 4 opciones y que la persona elija una: esa es la POLA MADRE.
+**Soul es solo para esto** (21-12 Jeis): una madre por cada persona nueva del video (si hay tres personas, tres
+madres). Después, cada persona se pone en sus escenas en Flow, con su madre como referencia (plantilla B).
+
+Lo que Soul hace mal con las personas, y cómo se pide (diciembre):
+
+| Si se escribe… | Sale… | Se pide así |
+|---|---|---|
+| «carismática», risa | a carcajadas | cara neutra y agradable, boca cerrada. La emoción va en cada escena |
+| «sin maquillaje» | demacrada | maquillaje leve y natural, descansada |
+| «overcast», «uneven skin» | cara de enferma | «not a model», piel sana con color cálido, luz de ventana |
+| «Spanish man» (España) | inglés o americano | ojos oscuros, cejas negras gruesas, piel mediterránea **clara** (con «olive-brown» salen árabes), casa española |
+| selfie muy cerca con sol duro | modelo de catálogo | «Candid frame from a home video of a 45 year old man from <ciudad>. Ordinary pleasant man, not a model, rested, average build», ropa de casa, luz de ventana |
+
+Clientes de Argentina: rasgos comunes en Argentina, aunque la referencia muestre otra etnia.
+**La madre se revisa como cualquier plano** antes de seguir: sin logos inventados, sin laptop, sin franjas negras.
 
 ```
 POLA MADRE [NOMBRE]

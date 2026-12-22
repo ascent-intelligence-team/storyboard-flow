@@ -57,4 +57,4 @@ Mirar `"$PY" "$H/modo.py"` → la línea «Higgsfield»:
 
 Para cambiarlo: «conectá Higgsfield» → `modo.py higgsfield conectado` (antes, la persona conecta el conector en
 Configuración → Conectores → Higgsfield); «Higgsfield a mano» → `modo.py higgsfield manual`.
-Los planos de cuerpo sin cara (POV de piernas) también pueden ir a Higgsfield con `"donde": "higgsfield"`.
+Soul es solo para las madres (21-12 Jeis): los planos de cuerpo sin cara y todo lo demás van en Flow.

@@ -18,6 +18,23 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 - Solo se modifica cuando **el editor lo pide explícitamente** y solo la parte que pidió. El resto queda igual.
 - Las acotaciones entre paréntesis del guion (lo que se ve) también se respetan: guían el plano.
 
+## REGLA · Ningún producto genérico en cuadro (Jeis 22-12)
+
+Todo envase que se vea (lata, botella, paquete, frasco, pote, caja, bolsa de snacks) tiene que parecer **comprado en
+un negocio de verdad**. Vale para todos los clientes y formatos.
+
+- **Prohibido:** lata lisa, frasco blanco, caja sin nada, etiqueta vacía, o que diga «COLA», «CHOCOLATE» o «CREMA» y nada más.
+- **Prohibido también:** marcas reales, o algo que se les parezca (mismo color, misma letra o mismo dibujo).
+- **Lo que va:** una **marca inventada con diseño profesional**: nombre propio, logo, colores, un dibujo o foto en el
+  envase y los datos chicos (gramos, ml, sabor).
+- **La comida va empaquetada.** Nadie guarda galletitas o caramelos sueltos en un cajón. Suelta, solo si la escena lo
+  pide (la que se está comiendo o la que cae en un frasco).
+- **La misma marca en todo el video:** se genera el envase una vez y esa imagen es la referencia en todos los planos.
+- **El producto del cliente es siempre el real**, con foto de verdad. Ese nunca se inventa.
+
+Un plano con un producto genérico o con una marca real **no se le muestra a la persona**: se corrige antes.
+Cómo se hace, paso a paso: `recetas/producto.md`, «Marcas inventadas».
+
 ## El look (todas las imágenes)
 
 - **UGC real, autograbado.** Una persona a la que le pagamos se grabó sola con su celular. Formas reales de grabarse:
@@ -47,6 +64,10 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 
 | Error | Cómo se evita |
 |---|---|
+| El frasco se veía «recontra falso»: la foto del producto era el render de la web (G57, 22-12) | Antes de generar, mirar si la foto del producto es una **foto de verdad o un render** (fondo liso o transparente, brillo perfecto, ninguna imperfección). Si es render: 2 cuadros de material filmado del cliente, o pedirle una foto con el celular (`recetas/producto.md`) |
+| Pidieron copiar la referencia y salió otra toma, con un frasco en vez de dos (G57, 22-12) | En b-roll de producto la referencia **se calca**: su cuadro va como primera imagen y **se cuentan los objetos** de cada plano en la ficha (`recetas/adaptacion-fiel.md`) |
+| Se mostraron imágenes que no se parecían a la referencia: cinco versiones (G57, 22-12) | Antes de mostrar: `hoja.py --comparar`, la referencia arriba y lo nuestro abajo. Si a simple vista no es la misma toma, se rehace |
+| La persona elegida no se veía real (mano gigante, cejas dibujadas) y editar esa foto no cambiaba nada (G60, 22-12) | No editar la foto entera. Recortar **solo la cara**, usarla de referencia y pedir una **foto nueva**: celular a dos metros, cabeza de 1/6 del alto, piel con poros y rojeces, luz de ventana común |
 | Se usó Soul para imágenes que no eran la madre (21-12) | **Soul (Higgsfield) es SOLO para las madres**: una POLA MADRE por cada persona nueva del video. Todo lo demás va en Flow, con la madre como referencia |
 | La madre salió con un logo inventado, una laptop o franjas negras, y se siguió igual (20-12) | La madre se revisa con la misma lista que cualquier plano antes de seguir. Si sale la barra de estado del celular, recortar manteniendo 9:16 |
 | Video de una sola toma: las cajas del fondo cambiaban de un plano a otro (18-12) | Cuando todo el video es la misma toma, todas las imágenes se **editan desde UNA imagen base** («misma escena, solo cambia el gesto»). No se generan de cero |
@@ -66,9 +87,8 @@ y en todo lo que se le muestra al editor, el guion va **palabra por palabra, tal
 | Con voz en off, un clip largo por frase: lento y aburrido (Nyxelia G2 y G3, 21-12) | Un plano por pedazo de frase, uno cada 1 a 3 s (`entender.md` §5). Nyxelia G1: 36 planos para 75 s |
 | Reflejos sin sentido: ella de perfil y el reflejo de frente (21-12) | Espejo o vidrio siempre por encima del hombro: la nuca desenfocada adelante y la cara solo en el reflejo, haciendo el mismo gesto. Sin espejos de fondo si no hacen falta |
 | La creadora «carismática» salió a carcajadas (21-12) | En la POLA MADRE no pedir «carismática», risa ni emoción fuerte: expresión tranquila y agradable, como en la plantilla. La emoción se pone en cada escena |
-| El 2x1 mostrado con dos potes cuando la web vende uno; precio del guion distinto al de la web (21-12) | Mirar la web del producto en la ficha. Se muestra lo que la web vende de verdad; si no coincide con el guion, se le pregunta a la persona |
-| El frasco se veía recortado y pegado en la escena (14-12) | Pedir el producto con la luz real de la escena: reflejos, sombra de contacto con la superficie, el ambiente reflejado en el vidrio |
-| Productos de al lado genéricos (frasco blanco, caja lisa) que delatan que es IA (14-12) | Que parezcan de farmacia reales: marca inventada creíble, diseño, colores y textos. Nunca marcas reales |
+| El 2x1 mostrado con dos potes cuando la web vende uno; precio o números del guion distintos a los de la web («10 ingredientes» y eran 11, «60 días» y eran 30) (21-12, 22-12) | Mirar la web del producto en la ficha y comparar **cada número del guion**. Se muestra lo que la web vende de verdad (dos unidades solo si la persona lo pide); si algo no coincide, se le pregunta. El guion no se cambia sin su ok, y el dato corregido se avisa primero en las notas del editor |
+| El frasco se veía recortado y pegado en la escena (14-12) | Pedir el producto con la luz real de la escena: reflejos del lugar, sombra de contacto donde apoya, los dedos lo tocan de verdad. Prohibir: brillo redondo de estudio, frascos idénticos calcados, aspecto de recorte pegado |
 | En escenas 3D/Pixar el frasco salía pegado (con la foto real) u otro frasco (sin foto) (14-12) | Primero se genera el frasco exacto renderizado en 3D con luz cálida (a partir de `producto.png`) y esa imagen es la referencia del producto en todas las escenas 3D |
 | Una escena cuadrada en una franja, con fondo vacío arriba y abajo (14-12) | Pensar la imagen para 9:16 de borde a borde: el sujeto llena el alto del cuadro |
 | Casas vacías y blancas (no parece la casa de nadie) o desordenadas con ropa tirada | La casa se ve vivida pero ordenada: nombrar en el prompt 3 o 4 objetos concretos (cuadros o fotos enmarcadas, biblioteca, lámpara de pie, manta en el sillón, plantas) |
@@ -145,7 +165,7 @@ ES el formato).
 - Se anima **la imagen aprobada** (va como primer cuadro): si la foto está bien, el clip falla mucho menos.
 - **La creadora habla en la generación.** El prompt lleva el diálogo exacto y la **FICHA DE VOZ FIJA** de la ficha, larga y concreta (nombre de la voz, edad, registro, timbre, fonética del acento, velocidad, actitud, sonido de la sala), **pegada idéntica en todos los clips**, con «NO cambiar de voz» en el NEGATIVE. Con una descripción corta, Omni cambia de voz de un clip a otro (G22: 4 de 6). Primero 2 clips de prueba; la persona escucha si es la misma voz. Nunca se reemplaza su voz por otra.
 - **Los clips hablados, en lenguaje natural y sin bloques LOCK**, con el bloque «CÓMO HABLA (lo más importante)»: arranca YA, ritmo de TikTok, sin pausas, nada de locutora. El formato LOCK en un clip hablado da voz lenta y robótica (G22). Plantilla en `recetas/prompts-video.md`.
-- **Duración = palabras ÷ 3,3 + 1,2 s** (mínimo 3, máximo 10). Si una frase no entra en 10 s, se parte en dos clips (sin cambiar palabras). Clip más largo que la frase = voz lenta con pausas.
+- **Duración:** con referencia, palabras ÷ su ritmo (`ref.json` → `ritmo`); sin referencia, palabras ÷ 3,3 + 1,2 s (mínimo 3, máximo 10). Si una frase no entra en 10 s, se parte en dos clips (sin cambiar palabras). Clip más largo que la frase = voz lenta con pausas.
 - Lo hablado con Omni; lo sin voz (macro, b-roll) con el modelo más barato. Cada prompt dice el modelo y los segundos.
 - Nunca se nombra en positivo el trípode, el celular o el soporte (Flow los dibuja): solo «NO se ve».
 - Los videos gastan créditos de la cuenta de quien los genera: por eso primero se prueba **un** clip, y recién después el resto.

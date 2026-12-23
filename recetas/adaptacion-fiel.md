@@ -31,6 +31,20 @@ reparten por función (gancho con gancho, prueba con prueba, oferta con oferta) 
 
 Nunca se copia: el texto de la otra marca en pantalla, su logo, su producto, ni una persona real reconocible.
 
+### B-roll de producto: ahí sí se calca (22-12, G57)
+
+Cuando el plano es de producto (manos, mesa, frasco) y piden «como la referencia», no alcanza con el encuadre:
+
+- El cuadro de la referencia va **en máxima calidad y sin el cartel**, como PRIMERA imagen: «recreá esta misma toma
+  como foto real: mismo encuadre, mismas manos, misma luz. Cambia solo el producto».
+- **Contar los objetos:** si hay dos frascos, van dos. Se anota por plano en la ficha.
+- Los ingredientes de alrededor se cambian por **los de la fórmula del cliente**, en el mismo lugar del cuadro.
+- Lo que en la referencia se ve viejo o barato no se hereda: madera lisa, mármol o nogal de una pieza.
+- Los planos que pide el guion y no están en la referencia se hacen **editando los ya calcados**, para que sean el
+  mismo lugar y las mismas manos.
+
+Esto vale para el producto y su escena. Con personas sigue igual: no se copia la persona de la referencia.
+
 **La persona también se adapta (14-12 Jeis, incidente G17):** el físico del que habla es parte del mensaje.
 Primero, **entender para qué está ese cuerpo en el guion**:
 - **Si es identificación** («si sos un tipo grandote con panza cervecera, esto es para vos»): el que mira tiene que
@@ -69,7 +83,7 @@ paleta de 3 a 5 colores, luz, fondo, proporciones del personaje, ojos y boca) y 
 ## 3 · Los videos (prompts-video.md, sumando esto)
 
 - Duración: la del plano en la referencia (`ref.json` → `dura`) como punto de partida; si el texto del guion necesita
-  más, manda el guion (palabras ÷ 3,3 + 1,2 s).
+  más, manda el guion: palabras ÷ el ritmo de la referencia (`ref.json` → `ritmo`; ver `prompts-video.md`).
 - Movimiento: el de `planoN_mov.jpg`, descripto concreto (qué hace la cámara, qué hace la persona o el personaje
   en cada momento, cómo termina), adaptado si el plano es ADAPTAR o REEMPLAZAR.
 - Las transiciones de la referencia se anotan para el editor (van en edición).
@@ -79,5 +93,6 @@ paleta de 3 a 5 colores, luz, fondo, proporciones del personaje, ojos y boca) y 
 Filtrar primero: no se le muestra a la persona ninguna imagen con fallas visibles (panza al aire si no se pidió, texto
 inventado, celular en la mano sin motivo, interfaz de app, cuerpo que contradice el producto). Se descarta y se repite.
 
-Ver cada plano de la referencia al lado de su imagen (vista «Plano por plano» del centro de control): que se
-reconozca la referencia, y que se vea nuestro producto bien usado.
+Antes de mostrar: `"$PY" "$H/hoja.py" --comparar "<trabajo>"` deja `_comparar.jpg`, la referencia arriba y lo nuestro
+abajo, plano por plano. Mirarla: **si a simple vista no es la misma toma, se rehace** (encuadre, manos, luz y
+cuántos objetos hay). La persona lo ve en la vista «Plano por plano» del centro de control.

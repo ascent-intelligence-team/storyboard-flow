@@ -6,3 +6,8 @@
 - **Argentina:** rasgos comunes en Argentina, acento porteño.
 - El cuerpo del que habla se decide en la ficha según para qué está en el guion (identificación o resultado): ni
   obeso ni marcado (`entender.md`).
+- **El frasco real** es bajo, de plástico granate casi negro, con tapa negra **con estrías** y etiqueta negra satinada.
+  La foto de la web es un render (tapa lisa, brillo de estudio): no usarla de referencia. Usar cuadros del frasco
+  filmado con celular (22-12, G57).
+- **Argentina (confirmado el 22-12):** 11 ingredientes y 30 días de garantía. Si el guion dice otro número, se le
+  pregunta a la persona. El envío se muestra con la **bolsa negra de e-commerce**, no con una caja.

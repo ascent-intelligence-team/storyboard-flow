@@ -5,7 +5,8 @@
    VIDS.cargado()         cuántos clips y cuántas imágenes entraron
    await VIDS.enviar(id)  carga imagen + prompt + segundos, COMPRUEBA y manda a generar. Devuelve «enviado …» o «NO ENVIADO …»
    VIDS.estado()          cuenta abierta, enviados, listos, lo que sigue generando y avisos de límite
-   await VIDS.bajar()     baja todo clip terminado que falte, como VIDS-<clave>-<id>.mp4 (a Descargas)
+   await VIDS.bajar()     baja todo clip terminado que falte, como VIDS-<clave>-<id>.mp4 (a Descargas). No baja los clips
+                          que ya estaban en la pestaña cuando se pegó el ayudante (de un trabajo anterior)
    Nada de esto escribe claves ni cambia de cuenta. */
 (() => {
   const zz = ms => new Promise(r => setTimeout(r, ms));
@@ -24,7 +25,11 @@
   const ajustes = () => els('button').find(b => T.ajustes.test(lab(b)));
   const miniaturas = () => els('img').filter(e => /^blob:/.test(e.src)).length;
 
-  const V = window.VIDS = window.VIDS || { datos: null, archivos: {}, enviados: [], bajados: {}, FI: null };
+  const nuevo = !window.VIDS;
+  const V = window.VIDS = window.VIDS || { datos: null, archivos: {}, enviados: [], bajados: {}, FI: null, viejos: [] };
+  // Los clips que YA estaban en la pestaña al pegar el ayudante son de un trabajo anterior: no se vuelven a bajar
+  // (22-12: al repetir un trabajo en la misma pestaña bajaba también los viejos, que tienen el mismo nombre).
+  if (nuevo) V.viejos = [...document.querySelectorAll('video')].map(v => v.currentSrc || v.src).filter(Boolean);
 
   if (!window.__vidsClick) {   // Vids abre el selector de archivos con input.click(): se lo guarda en vez de abrirlo
     window.__vidsClick = HTMLInputElement.prototype.click;
@@ -105,23 +110,25 @@
   const generando = () => (document.body.innerText.match(/\b\d{1,3} ?%/g) || []);
 
   V.estado = () => {
-    const listos = [...new Set([...document.querySelectorAll('video')].filter(v => v.currentSrc || v.src).map(idDe).filter(Boolean))];
+    const listos = [...new Set([...document.querySelectorAll('video')].filter(v => (v.currentSrc || v.src) && !V.viejos.includes(v.currentSrc || v.src)).map(idDe).filter(Boolean))];
     return { cuenta: (document.querySelector('[aria-label*="@"]') || {}).ariaLabel || '?', enviados: V.enviados, listos,
       bajados: Object.keys(V.bajados), sinBajar: listos.filter(i => !V.bajados[i]), generando: generando(),
+      yaEstaban: V.viejos.length + ' clips de antes en la pestaña (no se bajan; si son de este trabajo: VIDS.bajar({todos:true}))',
       avisos: [...new Set(document.body.innerText.match(T.limite) || [])].slice(0, 5) };
   };
 
-  V.bajar = async () => {
+  V.bajar = async (op = {}) => {
     const res = [];
     for (const v of document.querySelectorAll('video')) {
       const src = v.currentSrc || v.src; if (!src) continue;
+      if (V.viejos.includes(src) && !op.todos) continue;
       const id = idDe(v); if (!id) continue;
-      if (V.bajados[id] === src) continue;                               // una toma nueva del mismo clip sí se baja
+      V.srcs = V.srcs || []; if (V.srcs.includes(src)) continue;                               // una toma nueva del mismo clip sí se baja
       try {
         const b = await (await fetch(src, { credentials: 'include' })).blob();
         if (b.size < 100000) continue;
         const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'VIDS-' + V.datos.clave + '-' + id + '.mp4';
-        document.body.appendChild(a); a.click(); a.remove(); V.bajados[id] = src; res.push(id + ' ' + Math.round(b.size / 1024) + ' KB'); await zz(700);
+        document.body.appendChild(a); a.click(); a.remove(); V.bajados[id] = src; V.srcs.push(src); res.push(id + ' ' + Math.round(b.size / 1024) + ' KB'); await zz(700);
       } catch (e) { res.push(id + ' ERROR ' + e.message); }
     }
     const faltan = V.enviados.filter(i => !V.bajados[i]);

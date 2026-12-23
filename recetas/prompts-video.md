@@ -27,8 +27,13 @@ botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json`
   NO leyendo; arranca a hablar YA en el primer cuadro; ritmo rápido de TikTok, sin pausas largas; entonación que sube
   y baja», todo eso en el bloque «CÓMO HABLA (lo más importante)». Y en el NEGATIVE: «NO hablar lento, NO pausas
   largas, NO silencio al principio, NO voz robótica ni monótona, NO locutora». Los b-roll sin voz pueden seguir en LOCK.
-- **Duración según las palabras: segundos ≈ palabras ÷ 3,3 + 1,2** (mínimo 3, máximo 10; redondear para arriba).
-  Si el clip dura más de lo que lleva decir la frase, Omni la estira con pausas. 17 palabras → 7 s, no 10.
+- **Duración según las palabras** (mínimo 3, máximo 10; redondear para arriba):
+  - **con referencia: palabras ÷ el ritmo de la referencia** (`analizar_ref.py` lo imprime y queda en `ref.json` →
+    `ritmo`). G60, 22-12: la referencia hablaba a 3,7 palabras por segundo y los clips salían a 2,4-2,8;
+  - **sin referencia: palabras ÷ 3,3 + 1,2.** 17 palabras → 7 s, no 10.
+  Si el clip dura más de lo que lleva decir la frase, Omni la estira con pausas. Si se come una palabra, un segundo
+  más. `revisar_clips.py` mide el ritmo de cada clip y avisa si habla lento.
+- **Pantalla dividida con dos personas:** habla una sola mitad; la otra va muda y se dice en el prompt.
 - **La FICHA DE VOZ FIJA, copiada palabra por palabra en TODOS los clips de esa persona** (reporte G22 del 12-12):
   cada clip es una generación nueva y Omni inventa la voz de cero. Con una descripción corta («madrileña de 42 años,
   cálida») solo 2 de 6 clips sonaron como la misma mujer; con la ficha larga, todos. La ficha se escribe **una vez** en
@@ -86,7 +91,7 @@ NEGATIVE: NO hablar lento; NO pausas largas; NO silencio al principio; NO voz ro
 ```
 
 **Las tres cosas que hacen que hable natural** (si falta una, vuelve la voz lenta):
-1. **Los segundos justos:** palabras ÷ 3,3 + 1,2. Si el clip sobra, Omni llena el tiempo con pausas.
+1. **Los segundos justos** (la cuenta de arriba). Si el clip sobra, Omni llena el tiempo con pausas.
 2. **El bloque «CÓMO HABLA (lo más importante)»** completo, antes de la ficha de voz.
 3. **El NEGATIVE de la voz:** NO hablar lento, NO pausas largas, NO silencio al principio, NO robótica ni monótona, NO locutora.
 

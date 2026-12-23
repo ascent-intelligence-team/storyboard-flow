@@ -8,7 +8,7 @@ creadora y nuestro producto, listas para animar o para pasarle al editor.
 - El **video de referencia** (archivo). Si solo hay un link, que la persona lo baje.
 - El **guion** adaptado al producto. Si no hay, se reescribe el de la referencia para el producto y se le muestra.
 - La **creadora** (polaroid aprobada). Si no hay, primero `polaroid.md`.
-- La **foto real del producto** (PNG o JPG, lo más limpia posible).
+- La **foto real del producto**: de celular, no el render de la web (`producto.md`).
 - Cliente y producto, para el compliance (qué no se puede prometer ni mostrar).
 
 ## 1 · Analizar la referencia

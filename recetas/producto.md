@@ -5,9 +5,29 @@ el original contra la copia.
 
 ## Qué hace falta (pedir solo lo que no esté)
 
-- La **foto real del producto**, lo más limpia posible (PNG sin fondo es ideal). Si hay varias presentaciones, todas.
+- **Dos fotos de verdad del producto, de celular:** una de frente y otra en la mano. Si hay varias presentaciones, todas.
+  El PNG sin fondo de la web suele ser un **render** y sirve solo para leer el texto de la etiqueta (ver abajo).
 - Datos reales que la imagen no muestra: **tamaño** (alto en cm), color de la cápsula, del polvo o de la crema, cómo viene el envío.
 - Qué escenas quiere (lista de abajo) y cuántas.
+
+## ¿Foto de verdad o render? (22-12, G57) · mirar `ejemplos/producto-render-vs-real.jpg`
+
+Con un render de referencia, la IA copia siempre el mismo brillo blanco de estudio, la tapa lisa y el degradado
+perfecto: el frasco queda «pegado» aunque la escena sea real. Fue lo que más cambió el resultado.
+
+- **Señales de render:** fondo transparente o liso, brillo perfecto, ninguna imperfección.
+- **Si es un render:** buscar material filmado del cliente (banco de clips, videos de creadores, unboxing) y sacar
+  **2 cuadros**, uno de frente y otro en la mano. Si no hay, pedirle a la persona una foto con el celular. Se le avisa.
+- **El producto se describe como material**, no solo «el frasco de la imagen»: «plástico granate casi negro, tapa mate
+  con estrías, etiqueta satinada pegada, reflejos largos de la ventana, brillo distinto en cada frasco».
+- **El texto de la etiqueta, exacto y entre comillas** en el prompt, y el frasco a una distancia parecida en todos los planos.
+
+**Cambiar el producto en una imagen ya aprobada (bloque azul):** si la imagen base tiene el frasco viejo, la IA hereda
+su forma aunque se le pase la foto nueva. Se tapa el frasco viejo con un **bloque azul liso** del mismo tamaño y se
+dice: «el bloque azul es una marca: ahí va el frasco real, de la misma altura y apoyado en el mismo punto. No queda nada azul».
+
+**Cuántas unidades:** una sola, salvo que la referencia muestre más **y** la persona o el guion lo pidan. Lo que se
+vende de verdad lo dice la web (`entender.md`).
 
 ## Las escenas que más se usan
 
@@ -42,7 +62,56 @@ el original contra la copia.
  ]}
 ```
 
+## Si piden copiar la referencia
+
+En b-roll de producto la referencia se calca (`adaptacion-fiel.md`, «B-roll de producto»): su cuadro va como primera
+imagen, se cuentan los objetos y los planos que faltan se hacen editando los ya calcados.
+
+## Si el frasco gira en el clip
+
+Al girar, el video inventa otra etiqueta y hasta una tabla en inglés atrás. Se genera **al revés**: el clip arranca
+con la etiqueta de frente y gira hacia afuera; después se da vuelta y termina con la etiqueta bien. En `prompts.json`
+ese clip lleva `"invertir": true` (`vids.py` lo da vuelta solo; a mano: `vids.py invertir <trabajo> <ID>`). Mirar el
+giro cuadro por cuadro y recortar lo que haya inventado.
+
+## Marcas inventadas (los envases que no son del cliente) · mirar `ejemplos/generico-vs-marca-inventada.jpg`
+
+La regla está en `REGLAS.md` («Ningún producto genérico en cuadro»). Así se hace:
+
+1. **En la ficha**, anotar todos los envases que aparecen y ponerle a cada uno una marca inventada.
+2. **Buscar el nombre en internet** antes de usarlo, para asegurarse de que no exista. Es una búsqueda común, no un registro de marcas.
+3. **Generar el envase solo**, de frente y sobre una mesa. Se elige y se guarda en `_base/`.
+4. **Usar esa imagen de referencia** en cada plano: «una lata EXACTAMENTE igual a la de la segunda foto, con el nombre
+   de frente, nítido y bien escrito».
+5. **Decir el tamaño real:** «lata de 12 cm, la mitad de alto que el frasco».
+6. **Revisar de cerca:** nombre bien escrito, ninguna palabra de más y ningún parecido con una marca real.
+7. **Avisarle al editor** en las notas que esas marcas son inventadas a propósito.
+
+Plantilla: `[envase y tamaño] + marca inventada «[NOMBRE]» + "diseño de marca grande de supermercado, profesional" +
+[color de fondo] + [dibujo o foto] + [cómo es la letra] + [datos chicos] + NEGATIVE con el color de la marca real más conocida.`
+
+```
+Fotografía real de producto, vertical: UNA lata de gaseosa cola de 354 ml, de aluminio, parada sobre una mesa blanca
+de cocina, de frente, luz de ventana. Es una marca inventada llamada «Zorbal», con diseño de marca grande de
+supermercado, profesional: fondo azul noche metalizado, una ola diagonal naranja intenso que cruza la lata, burbujas
+finas, y el logotipo «Zorbal» grande en letra blanca gruesa, redondeada e inclinada con contorno naranja, escrito en
+horizontal y perfectamente legible; debajo, chico, «COLA», y abajo «354 ml». Impresión real sobre aluminio, brillos,
+gotitas de condensación.
+NEGATIVE: sin rojo, sin otras marcas, sin parecerse a ninguna gaseosa conocida, sin más texto, sin manos.
+```
+
+**Colores que llevan a una marca real** (si aparece otro caso, se suma acá):
+
+| Producto | Evitar | Usar |
+|---|---|---|
+| Chocolate | Violeta con letra manuscrita (salió parecido a una marca real) | Bordó, crema y cobre, letra recta en mayúsculas |
+| Gaseosa cola | Rojo con letra blanca | Azul noche y naranja |
+
+Nombres ya usados (G60, buscados el 22-12): Zorbal (cola), Mordiski (galletitas), Chocorel (chocolate), Gomilú (gomitas).
+
 ## Revisar
 
-Etiqueta idéntica a la real (texto, colores, forma) y no espejada · una sola unidad salvo que se pidan más ·
+Envases de al lado: todos con marca inventada y diseño, ninguno parecido a una marca real, la comida en paquetes ·
+
+Etiqueta idéntica a la real (texto, colores, forma) y no espejada · las unidades que corresponden (una, salvo que se pidan más) · el frasco no parece un recorte pegado ·
 tamaño creíble contra la mano · la mano es la que corresponde · mesa y fondo caros · nada de otra marca.

@@ -11,7 +11,8 @@ Buscar primero en la carpeta del cliente; pedir solo lo que no aparece, todo en 
 - **El guion completo**: hooks, cuerpo, CTA y sobre todo las notas para el editor y las acotaciones entre paréntesis.
 - **La referencia** (video). Si es un link, bajarla (Drive: `drive.usercontent.google.com/download?id=<id>&export=download&confirm=t`);
   si no se puede, que la persona la baje.
-- **Foto real del producto.** Sin ella NO se arma nada con producto.
+- **Foto real del producto.** Sin ella NO se arma nada con producto. Tiene que ser una foto de verdad, no el render
+  de la web: si solo hay render, se busca material filmado del cliente o se le pide una foto con el celular (`producto.md`).
 - **Foto de la creadora / personaje** si ya existe (POLA MADRE aprobada). Si es nuevo y no hay foto: se crea la POLA
   MADRE primero (ver `plantillas.md`) y se espera la aprobación.
 
@@ -37,15 +38,17 @@ producto, oferta).
 **Ficha de voz fija:** el párrafo largo de la voz de la creadora (nombre de la voz, edad, registro, timbre, fonética
   del acento, velocidad, volumen, actitud y sonido de la sala; ver `prompts-video.md`). Se escribe una vez y va
   idéntica en todos los clips. Si la creadora ya tiene una ficha de voz de otro trabajo, se reusa tal cual.
-**Producto:** cuál, foto: <archivo> · dónde tiene que aparecer · **mirar la web del producto** antes: qué es la
-  oferta de verdad (si el 2x1 es UN frasco, se muestra uno) y el precio. Si la web y el guion no coinciden, se le
-  pregunta a la persona cuál va; no se elige solo · **la medida real** del producto (de la web), para escribirla en los prompts
+**Producto:** cuál, foto: <archivo> · **¿es una foto de verdad o un render?** · dónde tiene que aparecer · **mirar la
+  web del producto** antes: qué es la oferta de verdad (si el 2x1 es UN frasco, se muestra uno), el precio y **cada
+  número del guion** (ingredientes, días de garantía, cuotas). Si la web y el guion no coinciden, se le pregunta a la
+  persona cuál va; no se elige solo · **la medida real** del producto (de la web), para escribirla en los prompts
+**Otros envases en cuadro:** cada lata, paquete o frasco que no es del cliente, con su marca inventada (`producto.md`)
 **Encima del video:** todo lo que la referencia pone encima (pop-ups con foto, íconos, comparaciones, carteles) y,
   para cada uno, si necesita una imagen o un clip propio. Un cuadrito con foto no se resuelve con un cartel de texto
 **De la referencia se copia:** estructura (qué promete en los primeros 3 s, orden, dónde la prueba y el precio),
   tipo de planos, ritmo (con voz en off: «un plano cada X s», ver §5) · **NO se copia:** su marca, su persona, su producto
 **Hooks:** H1 «…» · H2 «…» · H3 «…» (y qué cambia en el cuerpo si se usa cada uno)
-**Planos del storyboard:** tabla nº · qué se ve · cómo se graba · texto del guion · duración · plano de la referencia
+**Planos del storyboard:** tabla nº · qué se ve · **cuántos objetos hay** (2 frascos, 1 vaso) · cómo se graba · texto del guion · duración · plano de la referencia
   y CALCAR / ADAPTAR / REEMPLAZAR con el porqué · movimiento (de `frames/planoN_mov.jpg`). La referencia es la base:
   adaptación fiel, ver `adaptacion-fiel.md`
 **Cuidado (compliance):** lo que no se promete (curar enfermedades), antes/después, marcas de terceros

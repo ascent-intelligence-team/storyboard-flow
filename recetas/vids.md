@@ -64,6 +64,11 @@ ese trabajo; en el siguiente hay que volver a pedirlo.
 | «0 s left» / límite alcanzado | Frenar. Avisar cuántos clips faltan y cuántos segundos hacen falta. No cambiar de cuenta ni de herramienta solo |
 | Un clip hablado se comió palabras | Repetir ese id con la frase repetida al final del prompt: «MUY IMPORTANTE: la última frase completa, «…»» (salió bien al primer reintento) |
 | Un clip no es de su imagen | La imagen no se había cargado. Repetir ese id |
+| Al girar el frasco inventa otra etiqueta | Generarlo al revés con `"invertir": true` (`producto.md`, «Si el frasco gira») |
+| Se mueve algo que no tenía que moverse (la cortina volaba) | Decir qué queda quieto: «cortinas, sillón y planta QUIETOS, no hay viento» |
+| Habla lento o se come una palabra | Los segundos salen del ritmo de la referencia (`prompts-video.md`). Lento: un segundo menos. Se come una palabra: un segundo más |
+| La pestaña ya tenía clips de un trabajo anterior | El ayudante los anota al pegarlo y no los baja (`VIDS.estado()` → `yaEstaban`). Lo mejor: pestaña nueva por trabajo |
 | La pestaña se cerró o se recargó | Lo no bajado se perdió. `vids.py estado` dice cuáles faltan; se preparan y se envían de nuevo solo esos |
 
-Consumo medido: 50 clips ≈ 330 s de Vids.
+Consumo medido: 50 clips ≈ 330 s de Vids. Con las imágenes bien hechas, los 9 clips del G57 salieron a la primera
+(36 s): las vueltas se gastan en la imagen, que en Flow es gratis, y no en el clip.

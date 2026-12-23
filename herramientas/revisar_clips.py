@@ -53,6 +53,12 @@ def main(a):
     if not a:
         print(__doc__); return 5
     base = Path(a[0]).resolve(); solo = set(a[1:])
+    try:
+        ref = float(json.loads((base / "ref.json").read_text(encoding="utf-8")).get("ritmo") or 0)
+    except (OSError, ValueError, TypeError):
+        ref = 0
+    lento = min(ref * 0.8, 3.0) if ref else 2.6   # con referencia: 20 % más lento que ella (tope 3,0); sin referencia, 2,6
+    de_ref = " (la referencia habla a %.1f)" % ref if ref else ""
     vid = base / "videos"
     prompts = {}
     for g in comun.leer_json(base / "prompts.json", {}).get("grupos", []):
@@ -89,14 +95,19 @@ def main(a):
             notas.append("mide %dx%d (se pidió 720x1280)" % (m["ancho"], m["alto"]))
         if pedido and abs(m["seg"] - float(pedido)) > 1.2:
             notas.append("dura %.1f s y se pidieron %s" % (m["seg"], pedido))
-        dice = ""
+        dice = ""; ritmo = 0
         guion = dialogo(p.get("text", ""))
         if guion and not m["audio"]:
             notas.append("es hablado y NO trae audio")
         if guion and modelo and m["audio"]:
             segs, _ = modelo.transcribe(str(v), language="es", beam_size=5)
+            segs = list(segs)
             dice = " ".join(s.text.strip() for s in segs).strip()
             g, d = palabras(guion), palabras(dice)
+            habla = (segs[-1].end - segs[0].start) if segs else 0
+            ritmo = len(d) / habla if habla > 0.5 else 0
+            if ritmo and len(d) >= 6 and ritmo < lento:
+                notas.append("habla lento: %.1f palabras por segundo%s (sobran segundos: pedir menos)" % (ritmo, de_ref))
             faltan = [g[i] for op, i1, i2, _, _ in difflib.SequenceMatcher(None, g, d, autojunk=False).get_opcodes()
                       if op in ("delete", "replace") for i in range(i1, i2)]
             if len(faltan) > 0:
@@ -121,6 +132,8 @@ def main(a):
         if guion:
             lineas.append("- Guion: «%s»" % guion)
             lineas.append("- Dice:  «%s»" % (dice or "(sin whisper: escucharlo)"))
+            if ritmo:
+                lineas.append("- Ritmo: %.1f palabras por segundo" % ritmo)
         for n in notas:
             lineas.append("- ⚠ %s" % n)
         lineas.append("")

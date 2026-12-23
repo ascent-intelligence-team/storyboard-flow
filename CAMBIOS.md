@@ -2,6 +2,16 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.4.1 · 22-12-2026
+
+- **Regla nueva: ningún producto genérico en cuadro.** Latas, paquetes y frascos de al lado llevan una marca inventada con diseño de verdad; la comida va empaquetada. El paso a paso está en `producto.md`.
+- **La foto del producto tiene que ser de verdad, no el render de la web.** Claude avisa si es un render y busca cuadros filmados.
+- **Copiar la referencia en b-roll de producto:** se calca el cuadro y se cuentan los objetos. Antes de mostrar, `hoja.py --comparar` pone la referencia arriba y lo nuestro abajo.
+- **Los segundos de los clips hablados salen del ritmo de la referencia**, y la revisión avisa si un clip habla lento.
+- **Giro del producto al revés** (`"invertir": true`): el clip termina con la etiqueta bien.
+- **Google Vids:** ya no vuelve a bajar los clips viejos que quedaron en la pestaña.
+- **Antes de generar, se comparan los números del guion con la web** (ingredientes, días de garantía).
+
 ## 3.4.0 · 21-12-2026
 
 - **Modo Google Vids (escondido).** Solo si decís «vamos con Google Vids», Claude genera los clips en Vids con tu cuenta, los baja y avisa cuáles faltan. La pestaña no se cierra hasta que diga TODO BAJADO. Los videos se generan solo en Vids: nunca con Higgsfield ni con otra herramienta.

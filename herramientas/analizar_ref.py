@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Paso 1 · Analizar la referencia. Corta el video en planos (cambios de escena), saca un cuadro por plano,
 transcribe la voz y asigna cada palabra a su plano. Deja todo en <carpeta>/:
-  ref.json          planos [{n, desde, hasta, cuadro, voz}] + texto completo
+  ref.json          planos [{n, desde, hasta, cuadro, voz}] + texto completo + «ritmo» (palabras por segundo al hablar)
   frames/planoN.jpg un cuadro del medio de cada plano (sirve de guía de encuadre para Flow)
   frames/planoN_mov.jpg  4 cuadros del plano de punta a punta: cómo se mueve (cámara, elementos, transición).
                     Es lo que se mira para la adaptación fiel (recetas/adaptacion-fiel.md) y para escribir el movimiento del clip
@@ -84,9 +84,15 @@ def main(v, out, umbral=0.25):
                        "movimiento": mov if (out / mov).exists() else None, "voz": voz})
     subprocess.run([FF, "-v", "error", "-y", "-i", str(v), "-vf", "fps=2,scale=180:-1,tile=8x12", "-frames:v", "1",
                     str(out / "_tira.jpg")], check=True)
-    json.dump({"duracion": round(D, 2), "planos": planos, "texto": " ".join(w["t"] for w in palabras), "palabras": palabras},
+    # ritmo al hablar: palabras por segundo, sin contar las pausas de más de 0,7 s (22-12: de acá salen los segundos de cada clip)
+    habla = sum(w["fin"] - w["ini"] for w in palabras) + sum(
+        g for g in (b["ini"] - a["fin"] for a, b in zip(palabras, palabras[1:])) if 0 < g < 0.7)
+    ritmo = round(len(palabras) / habla, 1) if len(palabras) >= 8 and habla > 2 else None
+    json.dump({"duracion": round(D, 2), "ritmo": ritmo, "planos": planos, "texto": " ".join(w["t"] for w in palabras), "palabras": palabras},
               open(out / "ref.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("%.1f s · %d planos" % (D, len(planos)))
+    if ritmo:
+        print("Ritmo de la voz: %.1f palabras por segundo → segundos de cada clip hablado = palabras ÷ %.1f" % (ritmo, ritmo))
     for p in planos:
         print("  %d  %5.2f-%5.2f  %s" % (p["n"], p["desde"], p["hasta"], p["voz"]))
     print("mirar: %s y los cuadros de frames/" % (out / "_tira.jpg"))

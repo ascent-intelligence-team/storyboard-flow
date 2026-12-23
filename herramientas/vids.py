@@ -7,6 +7,11 @@ Chrome, manejado por Claude con la extensión. Gasta segundos de Vids, no crédi
   <py> vids.py recoger  <trabajo> [--de <carpeta de descargas>]
                                              trae los clips bajados a <trabajo>/videos/<ID>.mp4 y dice cuáles FALTAN
   <py> vids.py estado   <trabajo>            cuáles están y cuáles faltan, sin mover nada
+  <py> vids.py invertir <trabajo> <ID>...    da vuelta esos clips (quedan mudos; el original va a videos/_anteriores)
+
+GIRO DEL PRODUCTO (22-12): si el frasco gira, al final inventa otra etiqueta. Se genera AL REVÉS: arranca con la etiqueta
+de frente y gira hacia afuera; después el clip se invierte y termina con la etiqueta bien. En prompts.json ese clip
+lleva "invertir": true y `recoger` lo da vuelta solo cuando llega.
 
 Códigos: 0 todo bajado · 1 faltan clips (NO cerrar la pestaña de Vids) · 5 mal pedido
 Vids NO guarda los clips que no se bajan: la pestaña no se cierra hasta que `recoger` diga TODO BAJADO.
@@ -75,6 +80,8 @@ def preparar(base, solo):
         im.resize((720, 1280), Image.LANCZOS).save(d / nombre, quality=92)
         texto = "ESCENA %s\n\n%s" % (cid, CABEZA.sub("", p["text"], count=1).strip())
         datos["clips"][cid] = {"img": nombre, "seg": seg, "texto": texto}
+        if p.get("invertir"):
+            datos["clips"][cid]["invertir"] = True
         datos["orden"].append(cid)
         subir.append(str((d / nombre).resolve())); total += seg
     if mal:
@@ -87,6 +94,25 @@ def preparar(base, solo):
     print("ARCHIVOS para subir al cargador (file_upload, de a 25 como mucho):")
     print(json.dumps([str((d / "vids.json").resolve())] + subir, ensure_ascii=False))
     return 0
+
+
+def invertir(vid, cid):
+    """Da vuelta el clip (sin audio). El original queda en videos/_anteriores/<ID>_original.mp4."""
+    import subprocess, revisar_clips
+    f = vid / ("%s.mp4" % re.sub(r"[^\w.-]", "_", cid))
+    if not f.exists():
+        print("No está %s" % f); return False
+    ant = vid / "_anteriores"; ant.mkdir(exist_ok=True)
+    orig = ant / ("%s_original.mp4" % f.stem)
+    shutil.copy2(f, orig)
+    tmp = f.with_suffix(".rev.mp4")
+    r = subprocess.run([revisar_clips._ffmpeg(), "-v", "error", "-y", "-i", str(orig), "-vf", "reverse", "-an",
+                        "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", str(tmp)], capture_output=True, text=True)
+    if r.returncode != 0 or not tmp.exists():
+        print("No pude invertir %s: %s" % (cid, r.stderr[-200:])); return False
+    tmp.replace(f)
+    print("INVERTIDO %s (mudo; el original quedó en %s)" % (cid, orig))
+    return True
 
 
 def descargas(a):
@@ -118,6 +144,8 @@ def recoger(base, a, mover=True):
                     n = len(list(ant.glob(dst.stem + "_*.mp4"))) + 1
                     shutil.move(str(dst), str(ant / ("%s_%d.mp4" % (dst.stem, n))))
                 shutil.move(str(f), str(dst)); nuevos.append(cid)
+                if datos["clips"][cid].get("invertir"):
+                    invertir(vid, cid)
     orden = datos.get("orden") or list(datos["clips"])
     estan = [c for c in orden if (vid / ("%s.mp4" % re.sub(r"[^\w.-]", "_", c))).exists()]
     faltan = [c for c in orden if c not in estan]
@@ -133,13 +161,15 @@ def recoger(base, a, mover=True):
 
 
 def main(a):
-    if len(a) < 2 or a[0] not in ("preparar", "recoger", "estado"):
+    if len(a) < 2 or a[0] not in ("preparar", "recoger", "estado", "invertir"):
         print(__doc__); return 5
     base = Path(a[1]).resolve()
     if base.is_file():
         base = base.parent
     if a[0] == "preparar":
         return preparar(base, set(a[2:]))
+    if a[0] == "invertir":
+        return 0 if a[2:] and all([invertir(base / "videos", c) for c in a[2:]]) else 5
     return recoger(base, a[2:], mover=a[0] == "recoger")
 
 

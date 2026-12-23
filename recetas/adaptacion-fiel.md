@@ -83,7 +83,7 @@ paleta de 3 a 5 colores, luz, fondo, proporciones del personaje, ojos y boca) y 
 ## 3 · Los videos (prompts-video.md, sumando esto)
 
 - Duración: la del plano en la referencia (`ref.json` → `dura`) como punto de partida; si el texto del guion necesita
-  más, manda el guion: palabras ÷ el ritmo de la referencia (`ref.json` → `ritmo`; ver `prompts-video.md`).
+  más o menos, manda el guion: palabras ÷ 3,5 (ver `prompts-video.md`).
 - Movimiento: el de `planoN_mov.jpg`, descripto concreto (qué hace la cámara, qué hace la persona o el personaje
   en cada momento, cómo termina), adaptado si el plano es ADAPTAR o REEMPLAZAR.
 - Las transiciones de la referencia se anotan para el editor (van en edición).

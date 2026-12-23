@@ -84,8 +84,11 @@ def preparar(base, solo):
             datos["clips"][cid]["invertir"] = True
         datos["orden"].append(cid)
         subir.append(str((d / nombre).resolve())); total += seg
+    import ritmo
+    mal += ["%s: %s" % x for x in ritmo.revisar(base, solo or None)]
     if mal:
-        print("ARREGLAR antes de seguir:\n  " + "\n  ".join(mal)); return 5
+        print("ARREGLAR antes de seguir (los clips hablados van fluidos, ritmo de TikTok; si el guion pide hablar despacio "
+              "en uno, ponerle \"ritmo\": \"lento\" en prompts.json):\n  " + "\n  ".join(mal)); return 5
     (d / "vids.json").write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
     (base / "videos").mkdir(exist_ok=True)
     print("LISTO PARA VIDS: %d clip%s · gastan unos %d s de Vids (mirar ANTES los segundos que le quedan a la cuenta)."

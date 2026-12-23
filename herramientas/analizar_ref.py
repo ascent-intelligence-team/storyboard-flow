@@ -92,7 +92,8 @@ def main(v, out, umbral=0.25):
               open(out / "ref.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("%.1f s · %d planos" % (D, len(planos)))
     if ritmo:
-        print("Ritmo de la voz: %.1f palabras por segundo → segundos de cada clip hablado = palabras ÷ %.1f" % (ritmo, ritmo))
+        print("Ritmo de la voz de la referencia: %.1f palabras por segundo. Los nuestros hablan fluido: ritmo.py dice los "
+              "segundos de cada clip." % ritmo)
     for p in planos:
         print("  %d  %5.2f-%5.2f  %s" % (p["n"], p["desde"], p["hasta"], p["voz"]))
     print("mirar: %s y los cuadros de frames/" % (out / "_tira.jpg"))

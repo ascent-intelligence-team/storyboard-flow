@@ -27,12 +27,15 @@ botón Copiar). **Los prompts nunca se pegan en el chat**: van en `prompts.json`
   NO leyendo; arranca a hablar YA en el primer cuadro; ritmo rápido de TikTok, sin pausas largas; entonación que sube
   y baja», todo eso en el bloque «CÓMO HABLA (lo más importante)». Y en el NEGATIVE: «NO hablar lento, NO pausas
   largas, NO silencio al principio, NO voz robótica ni monótona, NO locutora». Los b-roll sin voz pueden seguir en LOCK.
-- **Duración según las palabras** (mínimo 3, máximo 10; redondear para arriba):
-  - **con referencia: palabras ÷ el ritmo de la referencia** (`analizar_ref.py` lo imprime y queda en `ref.json` →
-    `ritmo`). G60, 22-12: la referencia hablaba a 3,7 palabras por segundo y los clips salían a 2,4-2,8;
-  - **sin referencia: palabras ÷ 3,3 + 1,2.** 17 palabras → 7 s, no 10.
-  Si el clip dura más de lo que lleva decir la frase, Omni la estira con pausas. Si se come una palabra, un segundo
-  más. `revisar_clips.py` mide el ritmo de cada clip y avisa si habla lento.
+- **Hablan FLUIDO, siempre (22-12 Jeis):** son videos que venden; hablan con ritmo de TikTok, no lento. La única
+  excepción es que el guion pida lo contrario, o una frase de dos o tres palabras en una voz en off.
+  - **Segundos = palabras ÷ 3,5, redondeado para arriba** (mínimo 3, máximo 10). 17 palabras → 5 s. Si la referencia
+    habla más rápido, se usa su ritmo (`analizar_ref.py` lo imprime; tope 4,0).
+  - Si al clip le sobran segundos, Omni estira la frase con pausas. Si se come una palabra, un segundo más.
+  - **Antes de generar: `"$PY" "$H/ritmo.py" "<trabajo>"`.** Dice qué clips van a hablar lento y cuántos segundos
+    pedir. `vids.py preparar` no deja pasar un clip lento.
+  - Si el guion pide hablar despacio en un clip: `"ritmo": "lento"` en ese clip de `prompts.json`.
+  - Después de generar, `revisar_clips.py` mide cómo habló cada clip: menos de 2,8 palabras por segundo se repite.
 - **Pantalla dividida con dos personas:** habla una sola mitad; la otra va muda y se dice en el prompt.
 - **La FICHA DE VOZ FIJA, copiada palabra por palabra en TODOS los clips de esa persona** (reporte G22 del 12-12):
   cada clip es una generación nueva y Omni inventa la voz de cero. Con una descripción corta («madrileña de 42 años,

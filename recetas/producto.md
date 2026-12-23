@@ -16,8 +16,53 @@ Con un render de referencia, la IA copia siempre el mismo brillo blanco de estud
 perfecto: el frasco queda «pegado» aunque la escena sea real. Fue lo que más cambió el resultado.
 
 - **Señales de render:** fondo transparente o liso, brillo perfecto, ninguna imperfección.
-- **Si es un render:** buscar material filmado del cliente (banco de clips, videos de creadores, unboxing) y sacar
-  **2 cuadros**, uno de frente y otro en la mano. Si no hay, pedirle a la persona una foto con el celular. Se le avisa.
+- **Si es un render**, por orden:
+  1. Buscar material filmado del cliente (banco de clips, videos de creadores, unboxing) y sacar **2 cuadros**, uno de
+     frente y otro en la mano.
+  2. Si no hay, preguntarle a la persona si tiene una foto de celular. **No se frena el trabajo esperándola.**
+  3. Si no hay nada: **se hace la foto base** (abajo). Es lo normal: no todos tienen el producto en la mano.
+
+### La foto base: una foto realista del producto hecha a partir del render (22-12 Jeis) · mirar `ejemplos/foto-base-del-render.jpg`
+
+Antes del storyboard se generan en Flow **dos fotos del producto solo**, con el render como única referencia: una de
+frente sobre una mesada y otra en la mano. Esas dos pasan a ser la referencia del producto en todos los planos; el
+render ya no entra en ninguna escena.
+
+1. Tanda `base` con `"refs": ["producto.png"]`, 2 variantes, estos dos prompts (cambiar lo que está entre corchetes):
+
+```
+Foto real sacada con un celular, vertical 9:16, sin retoque: el MISMO [frasco] de la imagen adjunta, parado sobre una
+mesada de cocina de mármol claro, de frente, a unos 40 cm de la cámara. Misma forma, misma tapa, misma etiqueta con el
+mismo texto letra por letra («[texto 1]», «[texto 2]», …), mismos colores; no inventar ni agregar ningún texto. Es un
+objeto de verdad fotografiado en una casa: [material: plástico granate muy oscuro, tapa negra mate, etiqueta satinada
+PEGADA con su borde apenas visible]. Luz natural de una ventana a la izquierda: reflejos largos y suaves de la ventana
+sobre el [plástico], sombra de contacto blanda sobre el mármol, algo de polvo fino y huellas leves. Fondo de cocina real
+desenfocado. Grano leve de celular, encuadre apenas torcido.
+NEGATIVE: sin brillo redondo de estudio, sin fondo liso ni negro, sin aspecto de render 3D, sin recorte pegado, sin
+degradado perfecto, sin manos, sin texto agregado, sin otra marca, una sola unidad.
+```
+
+```
+Foto real sacada con un celular, vertical 9:16, sin retoque, POV mirando hacia abajo: una mano de [hombre adulto]
+sostiene el MISMO [frasco] de la imagen adjunta, algo inclinado, con la etiqueta hacia la cámara. Misma forma, misma
+tapa, misma etiqueta con el mismo texto letra por letra («[texto 1]», «[texto 2]», …), mismos colores; no inventar ni
+agregar ningún texto. Tamaño real: [frasco bajo de unos 9 cm, entra en la palma] y los dedos lo rodean de verdad,
+apretando apenas. [material]. Luz natural de ventana: reflejos largos de la ventana, sombras de los dedos sobre el
+[frasco]. Fondo: mesada de piedra desenfocada. Una sola mano, cinco dedos, piel real con poros. Grano leve de celular.
+NEGATIVE: sin brillo redondo de estudio, sin aspecto de render 3D, sin recorte pegado, sin fondo liso, sin texto
+agregado, sin otra marca, una sola unidad, sin dedos de más.
+```
+
+2. **Revisar contra el render, de cerca:** la etiqueta letra por letra, los colores, la forma y la tapa. Si cambió una
+   letra o agregó texto, se repite.
+3. **Mostrárselas a la persona** en el centro de control y que elija una de cada una. Se guardan en `_base/`
+   (`producto-frente.jpg`, `producto-mano.jpg`).
+4. En la ficha queda anotado: «Producto: foto base hecha del render (no hay foto real)».
+
+Probado el 22-12 con el frasco de MenLab: la etiqueta salió letra por letra y parece una foto de celular.
+
+**Límite:** la foto base solo sabe lo que muestra el render. Lo que el render no muestra (el dorso, cómo es la tapa de
+verdad, el tamaño) sale de la web o se le pregunta a la persona. Si después aparece una foto real, reemplaza a la base.
 - **El producto se describe como material**, no solo «el frasco de la imagen»: «plástico granate casi negro, tapa mate
   con estrías, etiqueta satinada pegada, reflejos largos de la ventana, brillo distinto en cada frasco».
 - **El texto de la etiqueta, exacto y entre comillas** en el prompt, y el frasco a una distancia parecida en todos los planos.

@@ -199,6 +199,9 @@ def main(a):
             return 11
     count = int(cfg.get("count", 2)); out_rel = cfg.get("out", "sb"); out = base / out_rel; out.mkdir(exist_ok=True)
     filas = []
+    vacios = [str(p.get("id")) for p in prompts if not (str(p.get("text") or "").strip() or p.get("json"))]
+    if vacios:   # 22-12: con el texto en otro campo («prompt»), Flow recibía un prompt vacío y devolvía la referencia calcada
+        print("TANDA MAL ESCRITA: sin texto %s. El prompt va en \"text\" o en \"json\"." % ", ".join(vacios)); return 5
     for p in prompts:
         refs = list(p.get("refs", cfg.get("refs", [])))
         for r in refs:

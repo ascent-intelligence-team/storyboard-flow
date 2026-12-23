@@ -57,7 +57,7 @@ def main(a):
         ref = float(json.loads((base / "ref.json").read_text(encoding="utf-8")).get("ritmo") or 0)
     except (OSError, ValueError, TypeError):
         ref = 0
-    lento = min(ref * 0.8, 3.0) if ref else 2.6   # con referencia: 20 % más lento que ella (tope 3,0); sin referencia, 2,6
+    lento = 2.8   # 22-12 Jeis: son videos que venden, hablan fluido (ritmo de TikTok). Menos de 2,8 palabras por segundo es lento
     de_ref = " (la referencia habla a %.1f)" % ref if ref else ""
     vid = base / "videos"
     prompts = {}
@@ -106,8 +106,8 @@ def main(a):
             g, d = palabras(guion), palabras(dice)
             habla = (segs[-1].end - segs[0].start) if segs else 0
             ritmo = len(d) / habla if habla > 0.5 else 0
-            if ritmo and len(d) >= 6 and ritmo < lento:
-                notas.append("habla lento: %.1f palabras por segundo%s (sobran segundos: pedir menos)" % (ritmo, de_ref))
+            if ritmo and len(g) >= 6 and ritmo < lento and str(p.get("ritmo", "")).lower() != "lento":
+                notas.append("habla LENTO: %.1f palabras por segundo%s. Tiene que ir fluido: repetirlo con menos segundos" % (ritmo, de_ref))
             faltan = [g[i] for op, i1, i2, _, _ in difflib.SequenceMatcher(None, g, d, autojunk=False).get_opcodes()
                       if op in ("delete", "replace") for i in range(i1, i2)]
             if len(faltan) > 0:

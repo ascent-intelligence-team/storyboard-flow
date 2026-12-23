@@ -12,7 +12,8 @@ Buscar primero en la carpeta del cliente; pedir solo lo que no aparece, todo en 
 - **La referencia** (video). Si es un link, bajarla (Drive: `drive.usercontent.google.com/download?id=<id>&export=download&confirm=t`);
   si no se puede, que la persona la baje.
 - **Foto real del producto.** Sin ella NO se arma nada con producto. Tiene que ser una foto de verdad, no el render
-  de la web: si solo hay render, se busca material filmado del cliente o se le pide una foto con el celular (`producto.md`).
+  de la web: si solo hay render, se busca material filmado del cliente y, si no hay, **se hace la foto base** del
+  producto antes del storyboard (`producto.md`). No se frena el trabajo esperando una foto.
 - **Foto de la creadora / personaje** si ya existe (POLA MADRE aprobada). Si es nuevo y no hay foto: se crea la POLA
   MADRE primero (ver `plantillas.md`) y se espera la aprobación.
 

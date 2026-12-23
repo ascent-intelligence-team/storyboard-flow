@@ -2,6 +2,12 @@
 
 Lo más nuevo arriba. Cada bloque es lo que ve el equipo cuando la skill se le actualiza.
 
+## 3.4.2 · 22-12-2026
+
+- **Los que hablan a cámara hablan fluido, ritmo de TikTok.** Segundos = palabras ÷ 3,5. `ritmo.py` lo comprueba antes de generar y Vids no deja pasar un clip que va a hablar lento. Lento solo si el guion lo pide.
+- **Si no hay foto real del producto, se hace una:** dos fotos realistas a partir del render (de frente y en la mano), y esas son la referencia en todo el video. No se frena el trabajo esperando una foto.
+- **Flow ya no acepta una tanda con el prompt vacío** (devolvía la referencia calcada).
+
 ## 3.4.1 · 22-12-2026
 
 - **Regla nueva: ningún producto genérico en cuadro.** Latas, paquetes y frascos de al lado llevan una marca inventada con diseño de verdad; la comida va empaquetada. El paso a paso está en `producto.md`.

@@ -66,7 +66,8 @@ ese trabajo; en el siguiente hay que volver a pedirlo.
 | Un clip no es de su imagen | La imagen no se había cargado. Repetir ese id |
 | Al girar el frasco inventa otra etiqueta | Generarlo al revés con `"invertir": true` (`producto.md`, «Si el frasco gira») |
 | Se mueve algo que no tenía que moverse (la cortina volaba) | Decir qué queda quieto: «cortinas, sillón y planta QUIETOS, no hay viento» |
-| Habla lento o se come una palabra | Los segundos salen del ritmo de la referencia (`prompts-video.md`). Lento: un segundo menos. Se come una palabra: un segundo más |
+| `preparar` dice «va a hablar LENTO» | Bajar los segundos de ese clip a los que indica (en `duracion` y en el texto) y preparar de nuevo. Solo si el guion pide hablar despacio: `"ritmo": "lento"` |
+| Un clip salió hablando lento o se comió una palabra | Lento: repetirlo con un segundo menos. Se comió una palabra: un segundo más |
 | La pestaña ya tenía clips de un trabajo anterior | El ayudante los anota al pegarlo y no los baja (`VIDS.estado()` → `yaEstaban`). Lo mejor: pestaña nueva por trabajo |
 | La pestaña se cerró o se recargó | Lo no bajado se perdió. `vids.py estado` dice cuáles faltan; se preparan y se envían de nuevo solo esos |
 
